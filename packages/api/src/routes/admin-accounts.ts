@@ -514,3 +514,30 @@ adminAccountRoutes.patch('/admins/:id/status', async (c) => {
   if (!row) return c.json({ code: 'NOT_FOUND', message: '管理员不存在' }, 404);
   return c.json({ item: row });
 });
+
+// 重置管理员登录密码：不校验旧密码，仅超管可操作
+adminAccountRoutes.patch('/admins/:id/password', async (c) => {
+  const denied = await guardPermission(c, 'admins.write');
+  if (denied) return denied;
+  if (!(await requireSuperAdmin(c))) {
+    return c.json({ code: 'FORBIDDEN', message: '只有超级管理员可以重置管理员密码' }, 403);
+  }
+
+  const parsed = z
+    .object({ password: z.string().min(8, '密码至少 8 位').max(72) })
+    .safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) {
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
+  }
+
+  const [row] = await (
+    await getDb()
+  )
+    .update(adminUsers)
+    .set({ passwordHash: await hashPassword(parsed.data.password), updatedAt: new Date() })
+    .where(eq(adminUsers.id, c.req.param('id')))
+    .returning({ id: adminUsers.id });
+
+  if (!row) return c.json({ code: 'NOT_FOUND', message: '管理员不存在' }, 404);
+  return c.json({ item: row });
+});

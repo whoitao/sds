@@ -15,13 +15,15 @@ import {
   Table,
   Tabs,
   Tag,
-  Tooltip
+  Tooltip,
+  message
 } from 'antd';
 import type { TableColumnsType } from 'antd';
 import {
   CheckCircleOutlined,
   EditOutlined,
   EnvironmentOutlined,
+  KeyOutlined,
   PlusOutlined,
   SearchOutlined,
   StopOutlined
@@ -118,6 +120,12 @@ export default function UsersPage() {
   const [submitting, setSubmitting] = useState(false);
   const [form] = Form.useForm();
   const roleCode = Form.useWatch('roleCode', form) as string | undefined;
+
+  // 重置密码使用独立表单，避免与新建/编辑共用表单互相污染
+  const [messageApi, contextHolder] = message.useMessage();
+  const [passwordForm] = Form.useForm();
+  const [passwordAdmin, setPasswordAdmin] = useState<AdminRow | null>(null);
+  const [passwordSubmitting, setPasswordSubmitting] = useState(false);
 
   // 管理员与门店范围只允许超管维护；角色/门店选项来自现有角色表与店铺表
   const [access, setAccess] = useState<{ permissions: string[]; isSuperAdmin: boolean } | null>(null);
@@ -341,6 +349,36 @@ export default function UsersPage() {
     if (response.ok) void load();
   }
 
+  function openResetPassword(row: AdminRow) {
+    setPasswordAdmin(row);
+    passwordForm.resetFields();
+  }
+
+  async function submitResetPassword() {
+    if (!passwordAdmin) return;
+    const values = await passwordForm.validateFields();
+    setPasswordSubmitting(true);
+    try {
+      const response = await fetch(`/api/admin/admins/${passwordAdmin.id}/password`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: values.password })
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        messageApi.error(payload?.message ?? '重置密码失败');
+        return;
+      }
+      messageApi.success(`已重置「${passwordAdmin.displayName}」的登录密码`);
+      setPasswordAdmin(null);
+      passwordForm.resetFields();
+    } catch {
+      messageApi.error('重置密码失败');
+    } finally {
+      setPasswordSubmitting(false);
+    }
+  }
+
   async function openAddresses(row: UserRow) {
     setAddressUser(row);
     setAddressCustomer(null);
@@ -476,7 +514,7 @@ export default function UsersPage() {
     {
       title: '操作',
       key: 'action',
-      width: 120,
+      width: 160,
       align: 'right',
       fixed: 'right',
       render: (_: unknown, row: AdminRow) => (
@@ -489,6 +527,15 @@ export default function UsersPage() {
             title="编辑"
             aria-label="编辑"
             onClick={() => openEditAdmin(row)}
+          />
+          <Button
+            variant="text"
+            color="primary"
+            size="small"
+            icon={<KeyOutlined />}
+            title="重置密码"
+            aria-label="重置密码"
+            onClick={() => openResetPassword(row)}
           />
           <Button
             variant="text"
@@ -538,6 +585,7 @@ export default function UsersPage() {
 
   return (
     <div>
+      {contextHolder}
       <div
         style={{
           background: colors.surface,
@@ -794,6 +842,51 @@ export default function UsersPage() {
                 </Form.Item>
               </>
             )}
+          </Form>
+        </Modal>
+      ) : null}
+
+      {mounted ? (
+        <Modal
+          open={Boolean(passwordAdmin)}
+          title={`重置密码 · ${passwordAdmin?.displayName ?? ''}`}
+          okText="确认重置"
+          cancelText="取消"
+          confirmLoading={passwordSubmitting}
+          onOk={() => void submitResetPassword()}
+          onCancel={() => {
+            setPasswordAdmin(null);
+            passwordForm.resetFields();
+          }}
+          forceRender
+        >
+          <div style={{ margin: '12px 0 16px', fontSize: 13, color: colors.textSecondary }}>
+            将直接修改该管理员的登录密码，无需原密码；重置后请通过安全渠道告知本人。
+          </div>
+          <Form form={passwordForm} layout="vertical">
+            <Form.Item
+              name="password"
+              label="新密码"
+              rules={[{ required: true, min: 8, max: 72, message: '密码 8-72 位' }]}
+            >
+              <Input.Password placeholder="至少 8 位" autoComplete="new-password" />
+            </Form.Item>
+            <Form.Item
+              name="confirmPassword"
+              label="确认新密码"
+              dependencies={['password']}
+              rules={[
+                { required: true, message: '请再次输入新密码' },
+                ({ getFieldValue }) => ({
+                  validator: (_rule, value) =>
+                    !value || getFieldValue('password') === value
+                      ? Promise.resolve()
+                      : Promise.reject(new Error('两次输入的密码不一致'))
+                })
+              ]}
+            >
+              <Input.Password placeholder="再次输入新密码" autoComplete="new-password" />
+            </Form.Item>
           </Form>
         </Modal>
       ) : null}
