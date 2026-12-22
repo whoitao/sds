@@ -9,9 +9,7 @@ const JVM_ARGS = '-Xmx4096m -XX:MaxMetaspaceSize=1024m';
 module.exports = function withGradleHeap(config) {
   return withGradleProperties(config, (cfg) => {
     const items = cfg.modResults;
-    const existing = items.find(
-      (item) => item.type === 'property' && item.key === 'org.gradle.jvmargs'
-    );
+    const existing = items.find((item) => item.type === 'property' && item.key === 'org.gradle.jvmargs');
     if (existing) {
       existing.value = JVM_ARGS;
     } else {

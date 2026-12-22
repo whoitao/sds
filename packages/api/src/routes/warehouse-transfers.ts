@@ -79,13 +79,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 const TRANSFER_STATUSES = ['draft', 'allocated', 'shipped', 'received', 'cancelled'] as const;
 
-const DIFFERENCE_REASONS = [
-  'shortage',
-  'damaged',
-  'expired',
-  'spec_mismatch',
-  'other'
-] as const;
+const DIFFERENCE_REASONS = ['shortage', 'damaged', 'expired', 'spec_mismatch', 'other'] as const;
 
 const DIFFERENCE_REASON_LABELS: Record<(typeof DIFFERENCE_REASONS)[number], string> = {
   shortage: '短装',
@@ -192,11 +186,7 @@ async function resolveShopReceivers(shopId: string, dbc?: DbLike) {
     .innerJoin(adminUserRoles, eq(adminUserRoles.adminUserId, adminUsers.id))
     .innerJoin(adminRoles, eq(adminRoles.id, adminUserRoles.roleId))
     .where(
-      and(
-        eq(adminUserShops.shopId, shopId),
-        eq(adminRoles.code, 'store_manager'),
-        eq(adminUsers.status, 1)
-      )
+      and(eq(adminUserShops.shopId, shopId), eq(adminRoles.code, 'store_manager'), eq(adminUsers.status, 1))
     )
     .orderBy(asc(adminUserShops.createdAt), asc(adminUsers.username));
 }
@@ -211,8 +201,7 @@ function summarizeItems(
     lossAmount: string;
   }>
 ) {
-  const total = (key: keyof (typeof items)[number]) =>
-    items.reduce((acc, item) => acc + cents(item[key]), 0);
+  const total = (key: keyof (typeof items)[number]) => items.reduce((acc, item) => acc + cents(item[key]), 0);
   const requested = total('requestedQuantity');
   const allocated = total('allocatedQuantity');
   const shipped = total('shippedQuantity');
@@ -329,20 +318,13 @@ async function loadTransferDetail(id: string, dbc?: DbLike) {
     differenceClosed: Boolean(header.differenceClosedAt),
     ...summary,
     items: items.map((item) => {
-      const pendingShip = Math.max(
-        cents(item.allocatedQuantity) - cents(item.shippedQuantity),
-        0
-      );
-      const pendingReceive = Math.max(
-        cents(item.shippedQuantity) - cents(item.receivedQuantity),
-        0
-      );
+      const pendingShip = Math.max(cents(item.allocatedQuantity) - cents(item.shippedQuantity), 0);
+      const pendingReceive = Math.max(cents(item.shippedQuantity) - cents(item.receivedQuantity), 0);
       return {
         ...item,
         differenceReasonLabel: item.differenceReason
-          ? DIFFERENCE_REASON_LABELS[
-              item.differenceReason as (typeof DIFFERENCE_REASONS)[number]
-            ] ?? item.differenceReason
+          ? (DIFFERENCE_REASON_LABELS[item.differenceReason as (typeof DIFFERENCE_REASONS)[number]] ??
+            item.differenceReason)
           : null,
         mapped: Boolean(item.productSkuId),
         pendingShipQuantity: formatQty(pendingShip),
@@ -383,11 +365,7 @@ async function resolveCatalogSkuRef(
     )
     .limit(1);
   if (!row) {
-    throw new DocumentRuleError(
-      'TRANSFER_SKU_NOT_FOUND',
-      '总部商品没有启用中的默认规格',
-      404
-    );
+    throw new DocumentRuleError('TRANSFER_SKU_NOT_FOUND', '总部商品没有启用中的默认规格', 404);
   }
   return row.id;
 }
@@ -413,10 +391,7 @@ const createSchema = z.object({
 warehouseTransferRoutes.post('/warehouse-transfers', async (c) => {
   const parsed = createSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const denied = await guardPermission(c, 'warehouse.write');
@@ -465,11 +440,7 @@ warehouseTransferRoutes.post('/warehouse-transfers', async (c) => {
       for (const input of parsed.data.items) {
         const catalogSkuId = await resolveCatalogSkuRef(tx, input);
         if (seen.has(catalogSkuId)) {
-          throw new DocumentRuleError(
-            'TRANSFER_DUPLICATE_SKU',
-            '同一总部规格不能重复添加',
-            400
-          );
+          throw new DocumentRuleError('TRANSFER_DUPLICATE_SKU', '同一总部规格不能重复添加', 400);
         }
         seen.add(catalogSkuId);
         const requestedCents = positiveCents(input.requestedQuantity, '申请数量');
@@ -671,10 +642,7 @@ warehouseTransferRoutes.get('/warehouse-transfers', async (c) => {
     items: items.map((item) => ({
       ...item,
       statusLabel: STATUS_LABELS[item.status] ?? item.status,
-      overdue:
-        item.status === 'shipped' &&
-        item.receiveDueAt !== null &&
-        item.receiveDueAt.getTime() < now
+      overdue: item.status === 'shipped' && item.receiveDueAt !== null && item.receiveDueAt.getTime() < now
     })),
     total: totalRows[0]?.total ?? 0,
     page,
@@ -757,10 +725,7 @@ warehouseTransferRoutes.get('/warehouse-transfers/options', async (c) => {
     warehouse,
     shop,
     items: stockRows.map((row) => {
-      const availableCents = Math.max(
-        cents(row.quantity) - cents(row.reservedQuantity),
-        0
-      );
+      const availableCents = Math.max(cents(row.quantity) - cents(row.reservedQuantity), 0);
       const productSkuId = mapping.get(row.catalogSkuId) ?? null;
       return {
         ...row,
@@ -976,7 +941,9 @@ async function buildFromDemandPlan(
                 inArray(warehouseStocks.skuId, catalogSkuIds)
               )
             )
-        : Promise.resolve([] as Array<{ skuId: string; quantity: string; reservedQty: string; isTest: boolean }>),
+        : Promise.resolve(
+            [] as Array<{ skuId: string; quantity: string; reservedQty: string; isTest: boolean }>
+          ),
       d
         .select({
           id: warehouseTransfers.id,
@@ -1050,11 +1017,7 @@ async function buildFromDemandPlan(
 
       const stock = stockMap.get(mapping.catalogSkuId);
       const availableCents = stock
-        ? Math.max(
-            Math.round(Number(stock.quantity) * 100) -
-              Math.round(Number(stock.reservedQty) * 100),
-            0
-          )
+        ? Math.max(Math.round(Number(stock.quantity) * 100) - Math.round(Number(stock.reservedQty) * 100), 0)
         : 0;
       const gapCents = Math.max(entry.requestedCents - availableCents, 0);
 
@@ -1121,10 +1084,7 @@ async function buildFromDemandPlan(
       (acc, line) => acc + Math.round(Number(line.availableQuantity) * 100),
       0
     );
-    const gapTotalCents = lines.reduce(
-      (acc, line) => acc + Math.round(Number(line.gapQuantity) * 100),
-      0
-    );
+    const gapTotalCents = lines.reduce((acc, line) => acc + Math.round(Number(line.gapQuantity) * 100), 0);
 
     planned.push({
       shopId,
@@ -1159,10 +1119,7 @@ function summarizeFromDemandPlan(shops: FromDemandShopPlan[]) {
     reusedCount: count('reused'),
     skippedCount: count('skipped'),
     lineCount: shops.reduce((acc, shop) => acc + shop.lines.length, 0),
-    gapLineCount: shops.reduce(
-      (acc, shop) => acc + shop.lines.filter((line) => line.hasGap).length,
-      0
-    ),
+    gapLineCount: shops.reduce((acc, shop) => acc + shop.lines.filter((line) => line.hasGap).length, 0),
     unmappableCount: shops.reduce((acc, shop) => acc + shop.unmappable.length, 0),
     requestedTotal: formatQty(sum('requestedTotal')),
     gapTotal: formatQty(sum('gapTotal'))
@@ -1175,10 +1132,7 @@ async function parseFromDemandRequest(c: Context<AdminEnv>) {
   const parsed = fromDemandSchema.safeParse(rawBody);
   if (!parsed.success) {
     return {
-      error: c.json(
-        { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-        400
-      )
+      error: c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400)
     };
   }
 
@@ -1253,9 +1207,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/from-demand', async (c) => {
   const db = await getDb();
   const bodyKey = parsed.rawBody?.idempotencyKey;
   const idempotencyKey =
-    c.req.header('Idempotency-Key')?.trim() ||
-    (typeof bodyKey === 'string' && bodyKey.trim()) ||
-    null;
+    c.req.header('Idempotency-Key')?.trim() || (typeof bodyKey === 'string' && bodyKey.trim()) || null;
   const requestHash = hashIdempotencyRequest({
     warehouseId: parsed.input.warehouseId,
     deliveryDate: parsed.input.deliveryDate,
@@ -1276,10 +1228,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/from-demand', async (c) => {
     if (acquired.state === 'conflict') {
       return c.json(
         {
-          code:
-            acquired.reason === 'in_progress'
-              ? 'FROM_DEMAND_IN_PROGRESS'
-              : 'IDEMPOTENCY_CONFLICT',
+          code: acquired.reason === 'in_progress' ? 'FROM_DEMAND_IN_PROGRESS' : 'IDEMPOTENCY_CONFLICT',
           message:
             acquired.reason === 'in_progress'
               ? '该生成请求正在处理，请稍后重试'
@@ -1494,10 +1443,7 @@ const allocateSchema = z.object({
 warehouseTransferRoutes.post('/warehouse-transfers/:id/allocate', async (c) => {
   const parsed = allocateSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const denied = await guardPermission(c, 'warehouse.write');
@@ -1610,11 +1556,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/allocate', async (c) => {
     }
 
     if (!changed) {
-      throw new DocumentRuleError(
-        'TRANSFER_ALLOCATE_UNCHANGED',
-        '本次没有调整任何分配数量',
-        409
-      );
+      throw new DocumentRuleError('TRANSFER_ALLOCATE_UNCHANGED', '本次没有调整任何分配数量', 409);
     }
 
     const refreshed = await tx
@@ -1685,10 +1627,7 @@ const shipSchema = z.object({
 warehouseTransferRoutes.post('/warehouse-transfers/:id/ship', async (c) => {
   const parsed = shipSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const denied = await guardPermission(c, 'warehouse.write');
@@ -1734,10 +1673,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/ship', async (c) => {
     if (acquired.state === 'conflict') {
       return c.json(
         {
-          code:
-            acquired.reason === 'in_progress'
-              ? 'TRANSFER_SHIP_IN_PROGRESS'
-              : 'IDEMPOTENCY_CONFLICT',
+          code: acquired.reason === 'in_progress' ? 'TRANSFER_SHIP_IN_PROGRESS' : 'IDEMPOTENCY_CONFLICT',
           message:
             acquired.reason === 'in_progress'
               ? '该发货请求正在处理，请稍后重试'
@@ -1776,11 +1712,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/ship', async (c) => {
       let receiverAdminId: string | null = locked.receiverAdminId;
       if (parsed.data.receiverAdminId) {
         if (!candidates.some((row) => row.id === parsed.data.receiverAdminId)) {
-          throw new DocumentRuleError(
-            'TRANSFER_RECEIVER_INVALID',
-            '收货责任人必须是该门店绑定的店长',
-            400
-          );
+          throw new DocumentRuleError('TRANSFER_RECEIVER_INVALID', '收货责任人必须是该门店绑定的店长', 400);
         }
         receiverAdminId = parsed.data.receiverAdminId;
       } else if (!receiverAdminId) {
@@ -1875,11 +1807,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/ship', async (c) => {
       }
 
       if (totalDeltaCents === 0) {
-        throw new DocumentRuleError(
-          'TRANSFER_SHIP_QUANTITY_UNCHANGED',
-          '本次没有新增发出数量',
-          409
-        );
+        throw new DocumentRuleError('TRANSFER_SHIP_QUANTITY_UNCHANGED', '本次没有新增发出数量', 409);
       }
 
       const refreshed = await tx
@@ -1965,10 +1893,7 @@ const receiveSchema = z.object({
 warehouseTransferRoutes.post('/warehouse-transfers/:id/receive', async (c) => {
   const parsed = receiveSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const admin = c.get('admin');
@@ -2012,10 +1937,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/receive', async (c) => {
     if (acquired.state === 'conflict') {
       return c.json(
         {
-          code:
-            acquired.reason === 'in_progress'
-              ? 'TRANSFER_RECEIVE_IN_PROGRESS'
-              : 'IDEMPOTENCY_CONFLICT',
+          code: acquired.reason === 'in_progress' ? 'TRANSFER_RECEIVE_IN_PROGRESS' : 'IDEMPOTENCY_CONFLICT',
           message:
             acquired.reason === 'in_progress'
               ? '该收货请求正在处理，请稍后重试'
@@ -2104,11 +2026,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/receive', async (c) => {
             .where(eq(productSkuStocks.productSkuId, item.productSkuId))
             .for('update');
           if (stock && stock.isTest !== locked.isTest) {
-            throw new DocumentRuleError(
-              'TEST_DATA_MISMATCH',
-              '分拨单与门店库存行的测试标记不一致',
-              409
-            );
+            throw new DocumentRuleError('TEST_DATA_MISMATCH', '分拨单与门店库存行的测试标记不一致', 409);
           }
 
           const oldQty = Number(stock?.quantity ?? 0);
@@ -2186,11 +2104,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/receive', async (c) => {
       }
 
       if (totalDeltaCents === 0) {
-        throw new DocumentRuleError(
-          'TRANSFER_RECEIVE_QUANTITY_UNCHANGED',
-          '本次没有新增实收数量',
-          409
-        );
+        throw new DocumentRuleError('TRANSFER_RECEIVE_QUANTITY_UNCHANGED', '本次没有新增实收数量', 409);
       }
 
       const refreshed = await tx
@@ -2269,10 +2183,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/close', async (c) => {
     return c.json(
       {
         code: 'INVALID_BODY',
-        message:
-          issue?.path?.[0] === 'differenceReason'
-            ? '请选择差异原因'
-            : issue?.message ?? '参数不合法'
+        message: issue?.path?.[0] === 'differenceReason' ? '请选择差异原因' : (issue?.message ?? '参数不合法')
       },
       400
     );
@@ -2319,10 +2230,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/close', async (c) => {
     if (acquired.state === 'conflict') {
       return c.json(
         {
-          code:
-            acquired.reason === 'in_progress'
-              ? 'TRANSFER_CLOSE_IN_PROGRESS'
-              : 'IDEMPOTENCY_CONFLICT',
+          code: acquired.reason === 'in_progress' ? 'TRANSFER_CLOSE_IN_PROGRESS' : 'IDEMPOTENCY_CONFLICT',
           message:
             acquired.reason === 'in_progress'
               ? '该差异关闭请求正在处理，请稍后重试'
@@ -2350,21 +2258,13 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/close', async (c) => {
         );
       }
       if (locked.status === 'received') {
-        throw new DocumentRuleError(
-          'TRANSFER_NO_DIFFERENCE',
-          '该分拨单已全部收满，没有需要关闭的差异',
-          409
-        );
+        throw new DocumentRuleError('TRANSFER_NO_DIFFERENCE', '该分拨单已全部收满，没有需要关闭的差异', 409);
       }
       if (locked.status === 'cancelled') {
         throw new DocumentRuleError('TRANSFER_CANCELLED', '该分拨单已取消，不能关闭差异', 409);
       }
       if (locked.status !== 'shipped') {
-        throw new DocumentRuleError(
-          'TRANSFER_NOT_SHIPPED',
-          '只有已发出的分拨单可以关闭差异',
-          409
-        );
+        throw new DocumentRuleError('TRANSFER_NOT_SHIPPED', '只有已发出的分拨单可以关闭差异', 409);
       }
 
       const items = await tx
@@ -2374,15 +2274,9 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/close', async (c) => {
         .orderBy(asc(warehouseTransferItems.catalogSkuId))
         .for('update');
 
-      const pendingLines = items.filter(
-        (item) => cents(item.shippedQuantity) > cents(item.receivedQuantity)
-      );
+      const pendingLines = items.filter((item) => cents(item.shippedQuantity) > cents(item.receivedQuantity));
       if (pendingLines.length === 0) {
-        throw new DocumentRuleError(
-          'TRANSFER_NO_DIFFERENCE',
-          '该分拨单已全部收满，没有需要关闭的差异',
-          409
-        );
+        throw new DocumentRuleError('TRANSFER_NO_DIFFERENCE', '该分拨单已全部收满，没有需要关闭的差异', 409);
       }
 
       let lossQuantityCents = 0;
@@ -2397,11 +2291,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/close', async (c) => {
 
       for (const item of pendingLines) {
         if (!item.productSkuId) {
-          throw new DocumentRuleError(
-            'TRANSFER_SKU_UNMAPPED',
-            '该明细尚未映射到门店 SKU，不能关闭差异',
-            409
-          );
+          throw new DocumentRuleError('TRANSFER_SKU_UNMAPPED', '该明细尚未映射到门店 SKU，不能关闭差异', 409);
         }
         const pendingCents = cents(item.shippedQuantity) - cents(item.receivedQuantity);
         const lossAmount = amountOf(pendingCents, item.unitCost);
@@ -2413,11 +2303,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/close', async (c) => {
           .where(eq(productSkuStocks.productSkuId, item.productSkuId))
           .for('update');
         if (stock && stock.isTest !== locked.isTest) {
-          throw new DocumentRuleError(
-            'TEST_DATA_MISMATCH',
-            '分拨单与门店库存行的测试标记不一致',
-            409
-          );
+          throw new DocumentRuleError('TEST_DATA_MISMATCH', '分拨单与门店库存行的测试标记不一致', 409);
         }
 
         // 备忘流水：quantity_change = 0，仅记录损耗事实与成本，不改变门店库存
@@ -2563,11 +2449,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/cancel', async (c) => {
 
     const shippedCents = items.reduce((acc, item) => acc + cents(item.shippedQuantity), 0);
     if (shippedCents > 0) {
-      throw new DocumentRuleError(
-        'TRANSFER_PARTIALLY_SHIPPED',
-        '该分拨单已有发出数量，不能取消',
-        409
-      );
+      throw new DocumentRuleError('TRANSFER_PARTIALLY_SHIPPED', '该分拨单已有发出数量，不能取消', 409);
     }
 
     // 仅释放尚未发出的分配预留
@@ -2604,9 +2486,7 @@ warehouseTransferRoutes.post('/warehouse-transfers/:id/cancel', async (c) => {
       reason: parsed.data.reason,
       payload: {
         transferNo: locked.transferNo,
-        releasedQuantity: formatQty(
-          items.reduce((acc, item) => acc + cents(item.allocatedQuantity), 0)
-        )
+        releasedQuantity: formatQty(items.reduce((acc, item) => acc + cents(item.allocatedQuantity), 0))
       },
       isTest: locked.isTest
     });

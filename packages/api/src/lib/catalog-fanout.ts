@@ -72,10 +72,7 @@ export async function fanOutCatalogProductsToShop(
 /**
  * 发布总部商品后，铺到所有门店；同时同步 SKU + 0 库存行。
  */
-export async function fanOutCatalogProductsToAllShops(
-  db: Database,
-  catalogProductIds: string[]
-) {
+export async function fanOutCatalogProductsToAllShops(db: Database, catalogProductIds: string[]) {
   if (catalogProductIds.length === 0) {
     return { attachedRows: 0, attachedShops: 0, createdSkus: 0 };
   }
@@ -119,9 +116,7 @@ export async function fanOutCatalogProductsToAllShops(
     on conflict (product_sku_id) do nothing
   `);
 
-  const shopIds = new Set(
-    (products.rows as unknown as { shop_id: string }[]).map((row) => row.shop_id)
-  );
+  const shopIds = new Set((products.rows as unknown as { shop_id: string }[]).map((row) => row.shop_id));
   return {
     attachedRows: products.rowCount ?? 0,
     attachedShops: shopIds.size,
@@ -133,11 +128,7 @@ export async function fanOutCatalogProductsToAllShops(
  * 总部新增规格后补到已有门店商品。
  * 默认下架，等运营确认后再上架，避免 C 端突然出现新规格。
  */
-export async function fanOutNewCatalogSku(
-  db: Database,
-  catalogSkuId: string,
-  available = false
-) {
+export async function fanOutNewCatalogSku(db: Database, catalogSkuId: string, available = false) {
   const skus = await db.execute(sql`
     insert into product_skus
       (shop_id, product_id, catalog_sku_id, spec_name, barcode, unit, price,

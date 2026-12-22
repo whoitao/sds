@@ -66,12 +66,7 @@ const cancelSchema = z.object({
 });
 
 /** 顾客能自己说「不要了」的状态；再往后（配送中/已完成）只能找门店 */
-const CUSTOMER_CANCEL_STATUSES: OrderStatus[] = [
-  'pending_payment',
-  'paid',
-  'preparing',
-  'pickup_ready'
-];
+const CUSTOMER_CANCEL_STATUSES: OrderStatus[] = ['pending_payment', 'paid', 'preparing', 'pickup_ready'];
 
 type CartOrderRow = {
   itemId: string;
@@ -223,9 +218,7 @@ async function listOrders(customerId: string, ids: string[]) {
     addressText: row.addressText,
     cancelledReason: row.cancelledReason,
     paymentMethod: row.paymentMethod,
-    paymentMethodLabel: row.paymentMethod
-      ? PAYMENT_METHOD_LABELS[row.paymentMethod as PaymentMethod]
-      : null,
+    paymentMethodLabel: row.paymentMethod ? PAYMENT_METHOD_LABELS[row.paymentMethod as PaymentMethod] : null,
     paidAt: row.paidAt,
     refundedAt: row.refundedAt,
     refundAmount: row.refundAmount,
@@ -265,7 +258,12 @@ mobileOrderRoutes.get('/', async (c) => {
     .orderBy(sql`${orders.createdAt} desc`)
     .limit(50);
 
-  return c.json({ items: await listOrders(session.customerId, rows.map((row) => row.id)) });
+  return c.json({
+    items: await listOrders(
+      session.customerId,
+      rows.map((row) => row.id)
+    )
+  });
 });
 
 /**
@@ -357,10 +355,7 @@ mobileOrderRoutes.post('/', async (c) => {
     .leftJoin(catalogSkus, eq(catalogSkus.id, productSkus.catalogSkuId))
     .leftJoin(productSkuStocks, eq(productSkuStocks.productSkuId, productSkus.id))
     .where(
-      and(
-        eq(carts.customerId, session.customerId),
-        inArray(cartItems.id, itemIds)
-      )
+      and(eq(carts.customerId, session.customerId), inArray(cartItems.id, itemIds))
     )) as unknown as CartOrderRow[];
 
   if (rows.length !== itemIds.length) {
@@ -390,12 +385,7 @@ mobileOrderRoutes.post('/', async (c) => {
     const [found] = await db
       .select()
       .from(addresses)
-      .where(
-        and(
-          eq(addresses.id, parsed.data.addressId),
-          eq(addresses.customerId, session.customerId)
-        )
-      )
+      .where(and(eq(addresses.id, parsed.data.addressId), eq(addresses.customerId, session.customerId)))
       .limit(1);
     if (!found) {
       return c.json({ code: 'ADDRESS_NOT_FOUND', message: '收货地址不存在' }, 404);
@@ -403,8 +393,7 @@ mobileOrderRoutes.post('/', async (c) => {
     address = found;
   }
 
-  const contactName =
-    address?.contactName ?? session.nickname ?? session.userName ?? session.phone;
+  const contactName = address?.contactName ?? session.nickname ?? session.userName ?? session.phone;
   const contactPhone = address?.contactPhone ?? session.phone ?? session.userPhone;
   const addressText = address
     ? `${address.province ?? ''}${address.city ?? ''}${address.district ?? ''}${address.detail}`
@@ -426,9 +415,7 @@ mobileOrderRoutes.post('/', async (c) => {
       const paymentMethod = parsed.data.paymentMethod;
       const payOnline = isOnlinePayment(paymentMethod);
       const trackedSkuIds = [
-        ...new Set(
-          rows.filter((row) => row.stockType === 'tracked').map((row) => row.skuId)
-        )
+        ...new Set(rows.filter((row) => row.stockType === 'tracked').map((row) => row.skuId))
       ];
       const lockedStocks = new Map<string, number>();
       if (trackedSkuIds.length > 0) {

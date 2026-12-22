@@ -68,9 +68,19 @@ const MAIN_ITEMS: MenuItem[] = [
   { href: '/catalog', label: '总部商品库', icon: <DatabaseOutlined />, permission: 'catalog.read' },
   { href: '/carts', label: '购物车管理', icon: <ShoppingCartOutlined />, permission: 'carts.read' },
   { href: '/orders', label: '订单管理', icon: <FileTextOutlined />, permission: 'orders.read' },
-  { href: '/damage-reports', label: '报损管理', icon: <FileExclamationOutlined />, permission: 'inventory.read' },
+  {
+    href: '/damage-reports',
+    label: '报损管理',
+    icon: <FileExclamationOutlined />,
+    permission: 'inventory.read'
+  },
   { href: '/purchases', label: '采购管理', icon: <ShoppingOutlined />, permission: 'purchases.read' },
-  { href: '/requisitions', label: '门店要货', icon: <UnorderedListOutlined />, permission: 'requisitions.read' },
+  {
+    href: '/requisitions',
+    label: '门店要货',
+    icon: <UnorderedListOutlined />,
+    permission: 'requisitions.read'
+  },
   { href: '/demand-plans', label: '需求汇总', icon: <ContainerOutlined />, permission: 'demand.read' },
   { href: '/suppliers', label: '供应商档案', icon: <ContactsOutlined />, permission: 'suppliers.read' },
   {
@@ -153,10 +163,7 @@ function FlyoutPanel({
 
   return (
     <div style={{ position: 'absolute', left: '100%', top, marginLeft, zIndex: 20 }}>
-      <div
-        ref={cardRef}
-        style={{ ...flyoutCardStyle, minWidth, transform: `translateY(${offset}px)` }}
-      >
+      <div ref={cardRef} style={{ ...flyoutCardStyle, minWidth, transform: `translateY(${offset}px)` }}>
         {children}
       </div>
     </div>
@@ -166,8 +173,7 @@ function FlyoutPanel({
 export function AdminSidebar({ displayName }: { displayName: string }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, pageSize, displayDensity, setTheme, setPageSize, setDisplayDensity } =
-    useAdminSettings();
+  const { theme, pageSize, displayDensity, setTheme, setPageSize, setDisplayDensity } = useAdminSettings();
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [flyout, setFlyout] = useState<Flyout>('none');
@@ -194,11 +200,7 @@ export function AdminSidebar({ displayName }: { displayName: string }) {
         if (active) {
           setAccess({
             permissions: MAIN_ITEMS.flatMap((item) =>
-              Array.isArray(item.permission)
-                ? item.permission
-                : item.permission
-                  ? [item.permission]
-                  : []
+              Array.isArray(item.permission) ? item.permission : item.permission ? [item.permission] : []
             ),
             isSuperAdmin: false
           });
@@ -249,9 +251,7 @@ export function AdminSidebar({ displayName }: { displayName: string }) {
     gap: 'var(--admin-nav-item-gap)',
     height: 'var(--admin-nav-item-height)',
     margin: '2px 12px',
-    padding: collapsed
-      ? 0
-      : '0 var(--admin-nav-item-padding) 0 calc(var(--admin-nav-item-padding) + 4px)',
+    padding: collapsed ? 0 : '0 var(--admin-nav-item-padding) 0 calc(var(--admin-nav-item-padding) + 4px)',
     justifyContent: collapsed ? 'center' : 'flex-start',
     borderRadius: 8,
     background: active ? palette.accentLight : 'transparent',
@@ -340,9 +340,7 @@ export function AdminSidebar({ displayName }: { displayName: string }) {
   const optionRowStyle = (active: boolean): React.CSSProperties => ({
     ...popupItemStyle,
     // 非选中项不写内联背景色，交给 .admin-account-menu-item:hover
-    ...(active
-      ? { background: palette.accentLight, color: palette.accentStrong, fontWeight: 500 }
-      : {})
+    ...(active ? { background: palette.accentLight, color: palette.accentStrong, fontWeight: 500 } : {})
   });
 
   async function handleLogout() {
@@ -434,11 +432,7 @@ export function AdminSidebar({ displayName }: { displayName: string }) {
       <nav style={{ flex: 1, overflowY: 'auto', padding: '6px 0 8px' }}>
         {visibleItems.map((item) => {
           const link = (
-            <Link
-              key={item.href}
-              href={item.href}
-              style={itemStyle(pathname.startsWith(item.href))}
-            >
+            <Link key={item.href} href={item.href} style={itemStyle(pathname.startsWith(item.href))}>
               <span style={{ fontSize: 16, lineHeight: 1, flex: 'none' }}>{item.icon}</span>
               {!collapsed ? <span style={{ flex: 1 }}>{item.label}</span> : null}
               {item.href === '/warehouses' && pendingReceipts > 0 ? (
@@ -553,7 +547,9 @@ export function AdminSidebar({ displayName }: { displayName: string }) {
                     onClick={() => setFlyout('theme')}
                     style={optionRowStyle(flyout === 'theme')}
                   >
-                    <span style={itemIconStyle(flyout === 'theme' ? palette.accentStrong : palette.textSecondary)}>
+                    <span
+                      style={itemIconStyle(flyout === 'theme' ? palette.accentStrong : palette.textSecondary)}
+                    >
                       <SunOutlined />
                     </span>
                     <span style={{ flex: 1, textAlign: 'left' }}>主题</span>
@@ -573,7 +569,11 @@ export function AdminSidebar({ displayName }: { displayName: string }) {
                           }}
                           style={optionRowStyle(theme === option.value)}
                         >
-                          <span style={itemIconStyle(theme === option.value ? palette.accentStrong : palette.textSecondary)}>
+                          <span
+                            style={itemIconStyle(
+                              theme === option.value ? palette.accentStrong : palette.textSecondary
+                            )}
+                          >
                             {option.icon}
                           </span>
                           <span style={{ flex: 1, textAlign: 'left' }}>{option.label}</span>
@@ -595,7 +595,11 @@ export function AdminSidebar({ displayName }: { displayName: string }) {
                     onClick={() => setFlyout('pageSize')}
                     style={optionRowStyle(flyout === 'pageSize')}
                   >
-                    <span style={itemIconStyle(flyout === 'pageSize' ? palette.accentStrong : palette.textSecondary)}>
+                    <span
+                      style={itemIconStyle(
+                        flyout === 'pageSize' ? palette.accentStrong : palette.textSecondary
+                      )}
+                    >
                       <UnorderedListOutlined />
                     </span>
                     <span style={{ flex: 1, textAlign: 'left' }}>分页</span>
@@ -634,7 +638,11 @@ export function AdminSidebar({ displayName }: { displayName: string }) {
                     onClick={() => setFlyout('display')}
                     style={optionRowStyle(flyout === 'display')}
                   >
-                    <span style={itemIconStyle(flyout === 'display' ? palette.accentStrong : palette.textSecondary)}>
+                    <span
+                      style={itemIconStyle(
+                        flyout === 'display' ? palette.accentStrong : palette.textSecondary
+                      )}
+                    >
                       <FontSizeOutlined />
                     </span>
                     <span style={{ flex: 1, textAlign: 'left' }}>展示效果</span>

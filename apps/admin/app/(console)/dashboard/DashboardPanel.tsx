@@ -147,13 +147,7 @@ function formatUpdatedAt(value: string | null | undefined) {
   return date.toLocaleString('zh-CN');
 }
 
-function Surface({
-  children,
-  style
-}: {
-  children: React.ReactNode;
-  style?: React.CSSProperties;
-}) {
+function Surface({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <div
       style={{
@@ -413,16 +407,39 @@ function TrendChart({ data }: { data: DashboardData['trend'] }) {
         <path d={linePath} fill="none" stroke={colors.accentStrong} strokeWidth={2} />
         {points.map((point, index) => (
           <g key={`dot-${data[index]?.date ?? index}`}>
-            <circle cx={point.x} cy={point.y} r={3.5} fill={colors.surface} stroke={colors.accentStrong} strokeWidth={2}>
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r={3.5}
+              fill={colors.surface}
+              stroke={colors.accentStrong}
+              strokeWidth={2}
+            >
               <title>{`${data[index]?.date ?? ''} 订单 ${formatCount(data[index]?.orderCount)} 单`}</title>
             </circle>
           </g>
         ))}
       </svg>
 
-      <div style={{ display: 'flex', gap: 16, padding: '0 12px 12px', fontSize: fontSize.small, color: colors.textTertiary }}>
+      <div
+        style={{
+          display: 'flex',
+          gap: 16,
+          padding: '0 12px 12px',
+          fontSize: fontSize.small,
+          color: colors.textTertiary
+        }}
+      >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: 10, height: 10, borderRadius: 3, background: colors.primary, display: 'inline-block' }} />
+          <span
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: 3,
+              background: colors.primary,
+              display: 'inline-block'
+            }}
+          />
           销售额
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -747,7 +764,14 @@ export function DashboardPanel({ initialIsSuperAdmin }: DashboardPanelProps) {
           <Col xs={24} md={8}>
             <Surface style={{ padding: '12px 14px' }}>
               <div style={{ fontSize: fontSize.small, color: colors.textSecondary }}>总部仓库存金额</div>
-              <div style={{ fontSize: fontSize.metric, fontWeight: 600, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>
+              <div
+                style={{
+                  fontSize: fontSize.metric,
+                  fontWeight: 600,
+                  marginTop: 6,
+                  fontVariantNumeric: 'tabular-nums'
+                }}
+              >
                 {formatMoney(data.inventory.warehouseAmount)}
               </div>
               <div style={{ marginTop: 6, fontSize: fontSize.small, color: colors.textTertiary }}>
@@ -758,7 +782,14 @@ export function DashboardPanel({ initialIsSuperAdmin }: DashboardPanelProps) {
           <Col xs={24} md={8}>
             <Surface style={{ padding: '12px 14px' }}>
               <div style={{ fontSize: fontSize.small, color: colors.textSecondary }}>门店库存金额</div>
-              <div style={{ fontSize: fontSize.metric, fontWeight: 600, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>
+              <div
+                style={{
+                  fontSize: fontSize.metric,
+                  fontWeight: 600,
+                  marginTop: 6,
+                  fontVariantNumeric: 'tabular-nums'
+                }}
+              >
                 {formatMoney(data.inventory.shopAmount)}
               </div>
               <div style={{ marginTop: 6, fontSize: fontSize.small, color: colors.textTertiary }}>
@@ -769,7 +800,14 @@ export function DashboardPanel({ initialIsSuperAdmin }: DashboardPanelProps) {
           <Col xs={24} md={8}>
             <Surface style={{ padding: '12px 14px' }}>
               <div style={{ fontSize: fontSize.small, color: colors.textSecondary }}>低库存预警</div>
-              <div style={{ fontSize: fontSize.metric, fontWeight: 600, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>
+              <div
+                style={{
+                  fontSize: fontSize.metric,
+                  fontWeight: 600,
+                  marginTop: 6,
+                  fontVariantNumeric: 'tabular-nums'
+                }}
+              >
                 {formatCount(data.inventory.lowStockShopSkus + data.inventory.lowStockWarehouseSkus)}
               </div>
               <div style={{ marginTop: 6, fontSize: fontSize.small, color: colors.textTertiary }}>
@@ -852,7 +890,9 @@ export function DashboardPanel({ initialIsSuperAdmin }: DashboardPanelProps) {
                   columns={topSkuColumns}
                   dataSource={data.topSkus}
                   pagination={false}
-                  locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无销售数据" /> }}
+                  locale={{
+                    emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无销售数据" />
+                  }}
                 />
               </div>
             </Surface>
@@ -868,16 +908,27 @@ export function DashboardPanel({ initialIsSuperAdmin }: DashboardPanelProps) {
                   columns={shopRankColumns}
                   dataSource={data.shopRanking}
                   pagination={false}
-                  locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无销售数据" /> }}
+                  locale={{
+                    emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无销售数据" />
+                  }}
                 />
               </div>
             </Surface>
           </Col>
         </Row>
 
-        <div style={{ padding: '0 2px 4px', fontSize: fontSize.small, color: colors.textTertiary, lineHeight: 1.7 }}>
-          口径：订单与销售额按 Asia/Shanghai 自然日统计，排除待支付、已取消、已退款订单；今日环比为昨日同期（相同已过时长），近
-          7 天环比为上一个 7 个自然日。库存金额 = 数量 × 移动加权均价；损耗 = 报损审核通过金额 + 分拨差异关闭损耗金额。数据范围：
+        <div
+          style={{
+            padding: '0 2px 4px',
+            fontSize: fontSize.small,
+            color: colors.textTertiary,
+            lineHeight: 1.7
+          }}
+        >
+          口径：订单与销售额按 Asia/Shanghai
+          自然日统计，排除待支付、已取消、已退款订单；今日环比为昨日同期（相同已过时长），近 7 天环比为上一个
+          7 个自然日。库存金额 = 数量 × 移动加权均价；损耗 = 报损审核通过金额 +
+          分拨差异关闭损耗金额。数据范围：
           {scopeText}。
         </div>
       </div>
@@ -891,9 +942,7 @@ export function DashboardPanel({ initialIsSuperAdmin }: DashboardPanelProps) {
       actions={
         <Space size={8} wrap>
           {noBoundShops ? (
-            <span style={{ fontSize: fontSize.small, color: colors.danger }}>
-              未绑定门店，暂无数据
-            </span>
+            <span style={{ fontSize: fontSize.small, color: colors.danger }}>未绑定门店，暂无数据</span>
           ) : null}
           <Select
             allowClear

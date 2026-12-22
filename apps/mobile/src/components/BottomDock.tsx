@@ -52,48 +52,48 @@ export default function BottomDock({
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-  dock: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 10,
-    backgroundColor: colors.card,
-    borderTopWidth: 1,
-    borderTopColor: colors.line
-  },
-  info: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2
-  },
-  label: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  total: {
-    fontSize: fontSize.title + 2,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  action: {
-    flexShrink: 0,
-    // 高度/内边距/字号各收一档，仍保持胶囊且热区 48 ≥ 44
-    minHeight: tap.min,
-    minWidth: 112,
-    paddingHorizontal: spacing.lg,
-    borderRadius: tap.min / 2,
-    backgroundColor: colors.greenDeep,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  actionDisabled: {
-    opacity: 0.45
-  },
-  actionText: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    color: colors.white
-  }
-});
+    dock: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: 10,
+      backgroundColor: colors.card,
+      borderTopWidth: 1,
+      borderTopColor: colors.line
+    },
+    info: {
+      flex: 1,
+      minWidth: 0,
+      gap: 2
+    },
+    label: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    total: {
+      fontSize: fontSize.title + 2,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    action: {
+      flexShrink: 0,
+      // 高度/内边距/字号各收一档，仍保持胶囊且热区 48 ≥ 44
+      minHeight: tap.min,
+      minWidth: 112,
+      paddingHorizontal: spacing.lg,
+      borderRadius: tap.min / 2,
+      backgroundColor: colors.greenDeep,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    actionDisabled: {
+      opacity: 0.45
+    },
+    actionText: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      letterSpacing: 0.5,
+      color: colors.white
+    }
+  });

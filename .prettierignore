@@ -1,0 +1,21 @@
+# 设计与文档产物，不参与代码格式化
+docs/
+bkp/
+.screenshots/
+.trae-html-share-packages/
+
+# 依赖与构建缓存
+node_modules/
+.turbo/
+.next/
+dist/
+coverage/
+.expo/
+
+# Expo prebuild 生成的原生工程
+apps/mobile/ios/
+apps/mobile/android/
+
+# 自动生成的文件
+pnpm-lock.yaml
+apps/*/next-env.d.ts

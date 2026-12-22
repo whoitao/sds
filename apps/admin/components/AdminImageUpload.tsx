@@ -85,8 +85,7 @@ export function AdminImageUpload({
   const boxHeight = height ?? Math.round(width / (aspectRatio || 1));
   const ratio = compressRatio ?? aspectRatio;
   const compact = width < 80;
-  const tooltip =
-    hint ?? `支持 JPG / PNG / WebP / GIF，单张 ≤ ${maxSizeMB}MB`;
+  const tooltip = hint ?? `支持 JPG / PNG / WebP / GIF，单张 ≤ ${maxSizeMB}MB`;
 
   async function handleUpload(
     file: File,
@@ -119,9 +118,7 @@ export function AdminImageUpload({
       return;
     } catch (uploadError) {
       const message =
-        uploadError instanceof ImageCompressError
-          ? uploadError.message
-          : '上传失败，请稍后再试';
+        uploadError instanceof ImageCompressError ? uploadError.message : '上传失败，请稍后再试';
       setError(message);
       onError?.(new Error(message));
     } finally {

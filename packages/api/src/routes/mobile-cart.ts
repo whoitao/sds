@@ -116,9 +116,7 @@ async function resolveCustomer(c: Context) {
 
 async function resolveCartSku(skuId?: string, productId?: string) {
   const db = await getDb();
-  const condition = skuId
-    ? sql`ps.id = ${skuId}::uuid`
-    : sql`ps.product_id = ${productId}::uuid`;
+  const condition = skuId ? sql`ps.id = ${skuId}::uuid` : sql`ps.product_id = ${productId}::uuid`;
   const result = await db.execute(sql`
     select ps.id,
            ps.shop_id as "shopId",
@@ -309,10 +307,7 @@ cartRoutes.post('/items', async (c) => {
 
   const quantity = normalizeQuantity(parsed.data.quantity, sku.quantityMode);
   if (quantity === null || Number(quantity) <= 0) {
-    return c.json(
-      { code: 'INVALID_QUANTITY_PRECISION', message: '数量不符合该规格的计量方式' },
-      400
-    );
+    return c.json({ code: 'INVALID_QUANTITY_PRECISION', message: '数量不符合该规格的计量方式' }, 400);
   }
   if (cents(quantity) > MAX_QUANTITY_CENTS) {
     return c.json({ code: 'CART_QUANTITY_LIMIT', message: '单个规格数量过大' }, 400);
@@ -336,9 +331,7 @@ cartRoutes.post('/items', async (c) => {
       const [existing] = await tx
         .select({ quantity: cartItems.quantity })
         .from(cartItems)
-        .where(
-          and(eq(cartItems.cartId, cart.id), eq(cartItems.productSkuId, sku.id))
-        )
+        .where(and(eq(cartItems.cartId, cart.id), eq(cartItems.productSkuId, sku.id)))
         .limit(1);
       const nextCents = cents(existing?.quantity) + cents(quantity);
       if (nextCents > MAX_QUANTITY_CENTS) {
@@ -417,10 +410,7 @@ cartRoutes.patch('/items/:itemId', async (c) => {
 
   const quantity = normalizeQuantity(parsed.data.quantity, row.quantityMode);
   if (quantity === null) {
-    return c.json(
-      { code: 'INVALID_QUANTITY_PRECISION', message: '数量不符合该规格的计量方式' },
-      400
-    );
+    return c.json({ code: 'INVALID_QUANTITY_PRECISION', message: '数量不符合该规格的计量方式' }, 400);
   }
 
   if (Number(quantity) === 0) {
@@ -444,10 +434,7 @@ cartRoutes.patch('/items/:itemId', async (c) => {
     return c.json({ code: 'STOCK_INSUFFICIENT', message: '库存不足' }, 409);
   }
 
-  await db
-    .update(cartItems)
-    .set({ quantity, updatedAt: new Date() })
-    .where(eq(cartItems.id, row.itemId));
+  await db.update(cartItems).set({ quantity, updatedAt: new Date() }).where(eq(cartItems.id, row.itemId));
   await db.update(carts).set({ updatedAt: new Date() }).where(eq(carts.id, row.cartId));
 
   return c.json(await buildPayload(session.customerId));
@@ -481,9 +468,7 @@ cartRoutes.delete('/', async (c) => {
   if (!shopId) return c.json({ code: 'INVALID_INPUT', message: '缺少门店参数' }, 400);
 
   const db = await getDb();
-  await db
-    .delete(carts)
-    .where(and(eq(carts.customerId, session.customerId), eq(carts.shopId, shopId)));
+  await db.delete(carts).where(and(eq(carts.customerId, session.customerId), eq(carts.shopId, shopId)));
   return c.json(await buildPayload(session.customerId));
 });
 
@@ -500,9 +485,7 @@ cartRoutes.patch('/remark', async (c) => {
   const updated = await db
     .update(carts)
     .set({ remark: parsed.data.remark.trim() || null, updatedAt: new Date() })
-    .where(
-      and(eq(carts.customerId, session.customerId), eq(carts.shopId, parsed.data.shopId))
-    )
+    .where(and(eq(carts.customerId, session.customerId), eq(carts.shopId, parsed.data.shopId)))
     .returning({ id: carts.id });
 
   if (updated.length === 0) {

@@ -48,9 +48,7 @@ export const orders = pgTable(
     itemCount: numeric('item_count', { precision: 12, scale: 2 }).notNull().default('0'),
     subtotal: numeric('subtotal', { precision: 10, scale: 2 }).notNull(),
     deliveryFee: numeric('delivery_fee', { precision: 10, scale: 2 }).notNull().default('0'),
-    discountAmount: numeric('discount_amount', { precision: 10, scale: 2 })
-      .notNull()
-      .default('0'),
+    discountAmount: numeric('discount_amount', { precision: 10, scale: 2 }).notNull().default('0'),
     totalAmount: numeric('total_amount', { precision: 10, scale: 2 }).notNull(),
     paymentMethod: paymentMethodEnum('payment_method'),
     paidAt: timestamp('paid_at', { withTimezone: true }),

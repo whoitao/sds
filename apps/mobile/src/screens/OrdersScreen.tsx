@@ -12,12 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { fetchOrders, payOrders, type OrderPayload } from '../api';
-import {
-  formatOrderTime,
-  itemCountLabel,
-  orderStatusTone,
-  paymentNote
-} from '../order-format';
+import { formatOrderTime, itemCountLabel, orderStatusTone, paymentNote } from '../order-format';
 import { fontSize, radius, spacing, tap, type Theme } from '../theme';
 import { useTheme, useThemedStyles } from '../theme-context';
 import ScreenHeader from '../components/ScreenHeader';
@@ -25,13 +20,7 @@ import TabBar from '../components/TabBar';
 import { GhostButton, PrimaryButton } from '../components/Button';
 
 type OrderTabKey =
-  | 'all'
-  | 'pending_payment'
-  | 'paid'
-  | 'preparing'
-  | 'delivering'
-  | 'completed'
-  | 'after_sale';
+  'all' | 'pending_payment' | 'paid' | 'preparing' | 'delivering' | 'completed' | 'after_sale';
 
 /**
  * 状态页签按现有订单状态枚举分组：
@@ -158,9 +147,7 @@ export default function OrdersScreen({
                 onPress={() => setActiveTab(tab.key)}
                 style={[styles.tab, active ? styles.tabActive : null]}
               >
-                <Text style={[styles.tabText, active ? styles.tabTextActive : null]}>
-                  {tab.label}
-                </Text>
+                <Text style={[styles.tabText, active ? styles.tabTextActive : null]}>{tab.label}</Text>
               </Pressable>
             );
           })}
@@ -190,9 +177,7 @@ export default function OrdersScreen({
                 {activeTab === 'all' ? '还没有订单' : `没有「${activeLabel}」的订单`}
               </Text>
               <Text style={styles.centerText}>
-                {activeTab === 'all'
-                  ? '买了菜之后，订单会显示在这里。'
-                  : '可以切到「全部」看看其它订单。'}
+                {activeTab === 'all' ? '买了菜之后，订单会显示在这里。' : '可以切到「全部」看看其它订单。'}
               </Text>
               {activeTab === 'all' ? (
                 <PrimaryButton label="去首页买菜" onPress={onGoHome} />
@@ -212,9 +197,7 @@ export default function OrdersScreen({
                       {order.shopName}
                     </Text>
                     <View style={[styles.statusPill, { backgroundColor: tone.background }]}>
-                      <Text style={[styles.statusText, { color: tone.color }]}>
-                        {order.statusLabel}
-                      </Text>
+                      <Text style={[styles.statusText, { color: tone.color }]}>{order.statusLabel}</Text>
                     </View>
                   </View>
 
@@ -277,144 +260,144 @@ export default function OrdersScreen({
 
 const makeStyles = ({ colors, shadow }: Theme) =>
   StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.paper
-  },
-  tabWrap: {
-    paddingBottom: spacing.sm
-  },
-  tabContent: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md
-  },
-  tab: {
-    minHeight: tap.min,
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.card
-  },
-  tabActive: {
-    backgroundColor: colors.greenDeep,
-    borderColor: colors.greenDeep
-  },
-  tabText: {
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.ink2
-  },
-  tabTextActive: {
-    color: colors.white,
-    fontWeight: '700'
-  },
-  body: {
-    flex: 1
-  },
-  content: {
-    padding: spacing.md,
-    paddingTop: 0,
-    paddingBottom: spacing.lg,
-    gap: spacing.md
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-    padding: spacing.lg
-  },
-  emptyTitle: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  centerText: {
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.ink2,
-    textAlign: 'center'
-  },
-  errorCard: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md
-  },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    ...shadow
-  },
-  cardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.greenSoft,
-    borderTopLeftRadius: radius.lg - 1,
-    borderTopRightRadius: radius.lg - 1
-  },
-  shopName: {
-    flex: 1,
-    fontSize: fontSize.body,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  statusPill: {
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4
-  },
-  statusText: {
-    fontSize: fontSize.mini,
-    fontWeight: '700'
-  },
-  cardBody: {
-    padding: spacing.md,
-    gap: spacing.sm
-  },
-  meta: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  summary: {
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.ink
-  },
-  cardFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    paddingTop: spacing.sm
-  },
-  total: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.ink,
-    fontVariant: ['tabular-nums']
-  },
-  detailLink: {
-    minHeight: tap.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingLeft: spacing.sm
-  },
-  detailText: {
-    fontSize: fontSize.body,
-    fontWeight: '700',
-    color: colors.greenDeep
-  },
-  actions: {
-    gap: spacing.sm
-  }
-});
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.paper
+    },
+    tabWrap: {
+      paddingBottom: spacing.sm
+    },
+    tabContent: {
+      gap: spacing.sm,
+      paddingHorizontal: spacing.md
+    },
+    tab: {
+      minHeight: tap.min,
+      justifyContent: 'center',
+      paddingHorizontal: 10,
+      borderRadius: 6,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.card
+    },
+    tabActive: {
+      backgroundColor: colors.greenDeep,
+      borderColor: colors.greenDeep
+    },
+    tabText: {
+      fontSize: fontSize.body,
+      fontWeight: '600',
+      color: colors.ink2
+    },
+    tabTextActive: {
+      color: colors.white,
+      fontWeight: '700'
+    },
+    body: {
+      flex: 1
+    },
+    content: {
+      padding: spacing.md,
+      paddingTop: 0,
+      paddingBottom: spacing.lg,
+      gap: spacing.md
+    },
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.md,
+      padding: spacing.lg
+    },
+    emptyTitle: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    centerText: {
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.ink2,
+      textAlign: 'center'
+    },
+    errorCard: {
+      alignItems: 'center',
+      gap: spacing.sm,
+      padding: spacing.md
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      ...shadow
+    },
+    cardTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      minHeight: 48,
+      paddingHorizontal: spacing.md,
+      backgroundColor: colors.greenSoft,
+      borderTopLeftRadius: radius.lg - 1,
+      borderTopRightRadius: radius.lg - 1
+    },
+    shopName: {
+      flex: 1,
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    statusPill: {
+      borderRadius: 6,
+      paddingHorizontal: 8,
+      paddingVertical: 4
+    },
+    statusText: {
+      fontSize: fontSize.mini,
+      fontWeight: '700'
+    },
+    cardBody: {
+      padding: spacing.md,
+      gap: spacing.sm
+    },
+    meta: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    summary: {
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.ink
+    },
+    cardFooter: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+      paddingTop: spacing.sm
+    },
+    total: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.ink,
+      fontVariant: ['tabular-nums']
+    },
+    detailLink: {
+      minHeight: tap.min,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 2,
+      paddingLeft: spacing.sm
+    },
+    detailText: {
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: colors.greenDeep
+    },
+    actions: {
+      gap: spacing.sm
+    }
+  });

@@ -143,11 +143,14 @@ export function resolveRegionPath(
  * 编辑回显：按编码路径校验，非法时从该级起清空，并补上名称。
  * 旧数据只有名称时，也可以先用名称在索引里找编码后再调用。
  */
-export function buildRegionSelection(index: RegionIndex, codes: {
-  provinceCode?: string | null;
-  cityCode?: string | null;
-  districtCode?: string | null;
-}): RegionValue {
+export function buildRegionSelection(
+  index: RegionIndex,
+  codes: {
+    provinceCode?: string | null;
+    cityCode?: string | null;
+    districtCode?: string | null;
+  }
+): RegionValue {
   const path = resolveRegionPath(index, codes);
   if (!path) {
     const province = codes.provinceCode ? index.byCode.get(codes.provinceCode) : undefined;

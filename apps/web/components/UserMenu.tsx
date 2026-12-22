@@ -112,18 +112,13 @@ export default function UserMenu({ name, phone }: UserMenuProps) {
     const controller = new AbortController();
     fetch('/api/menu-summary', { signal: controller.signal, cache: 'no-store' })
       .then((response) => (response.ok ? response.json() : null))
-      .then(
-        (
-          data: { ok?: boolean; addressCount?: number; ongoingOrderCount?: number } | null
-        ) => {
-          if (!data?.ok) return;
-          setCounts({
-            ongoingOrders:
-              typeof data.ongoingOrderCount === 'number' ? data.ongoingOrderCount : null,
-            addressCount: typeof data.addressCount === 'number' ? data.addressCount : null
-          });
-        }
-      )
+      .then((data: { ok?: boolean; addressCount?: number; ongoingOrderCount?: number } | null) => {
+        if (!data?.ok) return;
+        setCounts({
+          ongoingOrders: typeof data.ongoingOrderCount === 'number' ? data.ongoingOrderCount : null,
+          addressCount: typeof data.addressCount === 'number' ? data.addressCount : null
+        });
+      })
       .catch(() => {
         /* 取不到就保持不展示数字，与之前接口异常时一致 */
       });
@@ -160,9 +155,7 @@ export default function UserMenu({ name, phone }: UserMenuProps) {
 
   function handlePanelKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-    const items = Array.from(
-      panelRef.current?.querySelectorAll<HTMLElement>('[data-menu-action]') ?? []
-    );
+    const items = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('[data-menu-action]') ?? []);
     if (items.length === 0) return;
     event.preventDefault();
     if (event.key === 'Home') {
@@ -175,9 +168,7 @@ export default function UserMenu({ name, phone }: UserMenuProps) {
     }
     const current = items.indexOf(document.activeElement as HTMLElement);
     const next =
-      event.key === 'ArrowDown'
-        ? (current + 1) % items.length
-        : (current - 1 + items.length) % items.length;
+      event.key === 'ArrowDown' ? (current + 1) % items.length : (current - 1 + items.length) % items.length;
     items[next].focus();
   }
 

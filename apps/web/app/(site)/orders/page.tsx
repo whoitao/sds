@@ -49,11 +49,7 @@ function EmptyState({ tab, m }: { tab: OrderTab; m: OrderMessages }) {
   );
 }
 
-export default async function OrdersPage({
-  searchParams
-}: {
-  searchParams: Promise<{ tab?: string }>;
-}) {
+export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   // 未登录会带着 next 参数跳到登录页
   await requireCustomer('/orders');
 

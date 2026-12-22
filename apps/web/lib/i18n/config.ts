@@ -27,10 +27,7 @@ export function dateLocaleOf(locale: Locale): string {
 }
 
 /** 文案里的占位符统一写成 {name}，缺值时保留原样便于发现漏配 */
-export function formatMessage(
-  template: string,
-  values: Record<string, string | number>
-): string {
+export function formatMessage(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
     key in values ? String(values[key]) : match
   );

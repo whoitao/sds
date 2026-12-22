@@ -132,9 +132,7 @@ async function loadPlanDetail(id: string) {
     db
       .select()
       .from(documentEvents)
-      .where(
-        and(eq(documentEvents.documentType, 'demand_plan'), eq(documentEvents.documentId, id))
-      )
+      .where(and(eq(documentEvents.documentType, 'demand_plan'), eq(documentEvents.documentId, id)))
       .orderBy(asc(documentEvents.createdAt))
   ]);
 
@@ -196,7 +194,10 @@ demandPlanRoutes.get('/', async (c) => {
       .orderBy(desc(demandPlans.deliveryDate), desc(demandPlans.version))
       .limit(pageSize)
       .offset(offset),
-    db.select({ total: sql<number>`count(*)::int` }).from(demandPlans).where(where)
+    db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(demandPlans)
+      .where(where)
   ]);
 
   return c.json({ items, total: totalRows[0]?.total ?? 0, page, pageSize });
@@ -216,10 +217,7 @@ demandPlanRoutes.post('/collect', async (c) => {
 
   const parsed = collectSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const admin = c.get('admin');
@@ -427,10 +425,7 @@ demandPlanRoutes.post('/collect', async (c) => {
     });
   } catch (error) {
     if (isUniqueViolation(error)) {
-      return c.json(
-        { code: 'PLAN_CONFLICT', message: '该交付日与仓库正在被其他人汇总，请刷新后重试' },
-        409
-      );
+      return c.json({ code: 'PLAN_CONFLICT', message: '该交付日与仓库正在被其他人汇总，请刷新后重试' }, 409);
     }
     throw error;
   }
@@ -444,10 +439,7 @@ demandPlanRoutes.patch('/:id/items/:itemId', async (c) => {
 
   const parsed = itemUpdateSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const db = await getDb();
@@ -467,21 +459,13 @@ demandPlanRoutes.patch('/:id/items/:itemId', async (c) => {
   }
   const referenced = await planReferencedByPurchase(planId);
   if (referenced.length > 0) {
-    return c.json(
-      { code: 'PLAN_REFERENCED', message: '该计划已被采购单引用，不能再修改明细' },
-      409
-    );
+    return c.json({ code: 'PLAN_REFERENCED', message: '该计划已被采购单引用，不能再修改明细' }, 409);
   }
 
   const [item] = await db
     .select({ id: demandPlanItems.id })
     .from(demandPlanItems)
-    .where(
-      and(
-        eq(demandPlanItems.id, c.req.param('itemId')),
-        eq(demandPlanItems.demandPlanId, planId)
-      )
-    )
+    .where(and(eq(demandPlanItems.id, c.req.param('itemId')), eq(demandPlanItems.demandPlanId, planId)))
     .limit(1);
   if (!item) return c.json({ code: 'NOT_FOUND', message: '需求明细不存在' }, 404);
 
@@ -492,19 +476,14 @@ demandPlanRoutes.patch('/:id/items/:itemId', async (c) => {
         ...(parsed.data.finalQty === undefined
           ? {}
           : { finalQty: normalizeAmount(parsed.data.finalQty, '采纳数量') }),
-        ...(parsed.data.purchasePath === undefined
-          ? {}
-          : { purchasePath: parsed.data.purchasePath }),
+        ...(parsed.data.purchasePath === undefined ? {} : { purchasePath: parsed.data.purchasePath }),
         ...(parsed.data.decisionNote === undefined
           ? {}
           : { decisionNote: parsed.data.decisionNote?.trim() || null }),
         updatedAt: new Date()
       })
       .where(eq(demandPlanItems.id, item.id));
-    await tx
-      .update(demandPlans)
-      .set({ updatedAt: new Date() })
-      .where(eq(demandPlans.id, planId));
+    await tx.update(demandPlans).set({ updatedAt: new Date() }).where(eq(demandPlans.id, planId));
   });
 
   return c.json({ item: await loadPlanDetail(planId) });
@@ -537,9 +516,7 @@ demandPlanRoutes.post('/:id/decide', async (c) => {
         status: 'decided',
         decidedByAdminId: admin.sub,
         decidedAt: new Date(),
-        ...(parsed.success && parsed.data.remark?.trim()
-          ? { remark: parsed.data.remark.trim() }
-          : {}),
+        ...(parsed.success && parsed.data.remark?.trim() ? { remark: parsed.data.remark.trim() } : {}),
         updatedAt: new Date()
       })
       .where(eq(demandPlans.id, planId));

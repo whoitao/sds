@@ -54,10 +54,7 @@ const client = new Client({
 
 // ---------- 固定 ID ----------
 const HQ_WAREHOUSE = '11111111-1111-4111-8111-111111111111';
-const SHOPS = [
-  '22222222-2222-4222-8222-222222222201',
-  '22222222-2222-4222-8222-222222222202'
-];
+const SHOPS = ['22222222-2222-4222-8222-222222222201', '22222222-2222-4222-8222-222222222202'];
 const SUPPLIERS = [
   '33333333-3333-4333-8333-333333333301',
   '33333333-3333-4333-8333-333333333302',
@@ -77,9 +74,7 @@ const DEMAND_PLAN = 'ee000000-0000-4000-8000-000000000001';
 const demandItemId = (m) => `ef00000${m}-0000-4000-8000-00000000000${m}`;
 const PO = [1, 2, 3].map((n) => `ff000000-0000-4000-8000-00000000000${n}`);
 const poItemId = (n, m) => `f100000${n}-0000-4000-8000-00000000000${m}`;
-const ORDER_IDS = [1, 2, 3, 4, 5, 6].map(
-  (n) => `cc000000-0000-4000-8000-00000000000${n}`
-);
+const ORDER_IDS = [1, 2, 3, 4, 5, 6].map((n) => `cc000000-0000-4000-8000-00000000000${n}`);
 const orderItemId = (n, m) => `cd00000${n}-0000-4000-8000-00000000000${m}`;
 const orderPaymentId = (n) => `ce00000${n}-0000-4000-8000-000000000001`;
 
@@ -559,14 +554,16 @@ async function main() {
       final_qty: line.final,
       purchase_path: 'centralized',
       shop_breakdown: JSON.stringify(
-        line.breakdown.map(([shopIndex, shopName, requisitionId, requisitionNo, requestedQty, approvedQty]) => ({
-          shopId: SHOPS[Number(shopIndex) - 1],
-          shopName,
-          requisitionId,
-          requisitionNo,
-          requestedQty,
-          approvedQty
-        }))
+        line.breakdown.map(
+          ([shopIndex, shopName, requisitionId, requisitionNo, requestedQty, approvedQty]) => ({
+            shopId: SHOPS[Number(shopIndex) - 1],
+            shopName,
+            requisitionId,
+            requisitionNo,
+            requestedQty,
+            approvedQty
+          })
+        )
       ),
       is_test: true
     });
@@ -595,21 +592,54 @@ async function main() {
   }
 
   const orderPlans = [
-    { shop: 0, status: 'completed', payment: 'wechat', paymentStatus: 'paid', lines: [[1, '2.50', '3.50'], [4, '2', '12.00']] },
-    { shop: 0, status: 'completed', payment: 'cash', paymentStatus: 'offline', lines: [[2, '1.50', '16.00'], [3, '1', '45.00']] },
-    { shop: 1, status: 'preparing', payment: 'wechat', paymentStatus: 'paid', lines: [[1, '3.00', '3.50'], [5, '1', '88.00']] },
+    {
+      shop: 0,
+      status: 'completed',
+      payment: 'wechat',
+      paymentStatus: 'paid',
+      lines: [
+        [1, '2.50', '3.50'],
+        [4, '2', '12.00']
+      ]
+    },
+    {
+      shop: 0,
+      status: 'completed',
+      payment: 'cash',
+      paymentStatus: 'offline',
+      lines: [
+        [2, '1.50', '16.00'],
+        [3, '1', '45.00']
+      ]
+    },
+    {
+      shop: 1,
+      status: 'preparing',
+      payment: 'wechat',
+      paymentStatus: 'paid',
+      lines: [
+        [1, '3.00', '3.50'],
+        [5, '1', '88.00']
+      ]
+    },
     { shop: 1, status: 'paid', payment: 'cash', paymentStatus: 'offline', lines: [[3, '2', '45.00']] },
     { shop: 0, status: 'delivering', payment: 'wechat', paymentStatus: 'paid', lines: [[5, '2', '88.00']] },
-    { shop: 1, status: 'completed', payment: 'cash', paymentStatus: 'offline', lines: [[4, '3', '12.00'], [2, '1', '16.00']] }
+    {
+      shop: 1,
+      status: 'completed',
+      payment: 'cash',
+      paymentStatus: 'offline',
+      lines: [
+        [4, '3', '12.00'],
+        [2, '1', '16.00']
+      ]
+    }
   ];
   for (const [index, plan] of orderPlans.entries()) {
     const orderId = ORDER_IDS[index];
     const shopId = SHOPS[plan.shop];
     const itemCount = plan.lines.reduce((sum, [, qty]) => sum + Number(qty), 0);
-    const subtotal = plan.lines.reduce(
-      (sum, [, qty, price]) => sum + Number(qty) * Number(price),
-      0
-    );
+    const subtotal = plan.lines.reduce((sum, [, qty, price]) => sum + Number(qty) * Number(price), 0);
     const total = subtotal.toFixed(2);
     await insertRow('orders', 'id', {
       id: orderId,
@@ -684,9 +714,7 @@ async function main() {
   ];
   console.log('测试数据种子执行完成：');
   for (const [table, label] of tables) {
-    const result = await client.query(
-      `select count(*)::int as count from ${table} where is_test = true`
-    );
+    const result = await client.query(`select count(*)::int as count from ${table} where is_test = true`);
     console.log(`  ${label.padEnd(10, ' ')} ${String(result.rows[0].count).padStart(4, ' ')} 条`);
   }
 }

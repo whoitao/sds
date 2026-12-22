@@ -17,7 +17,10 @@ export async function POST(request: Request) {
       cache: 'no-store'
     });
   } catch {
-    return NextResponse.json({ code: 'API_UNREACHABLE', message: '认证服务不可用，请稍后再试' }, { status: 503 });
+    return NextResponse.json(
+      { code: 'API_UNREACHABLE', message: '认证服务不可用，请稍后再试' },
+      { status: 503 }
+    );
   }
 
   const data = (await upstream.json().catch(() => ({}))) as {

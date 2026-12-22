@@ -34,11 +34,7 @@ function ButtonBase({
           ? styles.danger
           : styles.ghost;
   const textStyle =
-    tone === 'primary'
-      ? styles.textPrimary
-      : tone === 'danger'
-        ? styles.textDanger
-        : styles.textGreen;
+    tone === 'primary' ? styles.textPrimary : tone === 'danger' ? styles.textDanger : styles.textGreen;
 
   return (
     <Pressable
@@ -90,53 +86,53 @@ export function DangerButton(props: Omit<ComponentProps<typeof ButtonBase>, 'ton
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-  base: {
-    minHeight: tap.primary,
-    borderRadius: tap.primary / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16
-  },
-  compact: {
-    minHeight: tap.min
-  },
-  primary: {
-    backgroundColor: colors.greenDeep
-  },
-  ghost: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.edgeGreen
-  },
-  soft: {
-    backgroundColor: colors.greenSoft,
-    borderWidth: 1,
-    borderColor: colors.edgeGreen
-  },
-  danger: {
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.edgeDanger
-  },
-  disabled: {
-    opacity: 0.5
-  },
-  content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6
-  },
-  text: {
-    fontSize: fontSize.title,
-    fontWeight: '700'
-  },
-  textPrimary: {
-    color: colors.white
-  },
-  textGreen: {
-    color: colors.greenDeep
-  },
-  textDanger: {
-    color: colors.danger
-  }
-});
+    base: {
+      minHeight: tap.primary,
+      borderRadius: tap.primary / 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 16
+    },
+    compact: {
+      minHeight: tap.min
+    },
+    primary: {
+      backgroundColor: colors.greenDeep
+    },
+    ghost: {
+      backgroundColor: colors.card,
+      borderWidth: 1.5,
+      borderColor: colors.edgeGreen
+    },
+    soft: {
+      backgroundColor: colors.greenSoft,
+      borderWidth: 1,
+      borderColor: colors.edgeGreen
+    },
+    danger: {
+      backgroundColor: colors.card,
+      borderWidth: 1.5,
+      borderColor: colors.edgeDanger
+    },
+    disabled: {
+      opacity: 0.5
+    },
+    content: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6
+    },
+    text: {
+      fontSize: fontSize.title,
+      fontWeight: '700'
+    },
+    textPrimary: {
+      color: colors.white
+    },
+    textGreen: {
+      color: colors.greenDeep
+    },
+    textDanger: {
+      color: colors.danger
+    }
+  });

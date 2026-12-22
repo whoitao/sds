@@ -54,8 +54,7 @@ export function straightDistanceMeters(from: ShopLocation, to: ShopLocation) {
   const dLng = toRad(to.longitude - from.longitude);
   const lat1 = toRad(from.latitude);
   const lat2 = toRad(to.latitude);
-  const h =
-    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
   const meters = 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(h)));
   return Math.round(meters / 10) * 10;
 }

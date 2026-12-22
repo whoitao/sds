@@ -42,9 +42,7 @@ export async function restoreOrderStock(
     );
   if (deducted.length === 0) return;
 
-  const skuIds = deducted
-    .map((item) => item.productSkuId)
-    .filter((id): id is string => Boolean(id));
+  const skuIds = deducted.map((item) => item.productSkuId).filter((id): id is string => Boolean(id));
   const stockRows = await tx
     .select({
       productSkuId: productSkuStocks.productSkuId,

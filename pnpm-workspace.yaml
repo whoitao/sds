@@ -1,3 +1,55 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - 'apps/*'
+  - 'packages/*'
+
+# 工作区允许存在 peer 依赖告警，不阻断安装（pnpm 12 起配置从 .npmrc 迁到这里）
+strictPeerDependencies: false
+
+# 依赖版本统一收口：各包用 "catalog:" 引用，升级只改这里。
+# React 与类型包都用精确版本，避免运行时与类型解析出不同 minor。
+catalog:
+  # 框架与运行时
+  react: 19.3.0
+  react-dom: 19.3.0
+  next: ^16.0.0
+
+  # 类型与工具链
+  typescript: ~5.9.0
+  '@types/react': 19.3.0
+  '@types/react-dom': 19.3.0
+  '@types/node': ^22.0.0
+  turbo: ^2.0.0
+  tsx: ^4.19.0
+  drizzle-kit: ^0.28.0
+  prettier: 3.10.1
+
+  # 接口与数据访问
+  hono: ^4.6.0
+  zod: ^4.6.7
+  drizzle-orm: ^0.36.0
+  pg: ^8.13.0
+  '@types/pg': ^8.11.0
+
+  # Web 端
+  '@vercel/analytics': ^2.0.1
+  '@vercel/speed-insights': ^2.1.0
+  tailwindcss: ^3.4.0
+  postcss: ^8.4.0
+  autoprefixer: ^10.4.0
+
+# 安装脚本白名单（pnpm 12 起用 allowBuilds，true 允许执行、false 明确跳过）
+allowBuilds:
+  # 需要产出原生产物的依赖
+  esbuild: true
+  sharp: true
+  '@swc/core': true
+  unrs-resolver: true
+  # protobufjs 的 postinstall 只打印版本信息
+  protobufjs: false
+  # dtrace-provider 是 bunyan 的可选原生绑定，macOS 缺少头文件时编译失败
+  dtrace-provider: false
+  # expo 原生模块由 Expo autolinking（podspec / gradle）处理，不需要 npm 安装脚本
+  expo-gaode-map: false
+
+# 新增依赖若带安装脚本未登记，只告警不中断安装
+strictDepBuilds: false

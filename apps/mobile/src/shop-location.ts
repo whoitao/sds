@@ -31,7 +31,8 @@ export function shopDistanceLabel(distance: number | null | undefined) {
 
 export function shopHoursLabel(shop: ShopInfo, now = new Date()) {
   const day = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', weekday: 'short' })
-    .format(now).toLowerCase();
+    .format(now)
+    .toLowerCase();
   const hours = shop.businessHours?.[day];
   return hours ? `今日 ${hours.open}–${hours.close}` : '今日营业时间请电话咨询';
 }

@@ -10,13 +10,7 @@ const CARD = 'rounded-[20px] border border-line bg-card p-4 shadow-perk sm:p-5';
 const LIST = 'm-0 flex list-disc flex-col gap-2 pl-5 text-[16px] leading-[1.7] text-ink-2';
 const LINK = 'font-bold text-brand-700 underline underline-offset-4 transition-colors hover:text-brand-800';
 
-function Topic({
-  title,
-  children
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Topic({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className={CARD}>
       <h2 className="m-0 text-[19px] font-extrabold text-ink">{title}</h2>

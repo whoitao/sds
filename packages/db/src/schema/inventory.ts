@@ -60,39 +60,17 @@ export const stockMovements = pgTable(
       name: 'stock_movements_sku_fk'
     }).onDelete('restrict'),
     bizUnique: uniqueIndex('stock_movements_biz_unique')
-      .on(
-        t.locationType,
-        t.locationId,
-        t.productSkuId,
-        t.movementType,
-        t.referenceType,
-        t.referenceId
-      )
+      .on(t.locationType, t.locationId, t.productSkuId, t.movementType, t.referenceType, t.referenceId)
       .where(sql`${t.referenceId} is not null`),
     initialUnique: uniqueIndex('stock_movements_initial_unique')
       .on(t.locationType, t.locationId, t.productSkuId)
       .where(sql`${t.movementType} = 'initial'`),
     skuIdx: index('stock_movements_sku_idx').on(t.shopId, t.productSkuId, t.createdAt),
     typeIdx: index('stock_movements_type_idx').on(t.shopId, t.movementType, t.createdAt),
-    locationIdx: index('stock_movements_location_idx').on(
-      t.locationType,
-      t.locationId,
-      t.createdAt
-    ),
-    warehouseIdx: index('stock_movements_warehouse_idx').on(
-      t.locationId,
-      t.catalogSkuId,
-      t.createdAt
-    ),
+    locationIdx: index('stock_movements_location_idx').on(t.locationType, t.locationId, t.createdAt),
+    warehouseIdx: index('stock_movements_warehouse_idx').on(t.locationId, t.catalogSkuId, t.createdAt),
     warehouseBizUnique: uniqueIndex('stock_movements_warehouse_biz_unique')
-      .on(
-        t.locationType,
-        t.locationId,
-        t.catalogSkuId,
-        t.movementType,
-        t.referenceType,
-        t.referenceId
-      )
+      .on(t.locationType, t.locationId, t.catalogSkuId, t.movementType, t.referenceType, t.referenceId)
       .where(
         sql`${t.locationType} = 'warehouse' and ${t.catalogSkuId} is not null and ${t.referenceId} is not null`
       ),

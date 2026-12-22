@@ -32,12 +32,7 @@ customerSummaryRoutes.get('/', async (c) => {
     db
       .select({ total: sql<number>`count(*)::int` })
       .from(orders)
-      .where(
-        and(
-          eq(orders.customerId, session.customerId),
-          inArray(orders.status, ONGOING_STATUSES)
-        )
-      )
+      .where(and(eq(orders.customerId, session.customerId), inArray(orders.status, ONGOING_STATUSES)))
   ]);
 
   return c.json({

@@ -64,8 +64,7 @@ function cssValue(value?: number | string): string | undefined {
 }
 
 function parseNumber(value: number | string | null | undefined): number {
-  const numeric =
-    typeof value === 'string' ? Number(value.replace(/[^\d.eE+-]/g, '')) : Number(value ?? 0);
+  const numeric = typeof value === 'string' ? Number(value.replace(/[^\d.eE+-]/g, '')) : Number(value ?? 0);
   return Number.isFinite(numeric) ? numeric : 0;
 }
 

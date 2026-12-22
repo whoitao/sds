@@ -1,7 +1,22 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Drawer, Empty, Form, Input, Modal, Select, Space, Switch, Table, Tabs, Tag, Tooltip } from 'antd';
+import {
+  Alert,
+  Button,
+  Drawer,
+  Empty,
+  Form,
+  Input,
+  Modal,
+  Select,
+  Space,
+  Switch,
+  Table,
+  Tabs,
+  Tag,
+  Tooltip
+} from 'antd';
 import type { TableColumnsType } from 'antd';
 import {
   CheckCircleOutlined,
@@ -259,7 +274,7 @@ export default function UsersPage() {
         body = {
           displayName: values.displayName,
           roleCode: values.roleCode,
-          shopIds: values.roleCode === 'super_admin' ? [] : values.shopIds ?? [],
+          shopIds: values.roleCode === 'super_admin' ? [] : (values.shopIds ?? []),
           status: values.status
         };
       } else {
@@ -268,7 +283,7 @@ export default function UsersPage() {
           password: values.password,
           displayName: values.displayName,
           roleCode: values.roleCode,
-          shopIds: values.roleCode === 'super_admin' ? [] : values.shopIds ?? [],
+          shopIds: values.roleCode === 'super_admin' ? [] : (values.shopIds ?? []),
           status: values.status
         };
       }
@@ -356,9 +371,7 @@ export default function UsersPage() {
       title: '状态',
       dataIndex: 'isActive',
       width: 110,
-      render: (value: boolean) => (
-        <Tag color={value ? 'success' : 'default'}>{value ? '启用' : '停用'}</Tag>
-      )
+      render: (value: boolean) => <Tag color={value ? 'success' : 'default'}>{value ? '启用' : '停用'}</Tag>
     },
     { title: '创建时间', dataIndex: 'createdAt', width: 190, render: (value: string) => formatTime(value) },
     {
@@ -454,7 +467,12 @@ export default function UsersPage() {
         <Tag color={value === 1 ? 'success' : 'default'}>{value === 1 ? '启用' : '停用'}</Tag>
       )
     },
-    { title: '最近登录', dataIndex: 'lastLoginAt', width: 190, render: (value: string | null) => formatTime(value) },
+    {
+      title: '最近登录',
+      dataIndex: 'lastLoginAt',
+      width: 190,
+      render: (value: string | null) => formatTime(value)
+    },
     {
       title: '操作',
       key: 'action',
@@ -568,208 +586,216 @@ export default function UsersPage() {
           <AdminPermissionPanel />
         ) : (
           <>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '12px 12px 8px',
-            flexWrap: 'wrap'
-          }}
-        >
-          <Space.Compact style={{ width: ADMIN_FILTER_FIELD_WIDTH }}>
-            <Input
-              allowClear
-              value={searchText}
-              placeholder={tab === 'users' ? '按手机号搜索…' : '按账号搜索…'}
-              style={{ flex: 1, minWidth: 0 }}
-              onChange={(event) => {
-                const value = event.target.value;
-                setSearchText(value);
-                if (!value) {
-                  setKeyword('');
-                  setPage(1);
-                }
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                padding: '12px 12px 8px',
+                flexWrap: 'wrap'
               }}
-              onPressEnter={() => {
-                setKeyword(searchText.trim());
-                setPage(1);
-              }}
-            />
-            <Button
-              icon={<SearchOutlined />}
-              style={{ background: colors.subtle, borderColor: colors.border, color: colors.textSecondary }}
-              onClick={() => {
-                setKeyword(searchText.trim());
-                setPage(1);
-              }}
-            />
-          </Space.Compact>
-          {tab === 'users' ? (
-            <Select
-              allowClear
-              placeholder="全部角色"
-              style={{ width: ADMIN_FILTER_FIELD_WIDTH }}
-              options={ROLE_OPTIONS}
-              value={role}
-              onChange={(value) => {
-                setRole(value);
-                setPage(1);
-              }}
-            />
-          ) : null}
-        </div>
+            >
+              <Space.Compact style={{ width: ADMIN_FILTER_FIELD_WIDTH }}>
+                <Input
+                  allowClear
+                  value={searchText}
+                  placeholder={tab === 'users' ? '按手机号搜索…' : '按账号搜索…'}
+                  style={{ flex: 1, minWidth: 0 }}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setSearchText(value);
+                    if (!value) {
+                      setKeyword('');
+                      setPage(1);
+                    }
+                  }}
+                  onPressEnter={() => {
+                    setKeyword(searchText.trim());
+                    setPage(1);
+                  }}
+                />
+                <Button
+                  icon={<SearchOutlined />}
+                  style={{
+                    background: colors.subtle,
+                    borderColor: colors.border,
+                    color: colors.textSecondary
+                  }}
+                  onClick={() => {
+                    setKeyword(searchText.trim());
+                    setPage(1);
+                  }}
+                />
+              </Space.Compact>
+              {tab === 'users' ? (
+                <Select
+                  allowClear
+                  placeholder="全部角色"
+                  style={{ width: ADMIN_FILTER_FIELD_WIDTH }}
+                  options={ROLE_OPTIONS}
+                  value={role}
+                  onChange={(value) => {
+                    setRole(value);
+                    setPage(1);
+                  }}
+                />
+              ) : null}
+            </div>
 
-        {error ? (
-          <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{error}</div>
-        ) : null}
+            {error ? (
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{error}</div>
+            ) : null}
 
-        {tab === 'users' ? (
-          <Table<UserRow>
-            rowKey="id"
-            loading={loading}
-            {...getAdminTableProps(userColumns)}
-            dataSource={userRows}
-            scroll={{ x: 'max-content' }}
-            pagination={{
-              current: page,
-              pageSize,
-              total,
-              showSizeChanger: false,
-              showTotal: (count) => `共 ${count} 条`,
-              onChange: setPage
-            }}
-          />
-        ) : (
-          <Table<AdminRow>
-            rowKey="id"
-            loading={loading}
-            {...getAdminTableProps(adminColumns)}
-            dataSource={adminRows}
-            scroll={{ x: 'max-content' }}
-            pagination={{
-              current: page,
-              pageSize,
-              total,
-              showSizeChanger: false,
-              showTotal: (count) => `共 ${count} 条`,
-              onChange: setPage
-            }}
-          />
-        )}
+            {tab === 'users' ? (
+              <Table<UserRow>
+                rowKey="id"
+                loading={loading}
+                {...getAdminTableProps(userColumns)}
+                dataSource={userRows}
+                scroll={{ x: 'max-content' }}
+                pagination={{
+                  current: page,
+                  pageSize,
+                  total,
+                  showSizeChanger: false,
+                  showTotal: (count) => `共 ${count} 条`,
+                  onChange: setPage
+                }}
+              />
+            ) : (
+              <Table<AdminRow>
+                rowKey="id"
+                loading={loading}
+                {...getAdminTableProps(adminColumns)}
+                dataSource={adminRows}
+                scroll={{ x: 'max-content' }}
+                pagination={{
+                  current: page,
+                  pageSize,
+                  total,
+                  showSizeChanger: false,
+                  showTotal: (count) => `共 ${count} 条`,
+                  onChange: setPage
+                }}
+              />
+            )}
           </>
         )}
       </div>
 
       {mounted ? (
-      <Modal
-        open={modalOpen}
-        title={
-          tab === 'users'
-            ? editingUser
-              ? '编辑用户'
-              : '新建用户'
-            : editingAdmin
-              ? '编辑管理员'
-              : '新建管理员'
-        }
-        okText="保存"
-        cancelText="取消"
-        confirmLoading={submitting}
-        onOk={() => void submit()}
-        onCancel={() => setModalOpen(false)}
-        forceRender
-      >
-        <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
-          {tab === 'users' ? (
-            <>
-              <Form.Item
-                name="phone"
-                label="手机号"
-                rules={[{ required: true, pattern: /^1\d{10}$/, message: '请输入 11 位手机号' }]}
-              >
-                <Input maxLength={11} placeholder="11 位手机号" />
-              </Form.Item>
-              <Form.Item name="name" label="昵称" rules={[{ max: 50, message: '最多 50 字' }]}>
-                <Input maxLength={50} placeholder="选填" />
-              </Form.Item>
-              <Form.Item name="role" label="角色" rules={[{ required: true, message: '请选择角色' }]}>
-                <Select options={ROLE_OPTIONS} />
-              </Form.Item>
-            </>
-          ) : (
-            <>
-              <Form.Item
-                name="username"
-                label="账号"
-                rules={[
-                  { required: true, min: 3, max: 50, message: '账号 3-50 位' },
-                  { pattern: /^[a-zA-Z0-9_.-]+$/, message: '仅允许字母、数字、下划线、点、短横线' }
-                ]}
-              >
-                <Input disabled={Boolean(editingAdmin)} placeholder="登录账号" />
-              </Form.Item>
-              {!editingAdmin ? (
+        <Modal
+          open={modalOpen}
+          title={
+            tab === 'users'
+              ? editingUser
+                ? '编辑用户'
+                : '新建用户'
+              : editingAdmin
+                ? '编辑管理员'
+                : '新建管理员'
+          }
+          okText="保存"
+          cancelText="取消"
+          confirmLoading={submitting}
+          onOk={() => void submit()}
+          onCancel={() => setModalOpen(false)}
+          forceRender
+        >
+          <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
+            {tab === 'users' ? (
+              <>
                 <Form.Item
-                  name="password"
-                  label="初始密码"
-                  rules={[{ required: true, min: 8, message: '密码至少 8 位' }]}
+                  name="phone"
+                  label="手机号"
+                  rules={[{ required: true, pattern: /^1\d{10}$/, message: '请输入 11 位手机号' }]}
                 >
-                  <Input.Password placeholder="至少 8 位" />
+                  <Input maxLength={11} placeholder="11 位手机号" />
                 </Form.Item>
-              ) : null}
-              <Form.Item name="displayName" label="显示名" rules={[{ required: true, message: '请输入显示名' }]}>
-                <Input maxLength={50} />
-              </Form.Item>
-              <Form.Item name="roleCode" label="角色" rules={[{ required: true, message: '请选择角色' }]}>
-                <Select
-                  options={roleOptions}
-                  placeholder="从角色表中选择"
-                  onChange={(value) => {
-                    if (value === 'super_admin') form.setFieldValue('shopIds', []);
-                  }}
-                />
-              </Form.Item>
-              {roleCode === 'super_admin' ? (
-                <Alert
-                  type="info"
-                  showIcon
-                  style={{ marginBottom: 16 }}
-                  title="超级管理员拥有全部门店权限，不受门店范围限制。"
-                />
-              ) : null}
-              <Form.Item
-                name="shopIds"
-                label="管辖门店"
-                extra={
-                  roleCode === 'super_admin'
-                    ? '全部门店（不可编辑）'
-                    : '可多选；不选择门店 = 未绑定，该管理员将没有任何门店数据权限'
-                }
-              >
-                <Select
-                  mode="multiple"
-                  allowClear
-                  disabled={roleCode === 'super_admin'}
-                  options={shopOptions}
-                  optionFilterProp="label"
-                  maxTagCount="responsive"
-                  placeholder={roleCode === 'super_admin' ? '全部门店' : '选择可管理的门店'}
-                />
-              </Form.Item>
-              <Form.Item
-                name="status"
-                label="状态"
-                valuePropName="checked"
-                getValueProps={(value: number) => ({ checked: value === 1 })}
-                normalize={(checked: boolean) => (checked ? 1 : 0)}
-              >
-                <Switch checkedChildren="启用" unCheckedChildren="停用" />
-              </Form.Item>
-            </>
-          )}
-        </Form>
-      </Modal>
+                <Form.Item name="name" label="昵称" rules={[{ max: 50, message: '最多 50 字' }]}>
+                  <Input maxLength={50} placeholder="选填" />
+                </Form.Item>
+                <Form.Item name="role" label="角色" rules={[{ required: true, message: '请选择角色' }]}>
+                  <Select options={ROLE_OPTIONS} />
+                </Form.Item>
+              </>
+            ) : (
+              <>
+                <Form.Item
+                  name="username"
+                  label="账号"
+                  rules={[
+                    { required: true, min: 3, max: 50, message: '账号 3-50 位' },
+                    { pattern: /^[a-zA-Z0-9_.-]+$/, message: '仅允许字母、数字、下划线、点、短横线' }
+                  ]}
+                >
+                  <Input disabled={Boolean(editingAdmin)} placeholder="登录账号" />
+                </Form.Item>
+                {!editingAdmin ? (
+                  <Form.Item
+                    name="password"
+                    label="初始密码"
+                    rules={[{ required: true, min: 8, message: '密码至少 8 位' }]}
+                  >
+                    <Input.Password placeholder="至少 8 位" />
+                  </Form.Item>
+                ) : null}
+                <Form.Item
+                  name="displayName"
+                  label="显示名"
+                  rules={[{ required: true, message: '请输入显示名' }]}
+                >
+                  <Input maxLength={50} />
+                </Form.Item>
+                <Form.Item name="roleCode" label="角色" rules={[{ required: true, message: '请选择角色' }]}>
+                  <Select
+                    options={roleOptions}
+                    placeholder="从角色表中选择"
+                    onChange={(value) => {
+                      if (value === 'super_admin') form.setFieldValue('shopIds', []);
+                    }}
+                  />
+                </Form.Item>
+                {roleCode === 'super_admin' ? (
+                  <Alert
+                    type="info"
+                    showIcon
+                    style={{ marginBottom: 16 }}
+                    title="超级管理员拥有全部门店权限，不受门店范围限制。"
+                  />
+                ) : null}
+                <Form.Item
+                  name="shopIds"
+                  label="管辖门店"
+                  extra={
+                    roleCode === 'super_admin'
+                      ? '全部门店（不可编辑）'
+                      : '可多选；不选择门店 = 未绑定，该管理员将没有任何门店数据权限'
+                  }
+                >
+                  <Select
+                    mode="multiple"
+                    allowClear
+                    disabled={roleCode === 'super_admin'}
+                    options={shopOptions}
+                    optionFilterProp="label"
+                    maxTagCount="responsive"
+                    placeholder={roleCode === 'super_admin' ? '全部门店' : '选择可管理的门店'}
+                  />
+                </Form.Item>
+                <Form.Item
+                  name="status"
+                  label="状态"
+                  valuePropName="checked"
+                  getValueProps={(value: number) => ({ checked: value === 1 })}
+                  normalize={(checked: boolean) => (checked ? 1 : 0)}
+                >
+                  <Switch checkedChildren="启用" unCheckedChildren="停用" />
+                </Form.Item>
+              </>
+            )}
+          </Form>
+        </Modal>
       ) : null}
 
       {mounted ? (
@@ -781,8 +807,7 @@ export default function UsersPage() {
         >
           {addressCustomer ? (
             <div style={{ marginBottom: 12, color: colors.textSecondary, fontSize: 13 }}>
-              顾客：{addressCustomer.realName || addressCustomer.nickname || '—'}（
-              {addressCustomer.phone}）
+              顾客：{addressCustomer.realName || addressCustomer.nickname || '—'}（{addressCustomer.phone}）
             </div>
           ) : null}
           {addressError ? (
@@ -799,9 +824,7 @@ export default function UsersPage() {
             locale={{
               emptyText: (
                 <Empty
-                  description={
-                    addressCustomer ? '该顾客还没有收货地址' : '该用户还不是顾客，没有收货地址'
-                  }
+                  description={addressCustomer ? '该顾客还没有收货地址' : '该用户还不是顾客，没有收货地址'}
                 />
               )
             }}

@@ -94,8 +94,7 @@ const en: Record<Key, string> = {
   nicknamePlaceholder: 'Enter your display name',
 
   passwordTitle: 'Reset password',
-  passwordHint:
-    'The verification code will be sent to {phone}. Get the code first, then set a new password',
+  passwordHint: 'The verification code will be sent to {phone}. Get the code first, then set a new password',
   codeLabel: 'Verification code',
   codePlaceholder: '6-digit code',
   codeResendIn: 'Resend in {count}s',

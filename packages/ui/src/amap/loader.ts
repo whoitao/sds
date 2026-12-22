@@ -40,9 +40,7 @@ export function loadAMap(options?: LoadAMapOptions): Promise<AMapNamespace> {
   const securityCode = options?.securityCode ?? env.securityCode;
   const serviceHost = options?.serviceHost ?? env.serviceHost;
   if (!key) {
-    return Promise.reject(
-      new AMapLoadError('MISSING_KEY', '未配置高德地图 Key（SDS_PUBLIC_AMAP_KEY）')
-    );
+    return Promise.reject(new AMapLoadError('MISSING_KEY', '未配置高德地图 Key（SDS_PUBLIC_AMAP_KEY）'));
   }
 
   // 安全配置必须在脚本执行前写入，否则高德会拒绝请求
@@ -57,9 +55,7 @@ export function loadAMap(options?: LoadAMapOptions): Promise<AMapNamespace> {
     const script = document.createElement('script');
     script.id = SCRIPT_ID;
     script.async = true;
-    script.src = `https://webapi.amap.com/maps?v=${version}&key=${encodeURIComponent(
-      key
-    )}${pluginQuery}`;
+    script.src = `https://webapi.amap.com/maps?v=${version}&key=${encodeURIComponent(key)}${pluginQuery}`;
     script.onload = () => {
       if (window.AMap) resolve(window.AMap);
       else reject(new AMapLoadError('SCRIPT_FAILED', '高德地图脚本已加载但未找到 AMap 对象'));

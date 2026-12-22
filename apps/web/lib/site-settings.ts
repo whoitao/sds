@@ -41,17 +41,11 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const data = response.data;
   return {
     maintenanceEnabled: data.maintenanceEnabled === true,
-    maintenanceMessage: pickText(
-      data.maintenanceMessage,
-      SITE_SETTINGS_FALLBACK.maintenanceMessage
-    ),
+    maintenanceMessage: pickText(data.maintenanceMessage, SITE_SETTINGS_FALLBACK.maintenanceMessage),
     siteUrl: pickText(data.siteUrl, ''),
     defaultTitle: pickText(data.defaultTitle, SITE_SETTINGS_FALLBACK.defaultTitle),
     defaultKeywords: pickText(data.defaultKeywords, ''),
-    defaultDescription: pickText(
-      data.defaultDescription,
-      SITE_SETTINGS_FALLBACK.defaultDescription
-    )
+    defaultDescription: pickText(data.defaultDescription, SITE_SETTINGS_FALLBACK.defaultDescription)
   };
 });
 

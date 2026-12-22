@@ -71,7 +71,10 @@ function Icon({ name, className = 'h-[22px] w-[22px]' }: { name: string; classNa
 export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
   const m = useMessages();
   const t = m.auth;
-  const PERKS: Record<Mode, { icon: 'shop' | 'big' | 'heart' | 'num'; title: string; desc: string; num?: string }[]> = {
+  const PERKS: Record<
+    Mode,
+    { icon: 'shop' | 'big' | 'heart' | 'num'; title: string; desc: string; num?: string }[]
+  > = {
     login: [
       { icon: 'shop', title: t.perkShopTitle, desc: t.perkShopDesc },
       { icon: 'big', title: t.perkBigTitle, desc: t.perkBigDesc },
@@ -160,7 +163,10 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
           {isLoginVariant ? t.loginSlogan : t.registerSlogan}
         </p>
         {PERKS[variant].map((perk) => (
-          <div key={perk.title} className="flex items-center gap-4 rounded-2xl bg-card px-[18px] py-4 shadow-perk">
+          <div
+            key={perk.title}
+            className="flex items-center gap-4 rounded-2xl bg-card px-[18px] py-4 shadow-perk"
+          >
             <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-[14px] bg-brand-50 text-brand-700">
               {perk.icon === 'num' ? (
                 <b className="text-[22px]">{perk.num}</b>
@@ -192,7 +198,12 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
           variant === mode ? '' : 'invisible'
         }`}
       >
-        <form className="flex h-full flex-col gap-3" action={formAction} onSubmit={handleClientSubmit} noValidate>
+        <form
+          className="flex h-full flex-col gap-3"
+          action={formAction}
+          onSubmit={handleClientSubmit}
+          noValidate
+        >
           <input type="hidden" name="mode" value={variant} />
           {next ? <input type="hidden" name="next" value={next} /> : null}
 
@@ -329,8 +340,7 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
 
           {!isLoginVariant ? (
             <p className="text-center text-[15px] text-ink-3">
-              {t.agreementPrefix}{' '}
-              <b className="font-semibold text-brand-700">{t.terms}</b> {t.agreementAnd}{' '}
+              {t.agreementPrefix} <b className="font-semibold text-brand-700">{t.terms}</b> {t.agreementAnd}{' '}
               <b className="font-semibold text-brand-700">{t.privacy}</b>
             </p>
           ) : null}
@@ -364,13 +374,7 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
     <div className="mx-auto grid w-full max-w-[1120px] flex-1 content-start gap-12 pb-6 xl:grid-cols-[520px_minmax(0,1fr)] xl:gap-14">
       <LoadingOverlay
         show={isPending || sendingCode}
-        text={
-          sendingCode
-            ? t.loadingCode
-            : mode === 'register'
-              ? t.loadingRegister
-              : t.loadingLogin
-        }
+        text={sendingCode ? t.loadingCode : mode === 'register' ? t.loadingRegister : t.loadingLogin}
       />
       <div className="grid [grid-template-areas:'aside'] content-center">{VARIANTS.map(renderAside)}</div>
       <div className="grid min-w-0 [grid-template-areas:'card']">{VARIANTS.map(renderCard)}</div>

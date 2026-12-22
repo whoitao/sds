@@ -224,20 +224,12 @@ async function loadStockRows(
       isTest: warehouseStocks.isTest
     })
     .from(warehouseStocks)
-    .where(
-      and(
-        eq(warehouseStocks.warehouseId, report.warehouseId!),
-        inArray(warehouseStocks.skuId, skuIds)
-      )
-    );
+    .where(and(eq(warehouseStocks.warehouseId, report.warehouseId!), inArray(warehouseStocks.skuId, skuIds)));
   const rows = lock ? await query.for('update') : await query;
   return new Map(rows.map((row) => [row.skuId, row]));
 }
 
-function availableCents(
-  subjectType: string,
-  stock: { quantity: string; reservedQty: string } | undefined
-) {
+function availableCents(subjectType: string, stock: { quantity: string; reservedQty: string } | undefined) {
   if (!stock) return 0;
   const quantity = toCents(stock.quantity);
   if (subjectType === 'shop') return Math.max(quantity, 0);
@@ -252,11 +244,7 @@ function assertStockEnough(
   isTest: boolean
 ) {
   if (stock && stock.isTest !== isTest) {
-    throw new DocumentRuleError(
-      'TEST_DATA_MISMATCH',
-      '测试数据与正式数据混用，请检查数据标记',
-      409
-    );
+    throw new DocumentRuleError('TEST_DATA_MISMATCH', '测试数据与正式数据混用，请检查数据标记', 409);
   }
   const available = availableCents(subjectType, stock);
   const requested = toCents(item.quantity);
@@ -309,9 +297,7 @@ async function loadReportDetail(dbc: DbLike, id: string) {
     d
       .select()
       .from(documentEvents)
-      .where(
-        and(eq(documentEvents.documentType, DOCUMENT_TYPE), eq(documentEvents.documentId, id))
-      )
+      .where(and(eq(documentEvents.documentType, DOCUMENT_TYPE), eq(documentEvents.documentId, id)))
       .orderBy(asc(documentEvents.createdAt))
   ]);
 
@@ -343,10 +329,7 @@ async function loadReportRow(dbc: DbLike, id: string, lock = false) {
 damageReportRoutes.post('/damage-reports', async (c) => {
   const parsed = createSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
   const input = parsed.data;
   const admin = c.get('admin');
@@ -410,93 +393,90 @@ damageReportRoutes.post('/damage-reports', async (c) => {
 
   try {
     if (input.subjectType === 'shop') {
-    const rows = await db
-      .select({
-        id: productSkus.id,
-        shopId: productSkus.shopId,
-        stockType: productSkus.stockType,
-        specName: productSkus.specName,
-        unit: productSkus.unit,
-        productName: products.name,
-        catalogSpecName: catalogSkus.specName,
-        catalogUnit: catalogSkus.unit,
-        catalogProductName: catalogProducts.name,
-        avgUnitCost: productSkuStocks.avgUnitCost
-      })
-      .from(productSkus)
-      .innerJoin(products, eq(products.id, productSkus.productId))
-      .leftJoin(catalogSkus, eq(catalogSkus.id, productSkus.catalogSkuId))
-      .leftJoin(catalogProducts, eq(catalogProducts.id, catalogSkus.catalogProductId))
-      .leftJoin(productSkuStocks, eq(productSkuStocks.productSkuId, productSkus.id))
-      .where(inArray(productSkus.id, skuIds));
-    if (rows.length !== skuIds.length) {
-      return c.json({ code: 'SKU_NOT_FOUND', message: '包含不存在的商品规格' }, 400);
-    }
-    resolved = input.items.map((item) => {
-      const sku = rows.find((row) => row.id === item.skuId)!;
-      if (sku.shopId !== input.shopId) {
-        throw new DocumentRuleError('SKU_NOT_IN_SHOP', '商品规格不属于该门店', 400);
+      const rows = await db
+        .select({
+          id: productSkus.id,
+          shopId: productSkus.shopId,
+          stockType: productSkus.stockType,
+          specName: productSkus.specName,
+          unit: productSkus.unit,
+          productName: products.name,
+          catalogSpecName: catalogSkus.specName,
+          catalogUnit: catalogSkus.unit,
+          catalogProductName: catalogProducts.name,
+          avgUnitCost: productSkuStocks.avgUnitCost
+        })
+        .from(productSkus)
+        .innerJoin(products, eq(products.id, productSkus.productId))
+        .leftJoin(catalogSkus, eq(catalogSkus.id, productSkus.catalogSkuId))
+        .leftJoin(catalogProducts, eq(catalogProducts.id, catalogSkus.catalogProductId))
+        .leftJoin(productSkuStocks, eq(productSkuStocks.productSkuId, productSkus.id))
+        .where(inArray(productSkus.id, skuIds));
+      if (rows.length !== skuIds.length) {
+        return c.json({ code: 'SKU_NOT_FOUND', message: '包含不存在的商品规格' }, 400);
       }
-      if (sku.stockType !== 'tracked') {
-        throw new DocumentRuleError('SKU_NOT_TRACKED', '只有库存规格才能报损', 400);
-      }
-      const quantityCents = positiveCents(item.quantity);
-      const costCents = toCents(sku.avgUnitCost ?? '0', '成本');
-      return {
-        productSkuId: sku.id,
-        catalogSkuId: null,
-        itemName: sku.catalogProductName ?? sku.productName,
-        specName: sku.catalogSpecName ?? sku.specName,
-        unit: sku.catalogUnit ?? sku.unit,
-        quantity: formatQty(quantityCents),
-        unitCost: formatQty(costCents),
-        amount: formatQty(amountCents(quantityCents, costCents)),
-        remark: item.remark?.trim() || null
-      };
-    });
-  } else {
-    const rows = await db
-      .select({
-        id: catalogSkus.id,
-        stockType: catalogSkus.stockType,
-        specName: catalogSkus.specName,
-        unit: catalogSkus.unit,
-        productName: catalogProducts.name,
-        avgUnitCost: warehouseStocks.avgUnitCost
-      })
-      .from(catalogSkus)
-      .innerJoin(catalogProducts, eq(catalogProducts.id, catalogSkus.catalogProductId))
-      .leftJoin(
-        warehouseStocks,
-        and(
-          eq(warehouseStocks.skuId, catalogSkus.id),
-          eq(warehouseStocks.warehouseId, input.warehouseId!)
+      resolved = input.items.map((item) => {
+        const sku = rows.find((row) => row.id === item.skuId)!;
+        if (sku.shopId !== input.shopId) {
+          throw new DocumentRuleError('SKU_NOT_IN_SHOP', '商品规格不属于该门店', 400);
+        }
+        if (sku.stockType !== 'tracked') {
+          throw new DocumentRuleError('SKU_NOT_TRACKED', '只有库存规格才能报损', 400);
+        }
+        const quantityCents = positiveCents(item.quantity);
+        const costCents = toCents(sku.avgUnitCost ?? '0', '成本');
+        return {
+          productSkuId: sku.id,
+          catalogSkuId: null,
+          itemName: sku.catalogProductName ?? sku.productName,
+          specName: sku.catalogSpecName ?? sku.specName,
+          unit: sku.catalogUnit ?? sku.unit,
+          quantity: formatQty(quantityCents),
+          unitCost: formatQty(costCents),
+          amount: formatQty(amountCents(quantityCents, costCents)),
+          remark: item.remark?.trim() || null
+        };
+      });
+    } else {
+      const rows = await db
+        .select({
+          id: catalogSkus.id,
+          stockType: catalogSkus.stockType,
+          specName: catalogSkus.specName,
+          unit: catalogSkus.unit,
+          productName: catalogProducts.name,
+          avgUnitCost: warehouseStocks.avgUnitCost
+        })
+        .from(catalogSkus)
+        .innerJoin(catalogProducts, eq(catalogProducts.id, catalogSkus.catalogProductId))
+        .leftJoin(
+          warehouseStocks,
+          and(eq(warehouseStocks.skuId, catalogSkus.id), eq(warehouseStocks.warehouseId, input.warehouseId!))
         )
-      )
-      .where(inArray(catalogSkus.id, skuIds));
-    if (rows.length !== skuIds.length) {
-      return c.json({ code: 'SKU_NOT_FOUND', message: '包含不存在的总部规格' }, 400);
-    }
-    resolved = input.items.map((item) => {
-      const sku = rows.find((row) => row.id === item.skuId)!;
-      if (sku.stockType !== 'tracked') {
-        throw new DocumentRuleError('SKU_NOT_TRACKED', '只有库存规格才能报损', 400);
+        .where(inArray(catalogSkus.id, skuIds));
+      if (rows.length !== skuIds.length) {
+        return c.json({ code: 'SKU_NOT_FOUND', message: '包含不存在的总部规格' }, 400);
       }
-      const quantityCents = positiveCents(item.quantity);
-      const costCents = toCents(sku.avgUnitCost ?? '0', '成本');
-      return {
-        productSkuId: null,
-        catalogSkuId: sku.id,
-        itemName: sku.productName,
-        specName: sku.specName,
-        unit: sku.unit,
-        quantity: formatQty(quantityCents),
-        unitCost: formatQty(costCents),
-        amount: formatQty(amountCents(quantityCents, costCents)),
-        remark: item.remark?.trim() || null
-      };
-    });
-  }
+      resolved = input.items.map((item) => {
+        const sku = rows.find((row) => row.id === item.skuId)!;
+        if (sku.stockType !== 'tracked') {
+          throw new DocumentRuleError('SKU_NOT_TRACKED', '只有库存规格才能报损', 400);
+        }
+        const quantityCents = positiveCents(item.quantity);
+        const costCents = toCents(sku.avgUnitCost ?? '0', '成本');
+        return {
+          productSkuId: null,
+          catalogSkuId: sku.id,
+          itemName: sku.productName,
+          specName: sku.specName,
+          unit: sku.unit,
+          quantity: formatQty(quantityCents),
+          unitCost: formatQty(costCents),
+          amount: formatQty(amountCents(quantityCents, costCents)),
+          remark: item.remark?.trim() || null
+        };
+      });
+    }
   } catch (error) {
     if (error instanceof DocumentRuleError) {
       return c.json({ code: error.code, message: error.message }, error.status);
@@ -584,10 +564,7 @@ damageReportRoutes.get('/damage-reports', async (c) => {
   if (status && STATUSES.includes(status as (typeof STATUSES)[number])) {
     conditions.push(eq(damageReports.status, status));
   }
-  if (
-    reasonCategory &&
-    REASONS.includes(reasonCategory as (typeof REASONS)[number])
-  ) {
+  if (reasonCategory && REASONS.includes(reasonCategory as (typeof REASONS)[number])) {
     conditions.push(eq(damageReports.reasonCategory, reasonCategory));
   }
   if (keyword) conditions.push(ilike(damageReports.reportNo, `%${keyword}%`));
@@ -624,9 +601,7 @@ damageReportRoutes.get('/damage-reports', async (c) => {
     } else {
       const scoped = [];
       if (shopAccess.length > 0) {
-        scoped.push(
-          and(eq(damageReports.subjectType, 'shop'), inArray(damageReports.shopId, shopAccess))!
-        );
+        scoped.push(and(eq(damageReports.subjectType, 'shop'), inArray(damageReports.shopId, shopAccess))!);
       }
       if (warehouseAccess.length > 0) {
         scoped.push(
@@ -748,10 +723,7 @@ damageReportRoutes.post('/damage-reports/:id/submit', async (c) => {
     if (acquired.state === 'conflict') {
       return c.json(
         {
-          code:
-            acquired.reason === 'in_progress'
-              ? 'DAMAGE_ACTION_IN_PROGRESS'
-              : 'IDEMPOTENCY_CONFLICT',
+          code: acquired.reason === 'in_progress' ? 'DAMAGE_ACTION_IN_PROGRESS' : 'IDEMPOTENCY_CONFLICT',
           message:
             acquired.reason === 'in_progress'
               ? '该提交请求正在处理，请稍后重试'
@@ -773,10 +745,7 @@ damageReportRoutes.post('/damage-reports/:id/submit', async (c) => {
         to: 'submitted'
       });
 
-      const items = await tx
-        .select()
-        .from(damageReportItems)
-        .where(eq(damageReportItems.reportId, id));
+      const items = await tx.select().from(damageReportItems).where(eq(damageReportItems.reportId, id));
       const stocks = await loadStockRows(
         tx,
         current,
@@ -860,10 +829,7 @@ damageReportRoutes.post('/damage-reports/:id/approve', async (c) => {
     if (acquired.state === 'conflict') {
       return c.json(
         {
-          code:
-            acquired.reason === 'in_progress'
-              ? 'DAMAGE_ACTION_IN_PROGRESS'
-              : 'IDEMPOTENCY_CONFLICT',
+          code: acquired.reason === 'in_progress' ? 'DAMAGE_ACTION_IN_PROGRESS' : 'IDEMPOTENCY_CONFLICT',
           message:
             acquired.reason === 'in_progress'
               ? '该审核请求正在处理，请稍后重试'
@@ -961,12 +927,11 @@ damageReportRoutes.post('/damage-reports/:id/approve', async (c) => {
         movementValues.push({
           shopId: current.subjectType === 'shop' ? current.shopId : null,
           locationType: current.subjectType,
-          locationId:
-            current.subjectType === 'shop' ? current.shopId! : current.warehouseId!,
+          locationId: current.subjectType === 'shop' ? current.shopId! : current.warehouseId!,
           productSkuId: current.subjectType === 'shop' ? item.productSkuId : null,
           catalogSkuId:
             current.subjectType === 'shop'
-              ? catalogByProductSku.get(item.productSkuId!) ?? null
+              ? (catalogByProductSku.get(item.productSkuId!) ?? null)
               : item.catalogSkuId,
           movementType: 'waste',
           quantityChange: `-${formatQty(quantityCents)}`,
@@ -1022,10 +987,7 @@ damageReportRoutes.post('/damage-reports/:id/approve', async (c) => {
       return c.json({ code: error.code, message: error.message }, error.status);
     }
     if (isUniqueViolation(error)) {
-      return c.json(
-        { code: 'DAMAGE_MOVEMENT_CONFLICT', message: '该报损单已生成损耗流水' },
-        409
-      );
+      return c.json({ code: 'DAMAGE_MOVEMENT_CONFLICT', message: '该报损单已生成损耗流水' }, 409);
     }
     throw error;
   }
@@ -1037,7 +999,7 @@ damageReportRoutes.post('/damage-reports/:id/reject', async (c) => {
   const db = await getDb();
   const id = c.req.param('id');
   const parsed = actionSchema.safeParse(await c.req.json().catch(() => ({})));
-  const reason = parsed.success ? parsed.data.reason?.trim() ?? '' : '';
+  const reason = parsed.success ? (parsed.data.reason?.trim() ?? '') : '';
   if (!reason) {
     return c.json({ code: 'REASON_REQUIRED', message: '驳回原因必填' }, 400);
   }
@@ -1066,10 +1028,7 @@ damageReportRoutes.post('/damage-reports/:id/reject', async (c) => {
     if (acquired.state === 'conflict') {
       return c.json(
         {
-          code:
-            acquired.reason === 'in_progress'
-              ? 'DAMAGE_ACTION_IN_PROGRESS'
-              : 'IDEMPOTENCY_CONFLICT',
+          code: acquired.reason === 'in_progress' ? 'DAMAGE_ACTION_IN_PROGRESS' : 'IDEMPOTENCY_CONFLICT',
           message:
             acquired.reason === 'in_progress'
               ? '该驳回请求正在处理，请稍后重试'

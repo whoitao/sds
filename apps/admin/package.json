@@ -14,14 +14,15 @@
     "@sds/shared": "workspace:*",
     "@sds/ui": "workspace:*",
     "antd": "^6.6.6",
-    "next": "^16.0.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "dayjs": "^1.11.23",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "typescript": "~5.7.0"
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:"
   }
 }

@@ -24,11 +24,7 @@ const CARD = 'rounded-[18px] border border-line bg-card p-4 shadow-perk sm:p-5';
 const CHOICE_BASE =
   'flex min-h-[66px] flex-col items-start gap-1 rounded-xl border-[1.5px] px-3.5 py-3 text-left transition-colors';
 
-const HIDDEN_REGION_NAMES = new Set([
-  '市辖区',
-  '省直辖县级行政区划',
-  '自治区直辖县级行政区划'
-]);
+const HIDDEN_REGION_NAMES = new Set(['市辖区', '省直辖县级行政区划', '自治区直辖县级行政区划']);
 
 function fullAddress(item: AddressItem) {
   const region = [item.province, item.city, item.district]
@@ -99,9 +95,7 @@ function Choice({
       onClick={onClick}
       aria-pressed={active}
       className={`${CHOICE_BASE} ${
-        active
-          ? 'border-brand-500 bg-brand-50/70'
-          : 'border-line bg-card hover:border-brand-200'
+        active ? 'border-brand-500 bg-brand-50/70' : 'border-line bg-card hover:border-brand-200'
       }`}
     >
       <span className="flex items-center gap-2">
@@ -166,7 +160,9 @@ export default function Checkout({
       cart.carts.find((group) => group.shopId === backShop?.id)?.id ?? cart.carts[0]?.id ?? null;
     for (const group of cart.carts) {
       initial[group.id] =
-        group.id === preferred ? group.items.filter((item) => !isCartItemUnavailable(item)).map((item) => item.id) : [];
+        group.id === preferred
+          ? group.items.filter((item) => !isCartItemUnavailable(item)).map((item) => item.id)
+          : [];
     }
     return initial;
   });
@@ -176,12 +172,12 @@ export default function Checkout({
     setSelection((previous) => {
       const next: Record<string, string[]> = {};
       for (const group of cart.carts) {
-        const availableIds = group.items.filter((item) => !isCartItemUnavailable(item)).map((item) => item.id);
+        const availableIds = group.items
+          .filter((item) => !isCartItemUnavailable(item))
+          .map((item) => item.id);
         const previousIds = previous[group.id];
         next[group.id] =
-          previousIds === undefined
-            ? availableIds
-            : availableIds.filter((id) => previousIds.includes(id));
+          previousIds === undefined ? availableIds : availableIds.filter((id) => previousIds.includes(id));
       }
       return next;
     });
@@ -196,7 +192,7 @@ export default function Checkout({
     setSelectedAddressId((current) =>
       current && addresses.some((item) => item.id === current)
         ? current
-        : addresses.find((item) => item.isDefault)?.id ?? addresses[0].id
+        : (addresses.find((item) => item.isDefault)?.id ?? addresses[0].id)
     );
   }, [addresses]);
 
@@ -211,16 +207,17 @@ export default function Checkout({
     groups.find((group) => group.shopId === backShop?.id) ??
     groups[0] ??
     null;
-  const otherGroups = currentGroup
-    ? groups.filter((group) => group.id !== currentGroup.id)
-    : [];
+  const otherGroups = currentGroup ? groups.filter((group) => group.id !== currentGroup.id) : [];
 
   const address = addresses.find((item) => item.id === selectedAddressId) ?? null;
   // 已下架/已售罄的商品不参与选择、合计与提交
-  const availableItems = currentGroup ? currentGroup.items.filter((item) => !isCartItemUnavailable(item)) : [];
+  const availableItems = currentGroup
+    ? currentGroup.items.filter((item) => !isCartItemUnavailable(item))
+    : [];
   const unavailableItems = currentGroup ? currentGroup.items.filter(isCartItemUnavailable) : [];
   const selectedItems = currentGroup ? selectedItemsOf(currentGroup) : [];
-  const allUnavailable = Boolean(currentGroup) && currentGroup.items.length > 0 && availableItems.length === 0;
+  const allUnavailable =
+    Boolean(currentGroup) && currentGroup.items.length > 0 && availableItems.length === 0;
   const nothingSelected = Boolean(currentGroup) && !allUnavailable && selectedItems.length === 0;
   const needsAddress = fulfillment === 'delivery' && !address;
   const canSubmit = selectedItems.length > 0 && !pending && !needsAddress;
@@ -235,9 +232,7 @@ export default function Checkout({
       const current = previous[groupId] ?? [];
       return {
         ...previous,
-        [groupId]: current.includes(itemId)
-          ? current.filter((id) => id !== itemId)
-          : [...current, itemId]
+        [groupId]: current.includes(itemId) ? current.filter((id) => id !== itemId) : [...current, itemId]
       };
     });
   }
@@ -335,13 +330,7 @@ export default function Checkout({
               <span className="text-[14px] font-bold leading-[1.4] text-ink-2 sm:text-[15px]">
                 {formatMessage(c.placedSummary, { count: placed.orders.length })}
               </span>
-              <Price
-                value={totalAmount}
-                color="brand"
-                size={28}
-                weight={800}
-                symbolSize="0.62em"
-              />
+              <Price value={totalAmount} color="brand" size={28} weight={800} symbolSize="0.62em" />
             </span>
           </div>
 
@@ -352,80 +341,74 @@ export default function Checkout({
               <span className="text-[13px] text-ink-3">{c.summaryNote}</span>
             </div>
 
-          <ul className="m-0 flex list-none flex-col gap-3 p-0">
-            {placed.orders.map((order) => (
-              <li key={order.id} className="flex flex-col gap-2 rounded-xl bg-card-soft px-4 py-3">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <b className="text-[16px] text-ink">{order.shopName}</b>
-                  <span className="text-[13px] text-ink-3">
-                    {formatMessage(c.orderNo, { no: order.orderNo })}
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {placed.orders.map((order) => (
+                <li key={order.id} className="flex flex-col gap-2 rounded-xl bg-card-soft px-4 py-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <b className="text-[16px] text-ink">{order.shopName}</b>
+                    <span className="text-[13px] text-ink-3">
+                      {formatMessage(c.orderNo, { no: order.orderNo })}
+                    </span>
+                    <span className="ml-auto text-[18px] font-extrabold text-ink">
+                      <Price value={order.totalAmount} color="ink" size={18} weight={800} symbolSize="1em" />
+                    </span>
+                  </div>
+                  <span className="text-[13px] text-ink-2">
+                    {order.fulfillmentType === 'pickup' ? c.pickup : c.delivery} ·{' '}
+                    {online ? c.pendingPayment : c.cashOnDelivery} ·{' '}
+                    {formatMessage(c.itemCount, { count: order.itemCount })}
                   </span>
-                  <span className="ml-auto text-[18px] font-extrabold text-ink">
-                    <Price
-                      value={order.totalAmount}
-                      color="ink"
-                      size={18}
-                      weight={800}
-                      symbolSize="1em"
-                    />
-                  </span>
-                </div>
-                <span className="text-[13px] text-ink-2">
-                  {order.fulfillmentType === 'pickup' ? c.pickup : c.delivery} ·{' '}
-                  {online ? c.pendingPayment : c.cashOnDelivery} ·{' '}
-                  {formatMessage(c.itemCount, { count: order.itemCount })}
-                </span>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
 
-          <p
-            className={`m-0 rounded-xl px-4 py-3 text-[14px] leading-[1.6] ${
-              online ? 'bg-amber-soft text-amber-ink' : 'bg-info-soft text-ink-2'
-            }`}
-          >
-            {online ? c.onlineNotice : c.cashNotice}
-          </p>
-
-          {placed.remaining.length > 0 ? (
-            <p className="m-0 rounded-xl bg-card-soft px-4 py-3 text-[14px] text-ink-2">
-              {formatMessage(c.remainingShops, {
-                count: placed.remaining.length,
-                shops: placed.remaining.map((shop) => shop.shopName).join(t.listSeparator)
-              })}
+            <p
+              className={`m-0 rounded-xl px-4 py-3 text-[14px] leading-[1.6] ${
+                online ? 'bg-amber-soft text-amber-ink' : 'bg-info-soft text-ink-2'
+              }`}
+            >
+              {online ? c.onlineNotice : c.cashNotice}
             </p>
-          ) : null}
 
-          <div className="mt-auto flex flex-wrap gap-3 pt-1">
             {placed.remaining.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setPlaced(null);
-                  setNotice('');
-                  router.refresh();
-                }}
-                className="flex h-12 items-center rounded-xl bg-primary px-6 text-[17px] font-bold text-white transition-colors hover:bg-primary-hover"
-              >
-                {c.nextShop}
-              </button>
-            ) : (
-              <Link
-                href="/"
-                className="flex h-12 items-center rounded-xl bg-primary px-6 text-[17px] font-bold text-white transition-colors hover:bg-primary-hover"
-              >
-                {c.goNearby}
-              </Link>
-            )}
-            {backShop ? (
-              <Link
-                href={`/shops/${backShop.id}`}
-                className="flex h-12 items-center rounded-xl border-[1.5px] border-brand-200 px-6 text-[17px] font-bold text-brand-700 transition-colors hover:bg-brand-50"
-              >
-                {c.continueShopping}
-              </Link>
+              <p className="m-0 rounded-xl bg-card-soft px-4 py-3 text-[14px] text-ink-2">
+                {formatMessage(c.remainingShops, {
+                  count: placed.remaining.length,
+                  shops: placed.remaining.map((shop) => shop.shopName).join(t.listSeparator)
+                })}
+              </p>
             ) : null}
-          </div>
+
+            <div className="mt-auto flex flex-wrap gap-3 pt-1">
+              {placed.remaining.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPlaced(null);
+                    setNotice('');
+                    router.refresh();
+                  }}
+                  className="flex h-12 items-center rounded-xl bg-primary px-6 text-[17px] font-bold text-white transition-colors hover:bg-primary-hover"
+                >
+                  {c.nextShop}
+                </button>
+              ) : (
+                <Link
+                  href="/"
+                  className="flex h-12 items-center rounded-xl bg-primary px-6 text-[17px] font-bold text-white transition-colors hover:bg-primary-hover"
+                >
+                  {c.goNearby}
+                </Link>
+              )}
+              {backShop ? (
+                <Link
+                  href={`/shops/${backShop.id}`}
+                  className="flex h-12 items-center rounded-xl border-[1.5px] border-brand-200 px-6 text-[17px] font-bold text-brand-700 transition-colors hover:bg-brand-50"
+                >
+                  {c.continueShopping}
+                </Link>
+              ) : null}
+            </div>
           </div>
         </section>
       </div>
@@ -474,17 +457,16 @@ export default function Checkout({
           {groups.map((group) => {
             const isCurrent = group.id === currentGroup.id;
             // 组头勾选与「已选 N 样」都只算可售商品，售罄项一律不计入
-            const availableIds = group.items.filter((item) => !isCartItemUnavailable(item)).map((item) => item.id);
+            const availableIds = group.items
+              .filter((item) => !isCartItemUnavailable(item))
+              .map((item) => item.id);
             const selectedIds = selectedIdsOf(group);
             const selectedCount = availableIds.filter((id) => selectedIds.includes(id)).length;
             const noAvailable = availableIds.length === 0;
             const allSelected = !noAvailable && selectedCount === availableIds.length;
             const partial = selectedCount > 0 && !allSelected;
             return (
-              <section
-                key={group.id}
-                className={`${CARD} ${isCurrent ? '' : 'bg-card-soft/50'}`}
-              >
+              <section key={group.id} className={`${CARD} ${isCurrent ? '' : 'bg-card-soft/50'}`}>
                 <div className="flex items-start gap-2.5">
                   <button
                     type="button"
@@ -525,11 +507,7 @@ export default function Checkout({
                       isCurrent && !noAvailable ? 'text-ink' : 'text-ink-3'
                     }`}
                   >
-                    {isCurrent
-                      ? noAvailable
-                        ? t.nothingToCheckout
-                        : t.checkoutThisShop
-                      : t.nextOrder}
+                    {isCurrent ? (noAvailable ? t.nothingToCheckout : t.checkoutThisShop) : t.nextOrder}
                   </span>
                 </div>
 
@@ -554,9 +532,7 @@ export default function Checkout({
                             name: item.name
                           })}
                           title={
-                            unavailable
-                              ? formatMessage(t.blockedTitle, { label: blockLabel })
-                              : undefined
+                            unavailable ? formatMessage(t.blockedTitle, { label: blockLabel }) : undefined
                           }
                           disabled={unavailable}
                           onClick={() => toggleItem(group.id, item.id)}
@@ -603,13 +579,8 @@ export default function Checkout({
                               <span className="whitespace-nowrap">{item.specName} · </span>
                             ) : null}
                             <span className="whitespace-nowrap">
-                              <Price
-                                value={item.unitPrice}
-                                color="ink-3"
-                                weight={400}
-                                symbolSize="1em"
-                              />
-                              /{item.unit}
+                              <Price value={item.unitPrice} color="ink-3" weight={400} symbolSize="1em" />/
+                              {item.unit}
                             </span>
                           </p>
                           {unavailable ? (
@@ -658,125 +629,127 @@ export default function Checkout({
           })}
         </div>
 
-        <aside className={`${CARD} lg:sticky lg:top-0 lg:flex lg:max-h-full lg:flex-col lg:overflow-hidden lg:p-0`}>
+        <aside
+          className={`${CARD} lg:sticky lg:top-0 lg:flex lg:max-h-full lg:flex-col lg:overflow-hidden lg:p-0`}
+        >
           <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-5">
-          <h2 className="m-0 text-[19px] font-extrabold text-ink">{c.fulfillmentTitle}</h2>
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
-            <Choice
-              active={fulfillment === 'delivery'}
-              title={c.deliveryTitle}
-              sub={
-                address?.district
-                  ? formatMessage(c.deliverySubDistrict, { district: address.district })
-                  : c.deliverySub
-              }
-              onClick={() => setFulfillment('delivery')}
-            />
-            <Choice
-              active={fulfillment === 'pickup'}
-              title={c.pickupTitle}
-              sub={c.pickupSub}
-              onClick={() => setFulfillment('pickup')}
-            />
-          </div>
-
-          {fulfillment === 'delivery' ? (
-            <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-line px-3.5 py-3">
-              <Icon name="pin" className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
-              <div className="min-w-0 flex-1">
-                {address ? (
-                  <>
-                    <p className="m-0 flex flex-wrap items-center gap-x-2 text-[14px]">
-                      <b className="text-ink">{address.contactName}</b>
-                      <span className="text-ink-3">{maskPhone(address.contactPhone)}</span>
-                    </p>
-                    <p className="m-0 mt-0.5 text-[13px] leading-[1.5] text-ink-2">
-                      {fullAddress(address)}
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p className="m-0 text-[14px] font-bold text-ink">{c.noAddressTitle}</p>
-                    <p className="m-0 mt-0.5 text-[13px] text-ink-3">{c.noAddressNote}</p>
-                  </>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setAddressOpen(true)}
-                className="shrink-0 text-[14px] font-bold text-brand-700 transition-colors hover:text-brand-800"
-              >
-                {address ? c.changeAddress : c.addAddress}
-              </button>
+            <h2 className="m-0 text-[19px] font-extrabold text-ink">{c.fulfillmentTitle}</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <Choice
+                active={fulfillment === 'delivery'}
+                title={c.deliveryTitle}
+                sub={
+                  address?.district
+                    ? formatMessage(c.deliverySubDistrict, { district: address.district })
+                    : c.deliverySub
+                }
+                onClick={() => setFulfillment('delivery')}
+              />
+              <Choice
+                active={fulfillment === 'pickup'}
+                title={c.pickupTitle}
+                sub={c.pickupSub}
+                onClick={() => setFulfillment('pickup')}
+              />
             </div>
-          ) : (
-            <div className="mt-2.5 flex flex-col gap-2">
-              {groups.map((group) => {
-                const isCurrent = group.id === currentGroup.id;
-                return (
-                  <div
-                    key={group.id}
-                    className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 ${
-                      isCurrent ? 'border-brand-300 bg-brand-50/40' : 'border-line'
-                    }`}
-                  >
-                    <Icon name="pin" className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
-                    <div className="min-w-0 flex-1">
-                      <p className="m-0 flex flex-wrap items-center gap-x-2 text-[14px] font-bold text-ink">
-                        {group.shopName}
-                        <span className="text-[12px] font-normal text-ink-3">
-                          {isCurrent ? c.pickupCurrent : t.nextOrder}
-                        </span>
+
+            {fulfillment === 'delivery' ? (
+              <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-line px-3.5 py-3">
+                <Icon name="pin" className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
+                <div className="min-w-0 flex-1">
+                  {address ? (
+                    <>
+                      <p className="m-0 flex flex-wrap items-center gap-x-2 text-[14px]">
+                        <b className="text-ink">{address.contactName}</b>
+                        <span className="text-ink-3">{maskPhone(address.contactPhone)}</span>
                       </p>
                       <p className="m-0 mt-0.5 text-[13px] leading-[1.5] text-ink-2">
-                        {shops[group.shopId]?.address ?? c.shopAddressMissing}
+                        {fullAddress(address)}
                       </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="m-0 text-[14px] font-bold text-ink">{c.noAddressTitle}</p>
+                      <p className="m-0 mt-0.5 text-[13px] text-ink-3">{c.noAddressNote}</p>
+                    </>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAddressOpen(true)}
+                  className="shrink-0 text-[14px] font-bold text-brand-700 transition-colors hover:text-brand-800"
+                >
+                  {address ? c.changeAddress : c.addAddress}
+                </button>
+              </div>
+            ) : (
+              <div className="mt-2.5 flex flex-col gap-2">
+                {groups.map((group) => {
+                  const isCurrent = group.id === currentGroup.id;
+                  return (
+                    <div
+                      key={group.id}
+                      className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 ${
+                        isCurrent ? 'border-brand-300 bg-brand-50/40' : 'border-line'
+                      }`}
+                    >
+                      <Icon name="pin" className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
+                      <div className="min-w-0 flex-1">
+                        <p className="m-0 flex flex-wrap items-center gap-x-2 text-[14px] font-bold text-ink">
+                          {group.shopName}
+                          <span className="text-[12px] font-normal text-ink-3">
+                            {isCurrent ? c.pickupCurrent : t.nextOrder}
+                          </span>
+                        </p>
+                        <p className="m-0 mt-0.5 text-[13px] leading-[1.5] text-ink-2">
+                          {shops[group.shopId]?.address ?? c.shopAddressMissing}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-              <p className="m-0 px-1 text-[13px] text-ink-3">
-                {formatMessage(c.pickerLabel, { name: customerName || c.currentAccount })}{' '}
-                {maskPhone(customerPhone)}
-              </p>
+                  );
+                })}
+                <p className="m-0 px-1 text-[13px] text-ink-3">
+                  {formatMessage(c.pickerLabel, { name: customerName || c.currentAccount })}{' '}
+                  {maskPhone(customerPhone)}
+                </p>
+              </div>
+            )}
+
+            <h2 className="mt-5 text-[19px] font-extrabold text-ink">{c.paymentTitle}</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <Choice
+                active={payment === 'wechat'}
+                title={c.wechatTitle}
+                sub={c.wechatSub}
+                onClick={() => setPayment('wechat')}
+              />
+              <Choice
+                active={payment === 'cash'}
+                title={c.cashTitle}
+                sub={c.cashSub}
+                onClick={() => setPayment('cash')}
+              />
             </div>
-          )}
+            {payment === 'wechat' ? (
+              <p className="m-0 mt-2 rounded-lg bg-amber-soft px-3 py-2 text-[12px] leading-[1.5] text-amber-ink">
+                {c.wechatNotice}
+              </p>
+            ) : null}
 
-          <h2 className="mt-5 text-[19px] font-extrabold text-ink">{c.paymentTitle}</h2>
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
-            <Choice
-              active={payment === 'wechat'}
-              title={c.wechatTitle}
-              sub={c.wechatSub}
-              onClick={() => setPayment('wechat')}
-            />
-            <Choice
-              active={payment === 'cash'}
-              title={c.cashTitle}
-              sub={c.cashSub}
-              onClick={() => setPayment('cash')}
-            />
-          </div>
-          {payment === 'wechat' ? (
-            <p className="m-0 mt-2 rounded-lg bg-amber-soft px-3 py-2 text-[12px] leading-[1.5] text-amber-ink">
-              {c.wechatNotice}
-            </p>
-          ) : null}
-
-          {unavailableItems.length > 0 ? (
-            <p className="m-0 mt-3 rounded-xl bg-amber-soft px-3 py-2 text-[12px] leading-[1.55] text-amber-ink">
-              {formatMessage(c.unavailableNote, {
-                items: unavailableItems
-                  .map((item) =>
-                    formatMessage(c.unavailableItem, {
-                      name: item.name,
-                      label: item.offShelf ? t.offShelf : t.soldOut
-                    })
-                  )
-                  .join(t.listSeparator)
-              })}
-            </p>
-          ) : null}
+            {unavailableItems.length > 0 ? (
+              <p className="m-0 mt-3 rounded-xl bg-amber-soft px-3 py-2 text-[12px] leading-[1.55] text-amber-ink">
+                {formatMessage(c.unavailableNote, {
+                  items: unavailableItems
+                    .map((item) =>
+                      formatMessage(c.unavailableItem, {
+                        name: item.name,
+                        label: item.offShelf ? t.offShelf : t.soldOut
+                      })
+                    )
+                    .join(t.listSeparator)
+                })}
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-4 shrink-0 border-t border-dashed border-line pt-4 lg:m-0 lg:border-solid lg:px-5 lg:pb-5">
@@ -788,14 +761,10 @@ export default function Checkout({
             </div>
 
             {notice ? (
-              <p className="m-0 mt-3 rounded-xl bg-brand-50 px-3 py-2 text-[13px] text-brand-700">
-                {notice}
-              </p>
+              <p className="m-0 mt-3 rounded-xl bg-brand-50 px-3 py-2 text-[13px] text-brand-700">{notice}</p>
             ) : null}
             {error ? (
-              <p className="m-0 mt-3 rounded-xl bg-danger-soft px-3 py-2 text-[13px] text-danger">
-                {error}
-              </p>
+              <p className="m-0 mt-3 rounded-xl bg-danger-soft px-3 py-2 text-[13px] text-danger">{error}</p>
             ) : null}
 
             <button
@@ -871,9 +840,7 @@ export default function Checkout({
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2">
                           <b className="text-[16px] text-ink">{item.contactName}</b>
-                          <span className="text-[14px] text-ink-2">
-                            {maskPhone(item.contactPhone)}
-                          </span>
+                          <span className="text-[14px] text-ink-2">{maskPhone(item.contactPhone)}</span>
                           {item.isDefault ? (
                             <em className="rounded-full bg-brand-50 px-2 py-0.5 text-[12px] font-bold not-italic text-brand-700">
                               {c.defaultTag}

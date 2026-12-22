@@ -81,11 +81,7 @@ export default function RegionPicker({
   }
 
   const selectedCode =
-    step === 'province'
-      ? value.provinceCode
-      : step === 'city'
-        ? value.cityCode
-        : value.districtCode;
+    step === 'province' ? value.provinceCode : step === 'city' ? value.cityCode : value.districtCode;
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -172,85 +168,85 @@ export default function RegionPicker({
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: colors.backdrop
-  },
-  backdropHit: {
-    flex: 1
-  },
-  sheet: {
-    maxHeight: '72%',
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingBottom: spacing.md
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md
-  },
-  title: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  closeButton: {
-    width: tap.min,
-    height: tap.min,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  crumbs: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line
-  },
-  crumb: {
-    minHeight: tap.min,
-    justifyContent: 'center',
-    paddingHorizontal: 4
-  },
-  crumbDisabled: {
-    opacity: 0.5
-  },
-  crumbText: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  crumbActive: {
-    color: colors.greenDeep,
-    fontWeight: '700'
-  },
-  list: {
-    flexGrow: 0
-  },
-  listContent: {
-    paddingVertical: spacing.xs
-  },
-  option: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line
-  },
-  optionText: {
-    fontSize: fontSize.name,
-    color: colors.ink
-  },
-  optionActive: {
-    color: colors.greenDeep,
-    fontWeight: '700'
-  }
-});
+    backdrop: {
+      flex: 1,
+      justifyContent: 'flex-end',
+      backgroundColor: colors.backdrop
+    },
+    backdropHit: {
+      flex: 1
+    },
+    sheet: {
+      maxHeight: '72%',
+      backgroundColor: colors.card,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
+      paddingBottom: spacing.md
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.md
+    },
+    title: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    closeButton: {
+      width: tap.min,
+      height: tap.min,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    crumbs: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 2,
+      paddingHorizontal: spacing.md,
+      paddingBottom: spacing.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.line
+    },
+    crumb: {
+      minHeight: tap.min,
+      justifyContent: 'center',
+      paddingHorizontal: 4
+    },
+    crumbDisabled: {
+      opacity: 0.5
+    },
+    crumbText: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    crumbActive: {
+      color: colors.greenDeep,
+      fontWeight: '700'
+    },
+    list: {
+      flexGrow: 0
+    },
+    listContent: {
+      paddingVertical: spacing.xs
+    },
+    option: {
+      minHeight: 52,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.line
+    },
+    optionText: {
+      fontSize: fontSize.name,
+      color: colors.ink
+    },
+    optionActive: {
+      color: colors.greenDeep,
+      fontWeight: '700'
+    }
+  });

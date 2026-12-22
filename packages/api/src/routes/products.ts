@@ -77,7 +77,9 @@ function categoryWriteDisabled(c: Context<AdminEnv>) {
 }
 
 async function shopExists(shopId: string) {
-  const [row] = await (await getDb())
+  const [row] = await (
+    await getDb()
+  )
     .select({ id: shops.id })
     .from(shops)
     .where(eq(shops.id, shopId))
@@ -160,11 +162,7 @@ productRoutes.get('/categories', async (c) => {
     })
     .from(categories)
     .where(where)
-    .orderBy(
-      asc(categories.level),
-      asc(categories.sortOrder),
-      asc(categories.createdAt)
-    );
+    .orderBy(asc(categories.level), asc(categories.sortOrder), asc(categories.createdAt));
 
   return c.json({
     items: rows.map((row) => ({ ...row, iconUrl: resolveImageUrl(row.iconUrl) }))
@@ -180,7 +178,7 @@ productRoutes.patch('/categories/:id', async (c) => categoryWriteDisabled(c));
 productRoutes.delete('/categories/:id', async (c) => categoryWriteDisabled(c));
 
 productRoutes.post('/categories', async (c) => {
-    const parsed = createCategorySchema.safeParse(await c.req.json().catch(() => null));
+  const parsed = createCategorySchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
     return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
@@ -210,7 +208,10 @@ productRoutes.post('/categories', async (c) => {
       return c.json({ code: 'CATEGORY_SHOP_MISMATCH', message: '父分类不属于该店铺' }, 400);
     }
     if (parent.level !== 1) {
-      return c.json({ code: 'CATEGORY_DEPTH_EXCEEDED', message: '分类最多两级，请选择一级分类作为父级' }, 409);
+      return c.json(
+        { code: 'CATEGORY_DEPTH_EXCEEDED', message: '分类最多两级，请选择一级分类作为父级' },
+        409
+      );
     }
   }
 
@@ -260,7 +261,7 @@ productRoutes.post('/categories', async (c) => {
 
 // 排序需先于 /:id 注册，否则会被动态段吃掉
 productRoutes.patch('/categories/reorder', async (c) => {
-    const parsed = reorderCategorySchema.safeParse(await c.req.json().catch(() => null));
+  const parsed = reorderCategorySchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
     return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
@@ -309,7 +310,7 @@ const migrateCategoryProductsSchema = z.object({
 
 // 把某个分类的直属商品整体迁移到另一个分类（新建子分类后「迁移商品」用）
 productRoutes.patch('/categories/:id/products', async (c) => {
-    const parsed = migrateCategoryProductsSchema.safeParse(await c.req.json().catch(() => null));
+  const parsed = migrateCategoryProductsSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
     return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
@@ -356,7 +357,7 @@ productRoutes.patch('/categories/:id/products', async (c) => {
 });
 
 productRoutes.patch('/categories/:id', async (c) => {
-    const id = c.req.param('id');
+  const id = c.req.param('id');
 
   const parsed = updateCategorySchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
@@ -365,7 +366,12 @@ productRoutes.patch('/categories/:id', async (c) => {
 
   const db = await getDb();
   const [current] = await db
-    .select({ id: categories.id, shopId: categories.shopId, parentId: categories.parentId, level: categories.level })
+    .select({
+      id: categories.id,
+      shopId: categories.shopId,
+      parentId: categories.parentId,
+      level: categories.level
+    })
     .from(categories)
     .where(eq(categories.id, id))
     .limit(1);
@@ -373,7 +379,10 @@ productRoutes.patch('/categories/:id', async (c) => {
   if (!current) return c.json({ code: 'NOT_FOUND', message: '分类不存在' }, 404);
 
   // 带上 shopId，店铺级条件授权才能正确命中
-  const denied = await guardPermission(c, 'products.write', { categoryId: current.id, shopId: current.shopId });
+  const denied = await guardPermission(c, 'products.write', {
+    categoryId: current.id,
+    shopId: current.shopId
+  });
   if (denied) return denied;
 
   const targetParentId = parsed.data.parentId ?? null;
@@ -396,7 +405,10 @@ productRoutes.patch('/categories/:id', async (c) => {
         return c.json({ code: 'CATEGORY_SHOP_MISMATCH', message: '父分类不属于该店铺' }, 400);
       }
       if (parent.level !== 1) {
-        return c.json({ code: 'CATEGORY_DEPTH_EXCEEDED', message: '分类最多两级，请选择一级分类作为父级' }, 409);
+        return c.json(
+          { code: 'CATEGORY_DEPTH_EXCEEDED', message: '分类最多两级，请选择一级分类作为父级' },
+          409
+        );
       }
     }
 
@@ -462,7 +474,7 @@ productRoutes.patch('/categories/:id', async (c) => {
 });
 
 productRoutes.delete('/categories/:id', async (c) => {
-    const id = c.req.param('id');
+  const id = c.req.param('id');
   const db = await getDb();
   const [current] = await db
     .select({ id: categories.id, shopId: categories.shopId })
@@ -473,7 +485,10 @@ productRoutes.delete('/categories/:id', async (c) => {
   if (!current) return c.json({ code: 'NOT_FOUND', message: '分类不存在' }, 404);
 
   // 带上 shopId，店铺级条件授权才能正确命中
-  const denied = await guardPermission(c, 'products.write', { categoryId: current.id, shopId: current.shopId });
+  const denied = await guardPermission(c, 'products.write', {
+    categoryId: current.id,
+    shopId: current.shopId
+  });
   if (denied) return denied;
 
   // 先看子分类再看商品：否则用户会被告知「先移商品」却依然删不掉
@@ -498,12 +513,18 @@ productRoutes.delete('/categories/:id', async (c) => {
   }
 
   try {
-    const [row] = await db.delete(categories).where(eq(categories.id, current.id)).returning({ id: categories.id });
+    const [row] = await db
+      .delete(categories)
+      .where(eq(categories.id, current.id))
+      .returning({ id: categories.id });
     if (!row) return c.json({ code: 'NOT_FOUND', message: '分类不存在' }, 404);
     return c.json({ item: row });
   } catch (error) {
     if (isForeignKeyViolation(error)) {
-      return c.json({ code: 'CATEGORY_HAS_CHILDREN', message: '该分类下还有子分类，请先删除或移动子分类' }, 409);
+      return c.json(
+        { code: 'CATEGORY_HAS_CHILDREN', message: '该分类下还有子分类，请先删除或移动子分类' },
+        409
+      );
     }
     throw error;
   }
@@ -596,7 +617,9 @@ async function productSkuHasFractionalStock(skuId: string) {
 }
 
 async function categoryBelongsToShop(categoryId: string, shopId: string) {
-  const [row] = await (await getDb())
+  const [row] = await (
+    await getDb()
+  )
     .select({ id: categories.id })
     .from(categories)
     .where(and(eq(categories.id, categoryId), eq(categories.shopId, shopId)))
@@ -635,7 +658,9 @@ productRoutes.get('/products', async (c) => {
   if (isAvailable === 'true' || isAvailable === 'false') {
     filters.push(eq(products.isAvailable, isAvailable === 'true'));
   }
-  if (productStockTypeEnum.enumValues.includes(stockType as (typeof productStockTypeEnum.enumValues)[number])) {
+  if (
+    productStockTypeEnum.enumValues.includes(stockType as (typeof productStockTypeEnum.enumValues)[number])
+  ) {
     filters.push(eq(products.stockType, stockType as (typeof productStockTypeEnum.enumValues)[number]));
   }
   const where = filters.length > 0 ? and(...filters) : undefined;
@@ -786,10 +811,7 @@ productRoutes.post('/products', async (c) => {
     return { productId: product.id, skuId: sku.id };
   });
 
-  return c.json(
-    { item: { id: result.productId, defaultSkuId: result.skuId } },
-    201
-  );
+  return c.json({ item: { id: result.productId, defaultSkuId: result.skuId } }, 201);
 });
 
 productRoutes.patch('/products/:id', async (c) => {
@@ -822,20 +844,13 @@ productRoutes.patch('/products/:id', async (c) => {
       (key) => parsed.data[key as 'name' | 'description' | 'imageUrl' | 'unit' | 'categoryId'] !== undefined
     );
     if (lockedFields.length > 0) {
-      return c.json(
-        { code: 'FIELD_LOCKED', message: `共享字段由总部维护：${lockedFields.join('、')}` },
-        403
-      );
+      return c.json({ code: 'FIELD_LOCKED', message: `共享字段由总部维护：${lockedFields.join('、')}` }, 403);
     }
   }
 
   const { categoryId, price, ...rest } = parsed.data;
   const imagePath =
-    rest.imageUrl === undefined
-      ? undefined
-      : rest.imageUrl
-        ? imagePathFromValue(rest.imageUrl)
-        : null;
+    rest.imageUrl === undefined ? undefined : rest.imageUrl ? imagePathFromValue(rest.imageUrl) : null;
   if (rest.imageUrl && !imagePath) {
     return c.json({ code: 'INVALID_IMAGE_URL', message: '商品图片需上传到本系统存储' }, 400);
   }
@@ -1148,17 +1163,17 @@ productRoutes.patch('/product-skus/:id', async (c) => {
       (key) => data[key as 'specName'] !== undefined
     );
     if (locked.length > 0) {
-      return c.json(
-        { code: 'FIELD_LOCKED', message: `共享规格字段由总部维护：${locked.join('、')}` },
-        403
-      );
+      return c.json({ code: 'FIELD_LOCKED', message: `共享规格字段由总部维护：${locked.join('、')}` }, 403);
     }
   }
   if (!current.catalogSkuId && data.price === null) {
     return c.json({ code: 'PRICE_REQUIRED', message: '本地规格必须填写售价' }, 400);
   }
   if (data.isDefault === false && current.isDefault) {
-    return c.json({ code: 'DEFAULT_SKU_REQUIRED', message: '默认规格不能直接取消，请先设置其他默认规格' }, 409);
+    return c.json(
+      { code: 'DEFAULT_SKU_REQUIRED', message: '默认规格不能直接取消，请先设置其他默认规格' },
+      409
+    );
   }
   if (
     data.quantityMode === 'integer' &&
@@ -1188,9 +1203,7 @@ productRoutes.patch('/product-skus/:id', async (c) => {
         .set({
           ...(data.specName === undefined ? {} : { specName: data.specName }),
           ...(data.barcode === undefined ? {} : { barcode: data.barcode }),
-          ...(data.price === undefined
-            ? {}
-            : { price: data.price === null ? null : data.price.toFixed(2) }),
+          ...(data.price === undefined ? {} : { price: data.price === null ? null : data.price.toFixed(2) }),
           ...(data.unit === undefined ? {} : { unit: data.unit }),
           ...(data.stockType === undefined ? {} : { stockType: data.stockType }),
           ...(data.quantityMode === undefined ? {} : { quantityMode: data.quantityMode }),
@@ -1258,10 +1271,7 @@ productRoutes.delete('/product-skus/:id', async (c) => {
     .where(eq(productSkuStocks.productSkuId, id))
     .limit(1);
   if (stock && Number(stock.quantity) > 0) {
-    return c.json(
-      { code: 'SKU_HAS_STOCK_HISTORY', message: '该规格仍有库存，请先调拨或报损为 0' },
-      409
-    );
+    return c.json({ code: 'SKU_HAS_STOCK_HISTORY', message: '该规格仍有库存，请先调拨或报损为 0' }, 409);
   }
 
   const [movement] = await db
@@ -1273,10 +1283,7 @@ productRoutes.delete('/product-skus/:id', async (c) => {
     .from(purchaseOrderItems)
     .where(eq(purchaseOrderItems.productSkuId, id));
   if ((movement?.count ?? 0) > 0 || (purchase?.count ?? 0) > 0) {
-    return c.json(
-      { code: 'SKU_HAS_STOCK_HISTORY', message: '该规格已有库存流水或采购记录，不能删除' },
-      409
-    );
+    return c.json({ code: 'SKU_HAS_STOCK_HISTORY', message: '该规格已有库存流水或采购记录，不能删除' }, 409);
   }
 
   await db.delete(productSkus).where(eq(productSkus.id, id));
@@ -1286,7 +1293,9 @@ productRoutes.delete('/product-skus/:id', async (c) => {
 /** 旧直改库存接口下线：库存只能通过 SKU 台账（调整/采购入库）变更 */
 productRoutes.patch('/products/:id/stock', async (c) => {
   const id = c.req.param('id');
-  const [current] = await (await getDb())
+  const [current] = await (
+    await getDb()
+  )
     .select({ shopId: products.shopId })
     .from(products)
     .where(eq(products.id, id))
@@ -1321,10 +1330,7 @@ productRoutes.delete('/products/:id', async (c) => {
   if (denied) return denied;
 
   if (current.catalogProductId) {
-    return c.json(
-      { code: 'CATALOG_PRODUCT_LOCKED', message: '总部商品不可在门店删除，请使用下架' },
-      403
-    );
+    return c.json({ code: 'CATALOG_PRODUCT_LOCKED', message: '总部商品不可在门店删除，请使用下架' }, 403);
   }
 
   try {

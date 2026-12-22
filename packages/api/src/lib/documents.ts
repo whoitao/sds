@@ -1,11 +1,6 @@
 import { createHash } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
-import {
-  documentEvents,
-  getDb,
-  idempotencyKeys,
-  type DocumentEvent
-} from '@sds/db';
+import { documentEvents, getDb, idempotencyKeys, type DocumentEvent } from '@sds/db';
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 /** 事务对象与连接对象在本文件只用 insert/select/update/delete，统一按连接类型使用 */
@@ -30,7 +25,10 @@ export class DocumentRuleError extends Error {
  * 并发下仍可能重复，落库时依赖各单据自身的唯一索引兜底重试。
  */
 export function generateDocumentNo(prefix: string, now = new Date()): string {
-  const cleanPrefix = prefix.replace(/[^0-9A-Za-z]/g, '').toUpperCase().slice(0, 8);
+  const cleanPrefix = prefix
+    .replace(/[^0-9A-Za-z]/g, '')
+    .toUpperCase()
+    .slice(0, 8);
   if (!cleanPrefix) {
     throw new DocumentRuleError('INVALID_DOCUMENT_PREFIX', '单号前缀不能为空', 400);
   }
@@ -84,10 +82,7 @@ export type DocumentEventInput = {
 };
 
 /** 写一条单据状态流水；可在事务中调用，与业务更新一起提交或回滚。 */
-export async function recordDocumentEvent(
-  db: DbLike,
-  input: DocumentEventInput
-): Promise<DocumentEvent> {
+export async function recordDocumentEvent(db: DbLike, input: DocumentEventInput): Promise<DocumentEvent> {
   const [row] = await (db as Db)
     .insert(documentEvents)
     .values({
@@ -121,7 +116,9 @@ export function normalizeIdempotencyKey(scope: string, key: string): string {
 
 /** 请求体摘要：调用方按业务字段组装 payload 后固定顺序 JSON 序列化。 */
 export function hashIdempotencyRequest(payload: unknown): string {
-  return createHash('sha256').update(JSON.stringify(payload ?? null)).digest('hex');
+  return createHash('sha256')
+    .update(JSON.stringify(payload ?? null))
+    .digest('hex');
 }
 
 export type AcquireIdempotencyResult = {
@@ -166,11 +163,7 @@ export async function acquireIdempotencyKey(
     .returning({ key: idempotencyKeys.key });
   if (inserted) return { key: normalized, state: 'acquired' };
 
-  const [row] = await dbc
-    .select()
-    .from(idempotencyKeys)
-    .where(eq(idempotencyKeys.key, normalized))
-    .limit(1);
+  const [row] = await dbc.select().from(idempotencyKeys).where(eq(idempotencyKeys.key, normalized)).limit(1);
   if (!row) return { key: normalized, state: 'acquired' };
 
   if (params.requestHash && row.requestHash && row.requestHash !== params.requestHash) {

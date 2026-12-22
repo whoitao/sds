@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { pgTable, uuid, varchar, text, timestamp, smallint, integer, jsonb, uniqueIndex } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  uuid,
+  varchar,
+  text,
+  timestamp,
+  smallint,
+  integer,
+  jsonb,
+  uniqueIndex
+} from 'drizzle-orm/pg-core';
 
 /** 后台界面偏好，存于 admin_users.preferences */
 export interface AdminPreferences {

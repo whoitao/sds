@@ -26,7 +26,7 @@ export default async function HomePage() {
     }),
     getSelectedShop()
   ]);
-  const shops = response.ok ? response.data?.items ?? [] : [];
+  const shops = response.ok ? (response.data?.items ?? []) : [];
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3 pt-3 lg:min-h-0 lg:flex-1">

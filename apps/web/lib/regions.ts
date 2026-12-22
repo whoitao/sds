@@ -1,10 +1,4 @@
-import {
-  buildRegionIndex,
-  getCities,
-  getDistricts,
-  getProvinces,
-  type RegionNode
-} from '@sds/shared';
+import { buildRegionIndex, getCities, getDistricts, getProvinces, type RegionNode } from '@sds/shared';
 import { API_BASE_URL } from './api';
 
 /** 省/市/区县三级树，供地址表单的联动下拉使用（只保留展示需要的字段） */

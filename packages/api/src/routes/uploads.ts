@@ -80,10 +80,7 @@ uploadRoutes.post('/', async (c) => {
 
   const ext = CONTENT_TYPE_EXT[file.type];
   if (!ext) {
-    return c.json(
-      { code: 'UNSUPPORTED_MEDIA_TYPE', message: '仅支持 JPG / PNG / WebP / GIF' },
-      415
-    );
+    return c.json({ code: 'UNSUPPORTED_MEDIA_TYPE', message: '仅支持 JPG / PNG / WebP / GIF' }, 415);
   }
   if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
     return c.json({ code: 'FILE_TOO_LARGE', message: '图片大小需在 5MB 以内' }, 413);
@@ -136,10 +133,7 @@ uploadRoutes.delete('/', async (c) => {
 
   const path = uploadedPathFromValue(body?.path ?? body?.url);
   if (!path) {
-    return c.json(
-      { code: 'INVALID_PATH', message: '只能删除由本系统上传的图片' },
-      400
-    );
+    return c.json({ code: 'INVALID_PATH', message: '只能删除由本系统上传的图片' }, 400);
   }
 
   try {

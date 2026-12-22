@@ -2,12 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { requireOptionalNativeModule } from 'expo-modules-core';
-import {
-  ExpoGaodeMapModule,
-  MapView,
-  Marker,
-  type MapViewRef
-} from 'expo-gaode-map';
+import { ExpoGaodeMapModule, MapView, Marker, type MapViewRef } from 'expo-gaode-map';
 import type { ShopInfo, ShopLocation } from '../api';
 import type { Theme } from '../theme';
 import { useTheme, useThemedStyles } from '../theme-context';
@@ -36,10 +31,7 @@ function NativeShopMap({ shops, location, selectedId, onSelect, onShowList }: Pr
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
-  const selectedShop = useMemo(
-    () => shops.find((shop) => shop.id === selectedId),
-    [shops, selectedId]
-  );
+  const selectedShop = useMemo(() => shops.find((shop) => shop.id === selectedId), [shops, selectedId]);
   const initialCenter = selectedShop ?? location ?? shops[0] ?? DEFAULT_CENTER;
 
   useEffect(() => {
@@ -68,10 +60,15 @@ function NativeShopMap({ shops, location, selectedId, onSelect, onShowList }: Pr
     if (!map) return;
 
     if (selectedShop) {
-      void map.moveCamera({
-        target: { longitude: selectedShop.longitude, latitude: selectedShop.latitude },
-        zoom: 16
-      }, 250).catch(() => {});
+      void map
+        .moveCamera(
+          {
+            target: { longitude: selectedShop.longitude, latitude: selectedShop.latitude },
+            zoom: 16
+          },
+          250
+        )
+        .catch(() => {});
       return;
     }
 
@@ -80,11 +77,13 @@ function NativeShopMap({ shops, location, selectedId, onSelect, onShowList }: Pr
       ...(location ? [{ longitude: location.longitude, latitude: location.latitude }] : [])
     ];
     if (points.length === 0) return;
-    void map.fitToCoordinates(points, {
-      paddingPx: 72,
-      maxZoom: 15,
-      singlePointZoom: 15
-    }).catch(() => {});
+    void map
+      .fitToCoordinates(points, {
+        paddingPx: 72,
+        maxZoom: 15,
+        singlePointZoom: 15
+      })
+      .catch(() => {});
   }, [ready, failed, selectedShop, shops, location]);
 
   function agreePrivacy() {
@@ -189,7 +188,8 @@ function NativeShopMap({ shops, location, selectedId, onSelect, onShowList }: Pr
             <Ionicons name="map-outline" size={42} color={colors.ink3} />
             <Text style={styles.failedTitle}>原生地图加载失败</Text>
             <Text style={styles.failedText}>
-              可能是网络、高德 Key 未绑定当前包名/签名，或模拟器不支持地图渲染。可先用下方门店列表，真机上再试。
+              可能是网络、高德 Key
+              未绑定当前包名/签名，或模拟器不支持地图渲染。可先用下方门店列表，真机上再试。
             </Text>
             <Pressable style={styles.retryButton} onPress={() => setAttempt((value) => value + 1)}>
               <Text style={styles.retryText}>重新加载</Text>
@@ -216,7 +216,9 @@ function NativeShopMap({ shops, location, selectedId, onSelect, onShowList }: Pr
           {selectedShop ? (
             <View style={styles.selectedCard}>
               <View style={{ flex: 1, marginRight: 10 }}>
-                <Text style={styles.shopName} numberOfLines={1}>{selectedShop.name}</Text>
+                <Text style={styles.shopName} numberOfLines={1}>
+                  {selectedShop.name}
+                </Text>
                 <Text style={styles.shopAddress} numberOfLines={1}>
                   {selectedShop.address ?? '暂无地址'}
                 </Text>
@@ -237,8 +239,7 @@ function NativeShopMap({ shops, location, selectedId, onSelect, onShowList }: Pr
  * （见 plugins/with-ios-gaode-simulator.js），这里按「原生模块是否存在」判定：
  * 只有 iOS 模拟器包拿不到 ExpoGaodeMap，真机 / Android 构建始终存在，行为与之前一致。
  */
-const USE_WEB_MAP =
-  Platform.OS === 'ios' && requireOptionalNativeModule('ExpoGaodeMap') == null;
+const USE_WEB_MAP = Platform.OS === 'ios' && requireOptionalNativeModule('ExpoGaodeMap') == null;
 
 // 按需加载：Android / iOS 真机不会执行到这里，避免把 react-native-webview 的依赖提前求值
 let webMapComponent: ComponentType<Props> | null = null;
@@ -268,130 +269,135 @@ export default function ShopMap(props: Props) {
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-  // 地图放在 ScrollView 里，flex:1 没有父级高度可用会塌成 0，这里给固定高度保证原生视图有尺寸
-  container: { height: 260, borderRadius: 12, overflow: 'hidden' },
-  mapArea: { flex: 1, position: 'relative', overflow: 'hidden' },
-  centerOverlay: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-    zIndex: 20
-  },
-  loadingText: { marginTop: 12, fontSize: 14, color: colors.ink3 },
-  failedTitle: { marginTop: 12, fontSize: 16, fontWeight: '600', color: colors.ink },
-  failedText: { marginTop: 8, fontSize: 13, lineHeight: 20, color: colors.ink3, textAlign: 'center' },
-  retryButton: {
-    marginTop: 18,
-    backgroundColor: colors.greenDeep,
-    borderRadius: 12,
-    paddingHorizontal: 24,
-    paddingVertical: 11
-  },
-  retryText: { fontSize: 14, color: colors.white, fontWeight: '600' },
-  failedListButton: { marginTop: 16, paddingHorizontal: 16, paddingVertical: 6 },
-  failedListText: { fontSize: 14, color: colors.greenDeep, fontWeight: '600' },
-  privacyOverlay: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-    zIndex: 30
-  },
-  privacyTitle: { marginTop: 14, fontSize: 20, fontWeight: '700', color: colors.ink },
-  privacyText: {
-    marginTop: 12,
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.ink3,
-    textAlign: 'center'
-  },
-  privacyLink: { marginTop: 14, fontSize: 14, color: colors.greenDeep, textDecorationLine: 'underline' },
-  agreeButton: {
-    marginTop: 24,
-    backgroundColor: colors.greenDeep,
-    borderRadius: 12,
-    paddingHorizontal: 28,
-    paddingVertical: 12
-  },
-  privacyListButton: { marginTop: 16, padding: 6 },
-  privacyListText: { fontSize: 14, color: colors.ink3 },
-  listButton: {
-    position: 'absolute',
-    left: 14,
-    bottom: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.card,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 22,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    zIndex: 10
-  },
-  listText: { fontSize: 14, color: colors.greenDeep, fontWeight: '600' },
-  countRow: {
-    position: 'absolute',
-    left: 14,
-    top: 12,
-    backgroundColor: colors.card,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 16,
-    elevation: 2,
-    zIndex: 10
-  },
-  countText: { fontSize: 13, color: colors.ink2, fontWeight: '500' },
-  selectedCard: {
-    position: 'absolute',
-    right: 14,
-    bottom: 14,
-    left: 140,
-    backgroundColor: colors.card,
-    borderRadius: 14,
-    padding: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    zIndex: 10
-  },
-  shopName: { fontSize: 14, fontWeight: '700', color: colors.ink },
-  shopAddress: { fontSize: 12, color: colors.ink3, marginTop: 3 },
-  selectedTag: { backgroundColor: colors.greenSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5 },
-  selectedTagText: { fontSize: 11, color: colors.greenDeep, fontWeight: '600' },
-  locationDot: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.greenSoft,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  locationDotCenter: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: colors.greenDeep,
-    borderWidth: 2,
-    borderColor: colors.card
-  }
-});
+    // 地图放在 ScrollView 里，flex:1 没有父级高度可用会塌成 0，这里给固定高度保证原生视图有尺寸
+    container: { height: 260, borderRadius: 12, overflow: 'hidden' },
+    mapArea: { flex: 1, position: 'relative', overflow: 'hidden' },
+    centerOverlay: {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      backgroundColor: colors.card,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 28,
+      zIndex: 20
+    },
+    loadingText: { marginTop: 12, fontSize: 14, color: colors.ink3 },
+    failedTitle: { marginTop: 12, fontSize: 16, fontWeight: '600', color: colors.ink },
+    failedText: { marginTop: 8, fontSize: 13, lineHeight: 20, color: colors.ink3, textAlign: 'center' },
+    retryButton: {
+      marginTop: 18,
+      backgroundColor: colors.greenDeep,
+      borderRadius: 12,
+      paddingHorizontal: 24,
+      paddingVertical: 11
+    },
+    retryText: { fontSize: 14, color: colors.white, fontWeight: '600' },
+    failedListButton: { marginTop: 16, paddingHorizontal: 16, paddingVertical: 6 },
+    failedListText: { fontSize: 14, color: colors.greenDeep, fontWeight: '600' },
+    privacyOverlay: {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      backgroundColor: colors.card,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 32,
+      zIndex: 30
+    },
+    privacyTitle: { marginTop: 14, fontSize: 20, fontWeight: '700', color: colors.ink },
+    privacyText: {
+      marginTop: 12,
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.ink3,
+      textAlign: 'center'
+    },
+    privacyLink: { marginTop: 14, fontSize: 14, color: colors.greenDeep, textDecorationLine: 'underline' },
+    agreeButton: {
+      marginTop: 24,
+      backgroundColor: colors.greenDeep,
+      borderRadius: 12,
+      paddingHorizontal: 28,
+      paddingVertical: 12
+    },
+    privacyListButton: { marginTop: 16, padding: 6 },
+    privacyListText: { fontSize: 14, color: colors.ink3 },
+    listButton: {
+      position: 'absolute',
+      left: 14,
+      bottom: 14,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.card,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderRadius: 22,
+      elevation: 3,
+      shadowColor: '#000',
+      shadowOpacity: 0.12,
+      shadowRadius: 6,
+      shadowOffset: { width: 0, height: 2 },
+      zIndex: 10
+    },
+    listText: { fontSize: 14, color: colors.greenDeep, fontWeight: '600' },
+    countRow: {
+      position: 'absolute',
+      left: 14,
+      top: 12,
+      backgroundColor: colors.card,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 16,
+      elevation: 2,
+      zIndex: 10
+    },
+    countText: { fontSize: 13, color: colors.ink2, fontWeight: '500' },
+    selectedCard: {
+      position: 'absolute',
+      right: 14,
+      bottom: 14,
+      left: 140,
+      backgroundColor: colors.card,
+      borderRadius: 14,
+      padding: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      elevation: 3,
+      shadowColor: '#000',
+      shadowOpacity: 0.12,
+      shadowRadius: 6,
+      shadowOffset: { width: 0, height: 2 },
+      zIndex: 10
+    },
+    shopName: { fontSize: 14, fontWeight: '700', color: colors.ink },
+    shopAddress: { fontSize: 12, color: colors.ink3, marginTop: 3 },
+    selectedTag: {
+      backgroundColor: colors.greenSoft,
+      borderRadius: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 5
+    },
+    selectedTagText: { fontSize: 11, color: colors.greenDeep, fontWeight: '600' },
+    locationDot: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      backgroundColor: colors.greenSoft,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    locationDotCenter: {
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+      backgroundColor: colors.greenDeep,
+      borderWidth: 2,
+      borderColor: colors.card
+    }
+  });

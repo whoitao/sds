@@ -23,10 +23,7 @@ function revalidateProfile() {
   revalidatePath('/', 'layout');
 }
 
-export async function updateNicknameAction(
-  _prev: ProfileState,
-  formData: FormData
-): Promise<ProfileState> {
+export async function updateNicknameAction(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
   const m = await getMessages();
   const token = await getSessionToken();
   if (!token) return { error: m.account.authExpired };
@@ -47,10 +44,7 @@ export async function updateNicknameAction(
   return { message: m.account.nicknameUpdated, nickname };
 }
 
-export async function uploadAvatarAction(
-  _prev: ProfileState,
-  formData: FormData
-): Promise<ProfileState> {
+export async function uploadAvatarAction(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
   const m = await getMessages();
   const token = await getSessionToken();
   if (!token) return { error: m.account.authExpired };
@@ -77,9 +71,7 @@ export async function uploadAvatarAction(
     return { error: m.common.networkError };
   }
 
-  const data = (await response.json().catch(() => null)) as
-    | { path?: string; message?: string }
-    | null;
+  const data = (await response.json().catch(() => null)) as { path?: string; message?: string } | null;
   // 上传接口只返回桶内相对路径；再读 /me 拿拼接好的展示地址
   if (!response.ok || !data?.path) {
     return { error: data?.message ?? m.account.avatarUploadFailed };
@@ -91,19 +83,16 @@ export async function uploadAvatarAction(
       headers: { authorization: `Bearer ${token}` },
       cache: 'no-store'
     });
-    const me = (await meResponse.json().catch(() => null)) as
-      | { customer?: { avatarUrl?: string | null } }
-      | null;
+    const me = (await meResponse.json().catch(() => null)) as {
+      customer?: { avatarUrl?: string | null };
+    } | null;
     return { message: m.account.avatarUpdated, avatarUrl: me?.customer?.avatarUrl ?? null };
   } catch {
     return { message: m.account.avatarUpdated };
   }
 }
 
-export async function removeAvatarAction(
-  _prev: ProfileState,
-  _formData: FormData
-): Promise<ProfileState> {
+export async function removeAvatarAction(_prev: ProfileState, _formData: FormData): Promise<ProfileState> {
   const m = await getMessages();
   const token = await getSessionToken();
   if (!token) return { error: m.account.authExpired };
@@ -115,10 +104,7 @@ export async function removeAvatarAction(
   return { message: m.account.avatarRemoved, avatarUrl: null };
 }
 
-export async function resetPasswordAction(
-  _prev: ProfileState,
-  formData: FormData
-): Promise<ProfileState> {
+export async function resetPasswordAction(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
   const m = await getMessages();
   const phone = String(formData.get('phone') ?? '').trim();
   const code = String(formData.get('code') ?? '').trim();

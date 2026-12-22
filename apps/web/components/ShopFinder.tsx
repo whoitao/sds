@@ -34,7 +34,13 @@ const ShopMap = dynamic(() => import('@/components/ShopMap'), {
 
 type LocateState = 'locating' | 'ready' | 'denied' | 'unsupported';
 
-function Icon({ name, className = 'h-[20px] w-[20px]' }: { name: 'loc' | 'phone' | 'shop'; className?: string }) {
+function Icon({
+  name,
+  className = 'h-[20px] w-[20px]'
+}: {
+  name: 'loc' | 'phone' | 'shop';
+  className?: string;
+}) {
   const common = {
     className,
     viewBox: '0 0 24 24',
@@ -158,11 +164,7 @@ export default function ShopFinder({
       'col-span-2 flex h-10 w-full items-center justify-center rounded-full text-[15px] font-bold sm:col-span-1 sm:h-11 sm:w-auto sm:justify-self-end sm:self-center sm:px-5';
     if (shop.status !== 'open') {
       return (
-        <button
-          type="button"
-          disabled
-          className={`${base} cursor-not-allowed bg-segment text-ink-3`}
-        >
+        <button type="button" disabled className={`${base} cursor-not-allowed bg-segment text-ink-3`}>
           {m.shops.statusClosed}
         </button>
       );
@@ -237,19 +239,11 @@ export default function ShopFinder({
           {locateState === 'denied' ? <span>{m.shops.locateDenied}</span> : null}
           {locateState === 'unsupported' ? <span>{m.shops.locateUnsupported}</span> : null}
           {locateState !== 'ready' ? (
-            <button
-              type="button"
-              onClick={locate}
-              className="ml-auto font-bold whitespace-nowrap text-info"
-            >
+            <button type="button" onClick={locate} className="ml-auto font-bold whitespace-nowrap text-info">
               {m.shops.openLocation}
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={locate}
-              className="ml-auto font-bold whitespace-nowrap text-info"
-            >
+            <button type="button" onClick={locate} className="ml-auto font-bold whitespace-nowrap text-info">
               {m.shops.relocate}
             </button>
           )}
@@ -310,13 +304,13 @@ export default function ShopFinder({
                           ) : null}
                         </h2>
                         <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-[1.4] text-ink-2">
-                          <span className={`${TAG_BASE} ${open ? 'bg-brand-50 text-brand-700' : 'bg-segment text-ink-3'}`}>
+                          <span
+                            className={`${TAG_BASE} ${open ? 'bg-brand-50 text-brand-700' : 'bg-segment text-ink-3'}`}
+                          >
                             {open ? m.shops.statusOpen : m.shops.statusClosed}
                           </span>
                           <span className="min-w-0 break-words">
-                            {open
-                              ? todayHoursText(shop, todayKey, locale)
-                              : m.shops.notTakingToday}
+                            {open ? todayHoursText(shop, todayKey, locale) : m.shops.notTakingToday}
                           </span>
                         </p>
                         <p className="m-0 mt-1 text-[13px] leading-[1.5] text-ink-3">
@@ -336,9 +330,7 @@ export default function ShopFinder({
           )}
         </div>
 
-        <p className="m-0 shrink-0 text-[14px] leading-[1.6] text-ink-3">
-          {m.shops.footerNote}
-        </p>
+        <p className="m-0 shrink-0 text-[14px] leading-[1.6] text-ink-3">{m.shops.footerNote}</p>
       </section>
 
       <div className="relative h-[420px] min-w-0 overflow-hidden rounded-[20px] bg-map shadow-perk lg:h-auto">
@@ -359,7 +351,9 @@ export default function ShopFinder({
                 {current.shop.name}
               </p>
               <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-ink-2 xl:text-[15px]">
-                <span className={`${TAG_BASE} ${current.shop.status === 'open' ? 'bg-brand-50 text-brand-700' : 'bg-segment text-ink-3'}`}>
+                <span
+                  className={`${TAG_BASE} ${current.shop.status === 'open' ? 'bg-brand-50 text-brand-700' : 'bg-segment text-ink-3'}`}
+                >
                   {current.shop.status === 'open' ? m.shops.statusOpen : m.shops.statusClosed}
                 </span>
                 <span>

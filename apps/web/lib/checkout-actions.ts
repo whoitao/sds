@@ -35,8 +35,7 @@ export type PlaceOrderInput = {
 };
 
 export type PlaceOrderResult =
-  | { ok: true; orders: CheckoutOrder[] }
-  | { ok: false; error: string; code?: string };
+  { ok: true; orders: CheckoutOrder[] } | { ok: false; error: string; code?: string };
 
 const CHECKOUT_PATH = '/checkout';
 
@@ -50,8 +49,7 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<PlaceOrd
     body: {
       fulfillmentType: input.fulfillmentType,
       paymentMethod: input.paymentMethod,
-      addressId:
-        input.fulfillmentType === 'delivery' ? input.addressId ?? undefined : undefined,
+      addressId: input.fulfillmentType === 'delivery' ? (input.addressId ?? undefined) : undefined,
       remark: input.remark?.trim() || undefined,
       groups: input.groups
     }

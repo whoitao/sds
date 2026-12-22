@@ -76,11 +76,7 @@ export const shopRequisitions = pgTable(
   },
   (t) => ({
     noUnique: uniqueIndex('shop_requisitions_no_unique').on(t.requisitionNo),
-    shopDateIdx: index('shop_requisitions_shop_date_idx').on(
-      t.shopId,
-      t.expectedDate,
-      t.createdAt
-    ),
+    shopDateIdx: index('shop_requisitions_shop_date_idx').on(t.shopId, t.expectedDate, t.createdAt),
     statusIdx: index('shop_requisitions_status_idx').on(t.status, t.expectedDate)
   })
 );
@@ -113,10 +109,7 @@ export const shopRequisitionItems = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
   },
   (t) => ({
-    skuUnique: uniqueIndex('shop_requisition_items_sku_unique').on(
-      t.requisitionId,
-      t.productSkuId
-    ),
+    skuUnique: uniqueIndex('shop_requisition_items_sku_unique').on(t.requisitionId, t.productSkuId),
     catalogIdx: index('shop_requisition_items_catalog_idx').on(t.catalogSkuId)
   })
 );

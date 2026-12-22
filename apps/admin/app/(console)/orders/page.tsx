@@ -4,18 +4,7 @@
 // 线上已收款的订单不能直接取消，必须走「同意退款」，避免钱货两头空
 // 列表沿用后台紧凑规格：筛选行、固定操作列、Tag、分页跟随全局每页条数
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Alert,
-  Button,
-  Descriptions,
-  Drawer,
-  Input,
-  Modal,
-  Select,
-  Space,
-  Table,
-  Tag
-} from 'antd';
+import { Alert, Button, Descriptions, Drawer, Input, Modal, Select, Space, Table, Tag } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import { ORDER_STATUS_LABELS, type OrderStatus } from '@sds/shared';
@@ -23,11 +12,7 @@ import { useAdminSettings } from '../../../components/AdminSettingsProvider';
 import { TestDataCleanupButton } from '../../../components/TestDataCleanupButton';
 import { useConfirmDanger } from '../../../components/AdminConfirmProvider';
 import { getAdminTableProps } from '../../../lib/table';
-import {
-  AdminFilterField,
-  AdminFilterSearch,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterField, AdminFilterSearch, AdminListPage } from '../../../components/AdminListPage';
 
 interface ShopOption {
   id: string;
@@ -240,11 +225,7 @@ export default function OrdersPage() {
     void loadDetail(row.id);
   }
 
-  async function changeStatus(
-    target: Pick<OrderRow, 'id' | 'orderNo'>,
-    next: OrderStatus,
-    remark?: string
-  ) {
+  async function changeStatus(target: Pick<OrderRow, 'id' | 'orderNo'>, next: OrderStatus, remark?: string) {
     setSubmitting(true);
     setError('');
     try {
@@ -411,9 +392,7 @@ export default function OrdersPage() {
       title: '状态',
       key: 'status',
       width: 88,
-      render: (_, row) => (
-        <Tag color={statusColors[row.status]}>{row.statusLabel}</Tag>
-      )
+      render: (_, row) => <Tag color={statusColors[row.status]}>{row.statusLabel}</Tag>
     },
     {
       title: '操作',
@@ -423,8 +402,7 @@ export default function OrdersPage() {
       render: (_, row) => {
         const actions = nextActions(row);
         const refundable =
-          row.status === 'refund_pending' ||
-          (isOnlinePaid(row) && REFUNDABLE_STATUSES.includes(row.status));
+          row.status === 'refund_pending' || (isOnlinePaid(row) && REFUNDABLE_STATUSES.includes(row.status));
         return (
           <Space size={4}>
             <Button size="small" onClick={() => openDetail(row)}>
@@ -604,12 +582,7 @@ export default function OrdersPage() {
               {detail.status === 'refund_pending' ||
               (isOnlinePaid(detail) && REFUNDABLE_STATUSES.includes(detail.status)) ? (
                 <>
-                  <Button
-                    type="primary"
-                    danger
-                    disabled={submitting}
-                    onClick={() => confirmRefund(detail)}
-                  >
+                  <Button type="primary" danger disabled={submitting} onClick={() => confirmRefund(detail)}>
                     {detail.status === 'refund_pending' ? '同意退款' : '退款'}
                   </Button>
                   {detail.status === 'refund_pending' ? (
@@ -666,9 +639,7 @@ export default function OrdersPage() {
                           ? (paymentStatusLabels[detail.paymentStatus] ?? detail.paymentStatus)
                           : '—'}
                       </span>
-                      {detail.paymentExternalNo ? (
-                        <Tag>{detail.paymentExternalNo}</Tag>
-                      ) : null}
+                      {detail.paymentExternalNo ? <Tag>{detail.paymentExternalNo}</Tag> : null}
                     </Space>
                   )
                 },

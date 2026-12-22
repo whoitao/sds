@@ -106,9 +106,7 @@ export default function CheckoutScreen({
     .flatMap((group) => group.items)
     .reduce((sum, item) => sum + Number(item.unitPrice) * item.quantity, 0)
     .toFixed(2);
-  const totalCount = groups
-    .flatMap((group) => group.items)
-    .reduce((sum, item) => sum + item.quantity, 0);
+  const totalCount = groups.flatMap((group) => group.items).reduce((sum, item) => sum + item.quantity, 0);
   const countLabel = totalCount % 1 === 0 ? String(totalCount) : totalCount.toFixed(2);
 
   const selectedAddress = addresses.find((address) => address.id === addressId);
@@ -143,9 +141,7 @@ export default function CheckoutScreen({
   }
 
   const pendingOrders = (submitted ?? []).filter((order) => order.status === 'pending_payment');
-  const pendingAmount = pendingOrders
-    .reduce((sum, order) => sum + Number(order.totalAmount), 0)
-    .toFixed(2);
+  const pendingAmount = pendingOrders.reduce((sum, order) => sum + Number(order.totalAmount), 0).toFixed(2);
 
   async function pay() {
     if (paying || pendingOrders.length === 0) return;
@@ -218,10 +214,7 @@ export default function CheckoutScreen({
     return (
       <SafeAreaView style={styles.safeArea}>
         <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
-        <ScreenHeader
-          shopName={submitted.length === 1 ? first.shopName : '下单好了'}
-          shopLocked
-        />
+        <ScreenHeader shopName={submitted.length === 1 ? first.shopName : '下单好了'} shopLocked />
 
         <ScrollView
           style={styles.body}
@@ -257,11 +250,7 @@ export default function CheckoutScreen({
                   <View
                     style={[
                       styles.dot,
-                      step.state === 'done'
-                        ? styles.dotDone
-                        : step.state === 'now'
-                          ? styles.dotNow
-                          : null
+                      step.state === 'done' ? styles.dotDone : step.state === 'now' ? styles.dotNow : null
                     ]}
                   />
                   <Text style={[styles.stepTitle, step.state === 'pending' && styles.stepTitlePend]}>
@@ -277,9 +266,7 @@ export default function CheckoutScreen({
             <Text style={styles.codeK}>订单号</Text>
             {submitted.map((order) => (
               <View key={order.id} style={submitted.length > 1 ? styles.codeRow : undefined}>
-                {submitted.length > 1 ? (
-                  <Text style={styles.codeShop}>{order.shopName}</Text>
-                ) : null}
+                {submitted.length > 1 ? <Text style={styles.codeShop}>{order.shopName}</Text> : null}
                 <Text
                   style={submitted.length > 1 ? styles.codeVSmall : styles.codeV}
                   numberOfLines={1}
@@ -337,9 +324,7 @@ export default function CheckoutScreen({
               </Text>
               <View style={styles.sheetNote}>
                 <Ionicons name="information-circle-outline" size={20} color={colors.blueInk} />
-                <Text style={styles.sheetNoteText}>
-                  现在用的是演示付款通道，不会真的从您卡里扣钱。
-                </Text>
+                <Text style={styles.sheetNoteText}>现在用的是演示付款通道，不会真的从您卡里扣钱。</Text>
               </View>
               <View style={styles.sheetActions}>
                 <PrimaryButton
@@ -414,11 +399,7 @@ export default function CheckoutScreen({
                 onPress={() => setFulfillmentType(option.value)}
               >
                 <View style={[styles.optIcon, active ? styles.optIconActive : null]}>
-                  <Ionicons
-                    name={option.icon}
-                    size={24}
-                    color={active ? colors.greenDeep : colors.ink2}
-                  />
+                  <Ionicons name={option.icon} size={24} color={active ? colors.greenDeep : colors.ink2} />
                 </View>
                 <View style={styles.optText}>
                   <Text style={styles.optTitle}>{option.label}</Text>
@@ -504,12 +485,8 @@ export default function CheckoutScreen({
                           <View style={styles.addressInfo}>
                             <Text style={styles.addressName}>
                               {address.contactName}
-                              <Text style={styles.addressPhone}>
-                                　{address.contactPhone}
-                              </Text>
-                              {address.isDefault ? (
-                                <Text style={styles.defaultTag}>　默认</Text>
-                              ) : null}
+                              <Text style={styles.addressPhone}>　{address.contactPhone}</Text>
+                              {address.isDefault ? <Text style={styles.defaultTag}>　默认</Text> : null}
                             </Text>
                             <Text style={styles.addressDetail}>{addressLine(address)}</Text>
                           </View>
@@ -525,16 +502,12 @@ export default function CheckoutScreen({
         ) : (
           <View style={styles.card}>
             <Text style={styles.cardLabel}>到店自取</Text>
-            <Text style={styles.mutedText}>
-              门店备好菜后会给您电话，请在营业时间内到店取菜。
-            </Text>
+            <Text style={styles.mutedText}>门店备好菜后会给您电话，请在营业时间内到店取菜。</Text>
           </View>
         )}
 
         <View style={styles.totalCard}>
-          <Text style={styles.totalK}>
-            一共 {countLabel} 样，要付
-          </Text>
+          <Text style={styles.totalK}>一共 {countLabel} 样，要付</Text>
           <Text style={styles.totalV}>
             <Text style={styles.totalCurrency}>¥</Text>
             {totalAmount}
@@ -569,11 +542,7 @@ export default function CheckoutScreen({
                 onPress={() => setPaymentMethod(option.value)}
               >
                 <View style={[styles.optIcon, active ? styles.optIconActive : null]}>
-                  <Ionicons
-                    name={option.icon}
-                    size={24}
-                    color={active ? colors.greenDeep : colors.ink2}
-                  />
+                  <Ionicons name={option.icon} size={24} color={active ? colors.greenDeep : colors.ink2} />
                 </View>
                 <View style={styles.optText}>
                   <Text style={styles.optTitle}>{option.label}</Text>
@@ -614,15 +583,11 @@ export default function CheckoutScreen({
                         {item.specName ? `${item.specName} · ` : ''}¥{item.unitPrice}/{item.unit}
                       </Text>
                     </View>
-                    <Text style={styles.itemQty}>
-                      ×{formatQuantity(item.quantity, item.quantityMode)}
-                    </Text>
+                    <Text style={styles.itemQty}>×{formatQuantity(item.quantity, item.quantityMode)}</Text>
                     <Text style={styles.itemSubtotal}>¥{item.subtotal}</Text>
                   </View>
                 ))}
-                {group.remark ? (
-                  <Text style={styles.groupRemark}>备注：{group.remark}</Text>
-                ) : null}
+                {group.remark ? <Text style={styles.groupRemark}>备注：{group.remark}</Text> : null}
                 <Text style={styles.groupSubtotal}>本店合计 ¥{groupSubtotal}</Text>
               </View>
             </View>
@@ -653,519 +618,520 @@ export default function CheckoutScreen({
   );
 }
 
-const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.paper
-  },
-  body: {
-    flex: 1
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl
-  },
-  errorCard: {
-    backgroundColor: colors.amberSoft,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    gap: spacing.sm
-  },
-  errorText: {
-    fontSize: fontSize.body,
-    color: colors.ink
-  },
-  retryButton: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: spacing.md,
-    minHeight: tap.min,
-    justifyContent: 'center'
-  },
-  retryText: {
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.greenDeep
-  },
-  optList: {
-    gap: spacing.md
-  },
-  opt: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: 15,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
-    ...shadow
-  },
-  optActive: {
-    borderColor: colors.green,
-    backgroundColor: colors.greenTint
-  },
-  optIcon: {
-    width: 46,
-    height: 46,
-    flexShrink: 0,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.cardSoft,
-    borderWidth: 1,
-    borderColor: colors.line
-  },
-  optIconActive: {
-    backgroundColor: colors.greenSoft,
-    borderColor: colors.edgeGreen
-  },
-  optText: {
-    flex: 1,
-    minWidth: 0,
-    gap: 3
-  },
-  optTitle: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  optDesc: {
-    fontSize: fontSize.body,
-    lineHeight: 22,
-    color: colors.ink2
-  },
-  radio: {
-    width: 28,
-    height: 28,
-    flexShrink: 0,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  radioActive: {
-    borderColor: colors.green
-  },
-  radioDot: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: colors.green
-  },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: spacing.md,
-    gap: spacing.sm,
-    ...shadow
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm
-  },
-  cardLabel: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  linkHit: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    minHeight: tap.min,
-    paddingLeft: spacing.sm
-  },
-  linkText: {
-    fontSize: fontSize.body,
-    fontWeight: '700',
-    color: colors.greenDeep
-  },
-  inlineLoading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm
-  },
-  mutedText: {
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.ink2
-  },
-  emptyAddress: {
-    gap: spacing.sm,
-    alignItems: 'flex-start'
-  },
-  addressList: {
-    gap: spacing.sm
-  },
-  addressCurrent: {
-    gap: 4,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.cardSoft,
-    borderWidth: 1,
-    borderColor: colors.line
-  },
-  addressItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.cardSoft
-  },
-  addressItemActive: {
-    borderColor: colors.green,
-    backgroundColor: colors.greenSoft
-  },
-  addressInfo: {
-    flex: 1,
-    gap: 2
-  },
-  addressName: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  addressPhone: {
-    fontWeight: '400',
-    color: colors.ink2
-  },
-  defaultTag: {
-    fontSize: fontSize.mini,
-    fontWeight: '700',
-    color: colors.greenDeep
-  },
-  addressDetail: {
-    fontSize: fontSize.body,
-    lineHeight: 22,
-    color: colors.ink2
-  },
-  totalCard: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    paddingVertical: 14,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
-    ...shadow
-  },
-  totalK: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  totalV: {
-    fontSize: fontSize.money,
-    fontWeight: '700',
-    color: colors.ink,
-    fontVariant: ['tabular-nums']
-  },
-  totalCurrency: {
-    fontSize: fontSize.body,
-    fontWeight: '600'
-  },
-  groupCard: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
-    ...shadow
-  },
-  groupHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.greenSoft,
-    borderTopLeftRadius: radius.lg - 1,
-    borderTopRightRadius: radius.lg - 1
-  },
-  groupName: {
-    flex: 1,
-    fontSize: fontSize.body,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  groupCount: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  groupBody: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm
-  },
-  itemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line
-  },
-  itemInfo: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2
-  },
-  itemName: {
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.ink
-  },
-  itemSpec: {
-    fontSize: fontSize.mini,
-    color: colors.ink3
-  },
-  itemQty: {
-    minWidth: 48,
-    textAlign: 'center',
-    fontSize: fontSize.body,
-    color: colors.ink2,
-    fontVariant: ['tabular-nums']
-  },
-  itemSubtotal: {
-    minWidth: 76,
-    textAlign: 'right',
-    fontSize: fontSize.body,
-    fontWeight: '700',
-    color: colors.ink,
-    fontVariant: ['tabular-nums']
-  },
-  groupRemark: {
-    fontSize: fontSize.body,
-    color: colors.ink2,
-    paddingTop: spacing.sm
-  },
-  groupSubtotal: {
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.ink2,
-    textAlign: 'right',
-    paddingTop: spacing.sm
-  },
-  tip: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.blueSoft,
-    borderWidth: 1,
-    borderColor: colors.edgeBlue
-  },
-  tipText: {
-    flex: 1,
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.blueInk
-  },
-  tipStrong: {
-    fontWeight: '700',
-    color: colors.blueInk
-  },
-  successContent: {
-    padding: spacing.md,
-    paddingBottom: spacing.xl,
-    gap: spacing.md
-  },
-  okHead: {
-    alignItems: 'center',
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xs,
-    gap: 6
-  },
-  okMark: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: colors.green,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4
-  },
-  okMarkWait: {
-    backgroundColor: colors.amber
-  },
-  okTitle: {
-    fontSize: fontSize.ok,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  okHint: {
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.ink2,
-    textAlign: 'center'
-  },
-  progress: {
-    flexDirection: 'row',
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    position: 'relative'
-  },
-  rail: {
-    position: 'absolute',
-    top: spacing.md + 10,
-    height: 2.5,
-    borderRadius: 2,
-    backgroundColor: colors.line
-  },
-  railFirst: {
-    left: '16.7%',
-    right: '50%',
-    backgroundColor: colors.green
-  },
-  railSecond: {
-    left: '50%',
-    right: '16.7%'
-  },
-  step: {
-    flex: 1,
-    alignItems: 'center'
-  },
-  dot: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2.5,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
-    marginBottom: 8
-  },
-  dotDone: {
-    borderColor: colors.green,
-    backgroundColor: colors.green
-  },
-  dotNow: {
-    borderColor: colors.green,
-    backgroundColor: colors.card
-  },
-  stepTitle: {
-    fontSize: fontSize.mini,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  stepTitlePend: {
-    fontWeight: '600',
-    color: colors.ink2
-  },
-  stepHint: {
-    fontSize: fontSize.mini,
-    color: colors.ink2,
-    marginTop: 2
-  },
-  codeCard: {
-    alignItems: 'center',
-    gap: 2,
-    padding: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.greenTint,
-    ...shadow
-  },
-  codeK: {
-    fontSize: fontSize.body,
-    letterSpacing: 2,
-    color: colors.ink2
-  },
-  codeV: {
-    fontSize: 34,
-    fontWeight: '700',
-    letterSpacing: 4,
-    color: colors.greenDeep,
-    fontVariant: ['tabular-nums']
-  },
-  codeRow: {
-    alignItems: 'center',
-    gap: 2,
-    paddingVertical: spacing.xs
-  },
-  codeShop: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  codeVSmall: {
-    fontSize: fontSize.title,
-    fontWeight: '700',
-    letterSpacing: 2,
-    color: colors.greenDeep,
-    fontVariant: ['tabular-nums']
-  },
-  codeD: {
-    fontSize: fontSize.body,
-    color: colors.ink2,
-    marginTop: 4,
-    textAlign: 'center'
-  },
-  successActions: {
-    gap: spacing.sm,
-    paddingTop: spacing.sm
-  },
-  sheetBackdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: colors.backdrop
-  },
-  sheet: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    paddingHorizontal: spacing.lg,
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg
-  },
-  sheetTitle: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  sheetAmount: {
-    fontSize: 40,
-    fontWeight: '800',
-    color: colors.greenDeep,
-    fontVariant: ['tabular-nums']
-  },
-  sheetCurrency: {
-    fontSize: fontSize.title,
-    fontWeight: '700'
-  },
-  sheetCount: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  sheetNote: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.blueSoft
-  },
-  sheetNoteText: {
-    flex: 1,
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.blueInk
-  },
-  sheetActions: {
-    alignSelf: 'stretch',
-    gap: spacing.sm,
-    paddingTop: spacing.sm
-  }
-});
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.paper
+    },
+    body: {
+      flex: 1
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl
+    },
+    errorCard: {
+      backgroundColor: colors.amberSoft,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      gap: spacing.sm
+    },
+    errorText: {
+      fontSize: fontSize.body,
+      color: colors.ink
+    },
+    retryButton: {
+      alignSelf: 'flex-start',
+      paddingHorizontal: spacing.md,
+      minHeight: tap.min,
+      justifyContent: 'center'
+    },
+    retryText: {
+      fontSize: fontSize.body,
+      fontWeight: '600',
+      color: colors.greenDeep
+    },
+    optList: {
+      gap: spacing.md
+    },
+    opt: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      padding: 15,
+      borderRadius: radius.lg,
+      borderWidth: 1.5,
+      borderColor: colors.line,
+      backgroundColor: colors.card,
+      ...shadow
+    },
+    optActive: {
+      borderColor: colors.green,
+      backgroundColor: colors.greenTint
+    },
+    optIcon: {
+      width: 46,
+      height: 46,
+      flexShrink: 0,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.cardSoft,
+      borderWidth: 1,
+      borderColor: colors.line
+    },
+    optIconActive: {
+      backgroundColor: colors.greenSoft,
+      borderColor: colors.edgeGreen
+    },
+    optText: {
+      flex: 1,
+      minWidth: 0,
+      gap: 3
+    },
+    optTitle: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    optDesc: {
+      fontSize: fontSize.body,
+      lineHeight: 22,
+      color: colors.ink2
+    },
+    radio: {
+      width: 28,
+      height: 28,
+      flexShrink: 0,
+      borderRadius: 14,
+      borderWidth: 2,
+      borderColor: colors.line,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    radioActive: {
+      borderColor: colors.green
+    },
+    radioDot: {
+      width: 14,
+      height: 14,
+      borderRadius: 7,
+      backgroundColor: colors.green
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      padding: spacing.md,
+      gap: spacing.sm,
+      ...shadow
+    },
+    cardHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm
+    },
+    cardLabel: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    linkHit: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 2,
+      minHeight: tap.min,
+      paddingLeft: spacing.sm
+    },
+    linkText: {
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: colors.greenDeep
+    },
+    inlineLoading: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm
+    },
+    mutedText: {
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.ink2
+    },
+    emptyAddress: {
+      gap: spacing.sm,
+      alignItems: 'flex-start'
+    },
+    addressList: {
+      gap: spacing.sm
+    },
+    addressCurrent: {
+      gap: 4,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.cardSoft,
+      borderWidth: 1,
+      borderColor: colors.line
+    },
+    addressItem: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+      padding: spacing.sm,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.cardSoft
+    },
+    addressItemActive: {
+      borderColor: colors.green,
+      backgroundColor: colors.greenSoft
+    },
+    addressInfo: {
+      flex: 1,
+      gap: 2
+    },
+    addressName: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    addressPhone: {
+      fontWeight: '400',
+      color: colors.ink2
+    },
+    defaultTag: {
+      fontSize: fontSize.mini,
+      fontWeight: '700',
+      color: colors.greenDeep
+    },
+    addressDetail: {
+      fontSize: fontSize.body,
+      lineHeight: 22,
+      color: colors.ink2
+    },
+    totalCard: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+      paddingVertical: 14,
+      paddingHorizontal: spacing.lg,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.card,
+      ...shadow
+    },
+    totalK: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    totalV: {
+      fontSize: fontSize.money,
+      fontWeight: '700',
+      color: colors.ink,
+      fontVariant: ['tabular-nums']
+    },
+    totalCurrency: {
+      fontSize: fontSize.body,
+      fontWeight: '600'
+    },
+    groupCard: {
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.card,
+      ...shadow
+    },
+    groupHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      minHeight: 48,
+      paddingHorizontal: spacing.md,
+      backgroundColor: colors.greenSoft,
+      borderTopLeftRadius: radius.lg - 1,
+      borderTopRightRadius: radius.lg - 1
+    },
+    groupName: {
+      flex: 1,
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    groupCount: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    groupBody: {
+      paddingHorizontal: spacing.md,
+      paddingBottom: spacing.sm
+    },
+    itemRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.line
+    },
+    itemInfo: {
+      flex: 1,
+      minWidth: 0,
+      gap: 2
+    },
+    itemName: {
+      fontSize: fontSize.body,
+      fontWeight: '600',
+      color: colors.ink
+    },
+    itemSpec: {
+      fontSize: fontSize.mini,
+      color: colors.ink3
+    },
+    itemQty: {
+      minWidth: 48,
+      textAlign: 'center',
+      fontSize: fontSize.body,
+      color: colors.ink2,
+      fontVariant: ['tabular-nums']
+    },
+    itemSubtotal: {
+      minWidth: 76,
+      textAlign: 'right',
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: colors.ink,
+      fontVariant: ['tabular-nums']
+    },
+    groupRemark: {
+      fontSize: fontSize.body,
+      color: colors.ink2,
+      paddingTop: spacing.sm
+    },
+    groupSubtotal: {
+      fontSize: fontSize.body,
+      fontWeight: '600',
+      color: colors.ink2,
+      textAlign: 'right',
+      paddingTop: spacing.sm
+    },
+    tip: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+      padding: 14,
+      borderRadius: radius.md,
+      backgroundColor: colors.blueSoft,
+      borderWidth: 1,
+      borderColor: colors.edgeBlue
+    },
+    tipText: {
+      flex: 1,
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.blueInk
+    },
+    tipStrong: {
+      fontWeight: '700',
+      color: colors.blueInk
+    },
+    successContent: {
+      padding: spacing.md,
+      paddingBottom: spacing.xl,
+      gap: spacing.md
+    },
+    okHead: {
+      alignItems: 'center',
+      paddingTop: spacing.lg,
+      paddingBottom: spacing.xs,
+      gap: 6
+    },
+    okMark: {
+      width: 68,
+      height: 68,
+      borderRadius: 34,
+      backgroundColor: colors.green,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 4
+    },
+    okMarkWait: {
+      backgroundColor: colors.amber
+    },
+    okTitle: {
+      fontSize: fontSize.ok,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    okHint: {
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.ink2,
+      textAlign: 'center'
+    },
+    progress: {
+      flexDirection: 'row',
+      paddingTop: spacing.md,
+      paddingBottom: spacing.sm,
+      paddingHorizontal: spacing.xs,
+      position: 'relative'
+    },
+    rail: {
+      position: 'absolute',
+      top: spacing.md + 10,
+      height: 2.5,
+      borderRadius: 2,
+      backgroundColor: colors.line
+    },
+    railFirst: {
+      left: '16.7%',
+      right: '50%',
+      backgroundColor: colors.green
+    },
+    railSecond: {
+      left: '50%',
+      right: '16.7%'
+    },
+    step: {
+      flex: 1,
+      alignItems: 'center'
+    },
+    dot: {
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      borderWidth: 2.5,
+      borderColor: colors.line,
+      backgroundColor: colors.card,
+      marginBottom: 8
+    },
+    dotDone: {
+      borderColor: colors.green,
+      backgroundColor: colors.green
+    },
+    dotNow: {
+      borderColor: colors.green,
+      backgroundColor: colors.card
+    },
+    stepTitle: {
+      fontSize: fontSize.mini,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    stepTitlePend: {
+      fontWeight: '600',
+      color: colors.ink2
+    },
+    stepHint: {
+      fontSize: fontSize.mini,
+      color: colors.ink2,
+      marginTop: 2
+    },
+    codeCard: {
+      alignItems: 'center',
+      gap: 2,
+      padding: spacing.lg,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.greenTint,
+      ...shadow
+    },
+    codeK: {
+      fontSize: fontSize.body,
+      letterSpacing: 2,
+      color: colors.ink2
+    },
+    codeV: {
+      fontSize: 34,
+      fontWeight: '700',
+      letterSpacing: 4,
+      color: colors.greenDeep,
+      fontVariant: ['tabular-nums']
+    },
+    codeRow: {
+      alignItems: 'center',
+      gap: 2,
+      paddingVertical: spacing.xs
+    },
+    codeShop: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    codeVSmall: {
+      fontSize: fontSize.title,
+      fontWeight: '700',
+      letterSpacing: 2,
+      color: colors.greenDeep,
+      fontVariant: ['tabular-nums']
+    },
+    codeD: {
+      fontSize: fontSize.body,
+      color: colors.ink2,
+      marginTop: 4,
+      textAlign: 'center'
+    },
+    successActions: {
+      gap: spacing.sm,
+      paddingTop: spacing.sm
+    },
+    sheetBackdrop: {
+      flex: 1,
+      justifyContent: 'flex-end',
+      backgroundColor: colors.backdrop
+    },
+    sheet: {
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingTop: spacing.xl,
+      paddingBottom: spacing.xl,
+      paddingHorizontal: spacing.lg,
+      backgroundColor: colors.card,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg
+    },
+    sheetTitle: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    sheetAmount: {
+      fontSize: 40,
+      fontWeight: '800',
+      color: colors.greenDeep,
+      fontVariant: ['tabular-nums']
+    },
+    sheetCurrency: {
+      fontSize: fontSize.title,
+      fontWeight: '700'
+    },
+    sheetCount: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    sheetNote: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginTop: spacing.xs,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.blueSoft
+    },
+    sheetNoteText: {
+      flex: 1,
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.blueInk
+    },
+    sheetActions: {
+      alignSelf: 'stretch',
+      gap: spacing.sm,
+      paddingTop: spacing.sm
+    }
+  });

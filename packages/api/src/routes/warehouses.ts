@@ -56,10 +56,7 @@ async function hasWarehouseAccess(adminId: string, warehouseId: string) {
     .select({ warehouseId: adminUserWarehouses.warehouseId })
     .from(adminUserWarehouses)
     .where(
-      and(
-        eq(adminUserWarehouses.adminUserId, adminId),
-        eq(adminUserWarehouses.warehouseId, warehouseId)
-      )
+      and(eq(adminUserWarehouses.adminUserId, adminId), eq(adminUserWarehouses.warehouseId, warehouseId))
     )
     .limit(1);
   return Boolean(row);
@@ -113,14 +110,11 @@ warehouseRoutes.get('/', async (c) => {
   const where = conditions.length > 0 ? and(...conditions) : undefined;
 
   const [items, totalRows] = await Promise.all([
+    db.select().from(warehouses).where(where).orderBy(asc(warehouses.code)).limit(pageSize).offset(offset),
     db
-      .select()
+      .select({ total: sql<number>`count(*)::int` })
       .from(warehouses)
       .where(where)
-      .orderBy(asc(warehouses.code))
-      .limit(pageSize)
-      .offset(offset),
-    db.select({ total: sql<number>`count(*)::int` }).from(warehouses).where(where)
   ]);
 
   return c.json({ items, total: totalRows[0]?.total ?? 0, page, pageSize });
@@ -132,10 +126,7 @@ warehouseRoutes.post('/', async (c) => {
 
   const parsed = warehouseSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const admin = c.get('admin');
@@ -191,10 +182,7 @@ warehouseRoutes.patch('/:id', async (c) => {
 
   const parsed = updateWarehouseSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   try {
@@ -283,10 +271,7 @@ warehouseRoutes.put('/:id/members', async (c) => {
 
   const parsed = membersSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const db = await getDb();
@@ -317,9 +302,9 @@ warehouseRoutes.put('/:id/members', async (c) => {
   await db.transaction(async (tx) => {
     await tx.delete(adminUserWarehouses).where(eq(adminUserWarehouses.warehouseId, id));
     if (adminUserIds.length > 0) {
-      await tx.insert(adminUserWarehouses).values(
-        adminUserIds.map((adminUserId) => ({ adminUserId, warehouseId: id }))
-      );
+      await tx
+        .insert(adminUserWarehouses)
+        .values(adminUserIds.map((adminUserId) => ({ adminUserId, warehouseId: id })));
     }
   });
 

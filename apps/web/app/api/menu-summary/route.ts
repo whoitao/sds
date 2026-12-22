@@ -20,8 +20,5 @@ export async function GET() {
     return NextResponse.json({ ok: false }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
   }
 
-  return NextResponse.json(
-    { ok: true, ...response.data },
-    { headers: { 'Cache-Control': 'no-store' } }
-  );
+  return NextResponse.json({ ok: true, ...response.data }, { headers: { 'Cache-Control': 'no-store' } });
 }

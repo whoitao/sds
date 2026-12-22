@@ -47,9 +47,7 @@ export function AdminListPage({
             <>
               {tabs}
               {title ? <span className="admin-list-page-title">{title}</span> : null}
-              {description ? (
-                <span className="admin-list-page-desc">{description}</span>
-              ) : null}
+              {description ? <span className="admin-list-page-desc">{description}</span> : null}
             </>
           )}
         </div>
@@ -57,11 +55,7 @@ export function AdminListPage({
       </div>
 
       {filters ? (
-        <div
-          className={
-            wrapFilters ? 'admin-filter-bar admin-filter-bar--wrap' : 'admin-filter-bar'
-          }
-        >
+        <div className={wrapFilters ? 'admin-filter-bar admin-filter-bar--wrap' : 'admin-filter-bar'}>
           {filters}
         </div>
       ) : null}
@@ -117,10 +111,7 @@ export function AdminFilterDateRange({ start, end, onChange }: AdminFilterDateRa
           presets={DATE_RANGE_PRESETS}
           value={value}
           onChange={(dates) =>
-            onChange(
-              dates?.[0]?.format('YYYY-MM-DD') ?? '',
-              dates?.[1]?.format('YYYY-MM-DD') ?? ''
-            )
+            onChange(dates?.[0]?.format('YYYY-MM-DD') ?? '', dates?.[1]?.format('YYYY-MM-DD') ?? '')
           }
         />
       </div>
@@ -137,12 +128,7 @@ interface AdminFilterSearchProps {
 }
 
 /** 搜索框 + 查询按钮组合，整组按 160px，输入部分自适应。 */
-export function AdminFilterSearch({
-  value,
-  placeholder,
-  onChange,
-  onSearch
-}: AdminFilterSearchProps) {
+export function AdminFilterSearch({ value, placeholder, onChange, onSearch }: AdminFilterSearchProps) {
   return (
     <AdminFilterField>
       <Space.Compact style={{ width: '100%' }}>

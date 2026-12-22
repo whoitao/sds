@@ -76,8 +76,7 @@ const en: Record<Key, string> = {
   setDefaultSuccess: 'Set as default address',
   setDefaultFailed: 'Failed to set the default address. Please try again later.',
   errorSkuUnavailable: ' (no longer available; remove it from your cart on the shop page and try again)',
-  errorStockInsufficient:
-    ' (sold out or insufficient stock; remove it or reduce the quantity and try again)',
+  errorStockInsufficient: ' (sold out or insufficient stock; remove it or reduce the quantity and try again)',
   placedOnlineTitle: 'Order submitted, awaiting payment',
   placedCashTitle: 'Order submitted, waiting for the shop to accept it',
   placedOnlineNote:
@@ -94,8 +93,7 @@ const en: Record<Key, string> = {
   itemCount: '{count} item(s)',
   onlineNotice:
     'Online payment is not available yet. Keep your order number and pay at the shop; nothing will be charged on this page.',
-  cashNotice:
-    'Cash on delivery: pay when you pick up at the shop or when your delivery arrives.',
+  cashNotice: 'Cash on delivery: pay when you pick up at the shop or when your delivery arrives.',
   remainingShops:
     'You still have {count} shop(s) to check out: {shops}. Items from different shops cannot be combined and must be ordered separately.',
   nextShop: 'Check out the next shop',

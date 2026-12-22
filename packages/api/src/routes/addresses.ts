@@ -15,9 +15,15 @@ import { loadRegions } from '../lib/regions.js';
  */
 export const addressRoutes = new Hono();
 
-const phoneSchema = z.string().trim().regex(/^1[3-9]\d{9}$/, '请输入 11 位手机号');
+const phoneSchema = z
+  .string()
+  .trim()
+  .regex(/^1[3-9]\d{9}$/, '请输入 11 位手机号');
 // 民政部编码：省 2 位、市 4 位、区县 6 位（省直辖县等以数据为准）
-const regionCodeSchema = z.string().trim().regex(/^\d{2,12}$/, '区划编码不合法');
+const regionCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{2,12}$/, '区划编码不合法');
 
 const addressFields = {
   contactName: z.string().trim().min(1, '请填写联系人').max(50),
@@ -45,11 +51,7 @@ const updateSchema = z
   .refine((value) => Object.keys(value).length > 0, '至少需要一个字段');
 
 /** 校验区划编码路径，并从 regions 表取出对应的省/市/区县名称 */
-async function resolveRegion(codes: {
-  provinceCode: string;
-  cityCode: string;
-  districtCode: string;
-}) {
+async function resolveRegion(codes: { provinceCode: string; cityCode: string; districtCode: string }) {
   const { index } = await loadRegions();
   const path = resolveRegionPath(index, codes);
   if (!path) return null;
@@ -109,10 +111,7 @@ addressRoutes.post('/', async (c) => {
 
   const parsed = createSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const db = await getDb();
@@ -159,10 +158,7 @@ addressRoutes.patch('/:id', async (c) => {
 
   const parsed = updateSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const db = await getDb();

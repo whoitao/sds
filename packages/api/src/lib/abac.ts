@@ -70,7 +70,13 @@ export function evaluateCondition(condition: unknown, ctx: AbacContext): boolean
 
   const [scope, ...rest] = attr.split('.');
   const root =
-    scope === 'subject' ? ctx.subject : scope === 'resource' ? ctx.resource : scope === 'env' ? ctx.env : undefined;
+    scope === 'subject'
+      ? ctx.subject
+      : scope === 'resource'
+        ? ctx.resource
+        : scope === 'env'
+          ? ctx.env
+          : undefined;
   const actual = readPath(root, rest.join('.'));
   return compare(actual, op as LeafOp, value);
 }

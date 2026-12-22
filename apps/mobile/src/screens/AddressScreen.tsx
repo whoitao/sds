@@ -59,13 +59,7 @@ function fullAddress(address: AddressItem) {
   return `${region}${address.detail}`;
 }
 
-export default function AddressScreen({
-  token,
-  onBack
-}: {
-  token: string;
-  onBack: () => void;
-}) {
+export default function AddressScreen({ token, onBack }: { token: string; onBack: () => void }) {
   const styles = useThemedStyles(makeStyles);
   const { theme } = useTheme();
   const { colors } = theme;
@@ -83,8 +77,12 @@ export default function AddressScreen({
   const [formError, setFormError] = useState('');
   const [region, setRegion] = useState<RegionValue>(emptyRegion);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const { index: regionIndex, loading: regionLoading, error: regionError, reload: reloadRegions } =
-    useRegions();
+  const {
+    index: regionIndex,
+    loading: regionLoading,
+    error: regionError,
+    reload: reloadRegions
+  } = useRegions();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -224,10 +222,7 @@ export default function AddressScreen({
           onLeftPress={() => setEditing(null)}
           title={editing.mode === 'create' ? '新增地址' : '编辑地址'}
         />
-        <KeyboardAvoidingView
-          style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
+        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled">
             <Text style={styles.label}>联系人</Text>
             <TextInput
@@ -327,11 +322,7 @@ export default function AddressScreen({
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
-      <ScreenHeader
-        left="back"
-        onLeftPress={onBack}
-        title="收货地址"
-      />
+      <ScreenHeader left="back" onLeftPress={onBack} title="收货地址" />
 
       <ScrollView
         style={styles.flex}
@@ -384,12 +375,16 @@ export default function AddressScreen({
                   onPress={() => openEdit(address)}
                 >
                   <Ionicons name="create-outline" size={18} color={colors.greenDeep} />
-                  <Text style={styles.actionText} numberOfLines={1}>编辑</Text>
+                  <Text style={styles.actionText} numberOfLines={1}>
+                    编辑
+                  </Text>
                 </Pressable>
                 {address.isDefault ? (
                   <View style={styles.defaultState}>
                     <Ionicons name="checkmark-circle" size={18} color={colors.ink3} />
-                    <Text style={[styles.actionText, styles.actionTextMuted]} numberOfLines={1}>已是默认</Text>
+                    <Text style={[styles.actionText, styles.actionTextMuted]} numberOfLines={1}>
+                      已是默认
+                    </Text>
                   </View>
                 ) : (
                   <Pressable
@@ -400,7 +395,9 @@ export default function AddressScreen({
                     onPress={() => void makeThisDefault(address)}
                   >
                     <Ionicons name="checkmark-circle-outline" size={18} color={colors.greenDeep} />
-                    <Text style={styles.actionText} numberOfLines={1}>设为默认</Text>
+                    <Text style={styles.actionText} numberOfLines={1}>
+                      设为默认
+                    </Text>
                   </Pressable>
                 )}
                 <Pressable
@@ -411,7 +408,9 @@ export default function AddressScreen({
                   onPress={() => confirmDelete(address)}
                 >
                   <Ionicons name="trash-outline" size={18} color={colors.danger} />
-                  <Text style={[styles.actionText, styles.actionTextDanger]} numberOfLines={1}>删除</Text>
+                  <Text style={[styles.actionText, styles.actionTextDanger]} numberOfLines={1}>
+                    删除
+                  </Text>
                 </Pressable>
               </View>
             </View>
@@ -426,199 +425,200 @@ export default function AddressScreen({
   );
 }
 
-const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.paper
-  },
-  flex: {
-    flex: 1
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md
-  },
-  centerBox: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: 48,
-    paddingHorizontal: spacing.md
-  },
-  emptyTitle: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  centerHint: {
-    fontSize: fontSize.body,
-    color: colors.ink2,
-    textAlign: 'center'
-  },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: spacing.md,
-    gap: spacing.xs,
-    ...shadow
-  },
-  cardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm
-  },
-  contact: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  phone: {
-    flex: 1,
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  defaultTag: {
-    backgroundColor: colors.greenSoft,
-    borderRadius: radius.sm,
-    paddingHorizontal: 8,
-    paddingVertical: 2
-  },
-  defaultTagText: {
-    fontSize: fontSize.body,
-    color: colors.greenDeep,
-    fontWeight: '700'
-  },
-  detail: {
-    fontSize: fontSize.body,
-    color: colors.ink,
-    lineHeight: 24
-  },
-  remark: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    marginTop: spacing.xs,
-    paddingTop: spacing.xs
-  },
-  actionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    minHeight: 44,
-    paddingHorizontal: 8,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.edgeGreen,
-    backgroundColor: colors.card
-  },
-  actionDanger: {
-    borderColor: colors.edgeDanger,
-    backgroundColor: colors.dangerSoft
-  },
-  defaultState: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    minHeight: 44,
-    paddingHorizontal: 4
-  },
-  actionText: {
-    fontSize: fontSize.mini,
-    color: colors.greenDeep,
-    fontWeight: '600'
-  },
-  actionTextMuted: {
-    color: colors.ink3
-  },
-  actionTextDanger: {
-    color: colors.danger
-  },
-  footer: {
-    padding: spacing.md,
-    backgroundColor: colors.card,
-    borderTopWidth: 1,
-    borderTopColor: colors.line
-  },
-  saveButton: {
-    marginTop: spacing.md
-  },
-  secondaryButton: {
-    minHeight: tap.min,
-    paddingHorizontal: spacing.lg,
-    justifyContent: 'center',
-    borderRadius: tap.min / 2,
-    borderWidth: 1.5,
-    borderColor: colors.green
-  },
-  secondaryButtonText: {
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.greenDeep
-  },
-  formContent: {
-    padding: spacing.md,
-    paddingBottom: 48,
-    gap: spacing.xs
-  },
-  label: {
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.ink2,
-    marginTop: spacing.sm
-  },
-  input: {
-    minHeight: 56,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
-    paddingHorizontal: spacing.md,
-    fontSize: fontSize.name,
-    color: colors.ink
-  },
-  multiline: {
-    minHeight: 96,
-    paddingTop: spacing.sm,
-    textAlignVertical: 'top'
-  },
-  regionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.xs
-  },
-  regionRowDisabled: {
-    opacity: 0.6
-  },
-  regionText: {
-    flex: 1,
-    fontSize: fontSize.name,
-    color: colors.ink
-  },
-  regionPlaceholder: {
-    color: colors.ink3
-  },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: tap.min,
-    marginTop: spacing.sm
-  },
-  switchLabel: {
-    fontSize: fontSize.name,
-    color: colors.ink
-  },
-  formError: {
-    fontSize: fontSize.body,
-    color: colors.danger,
-    marginTop: spacing.xs
-  }
-});
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.paper
+    },
+    flex: {
+      flex: 1
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md
+    },
+    centerBox: {
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingVertical: 48,
+      paddingHorizontal: spacing.md
+    },
+    emptyTitle: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    centerHint: {
+      fontSize: fontSize.body,
+      color: colors.ink2,
+      textAlign: 'center'
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      padding: spacing.md,
+      gap: spacing.xs,
+      ...shadow
+    },
+    cardTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm
+    },
+    contact: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    phone: {
+      flex: 1,
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    defaultTag: {
+      backgroundColor: colors.greenSoft,
+      borderRadius: radius.sm,
+      paddingHorizontal: 8,
+      paddingVertical: 2
+    },
+    defaultTagText: {
+      fontSize: fontSize.body,
+      color: colors.greenDeep,
+      fontWeight: '700'
+    },
+    detail: {
+      fontSize: fontSize.body,
+      color: colors.ink,
+      lineHeight: 24
+    },
+    remark: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    actions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+      marginTop: spacing.xs,
+      paddingTop: spacing.xs
+    },
+    actionButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      minHeight: 44,
+      paddingHorizontal: 8,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: colors.edgeGreen,
+      backgroundColor: colors.card
+    },
+    actionDanger: {
+      borderColor: colors.edgeDanger,
+      backgroundColor: colors.dangerSoft
+    },
+    defaultState: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      minHeight: 44,
+      paddingHorizontal: 4
+    },
+    actionText: {
+      fontSize: fontSize.mini,
+      color: colors.greenDeep,
+      fontWeight: '600'
+    },
+    actionTextMuted: {
+      color: colors.ink3
+    },
+    actionTextDanger: {
+      color: colors.danger
+    },
+    footer: {
+      padding: spacing.md,
+      backgroundColor: colors.card,
+      borderTopWidth: 1,
+      borderTopColor: colors.line
+    },
+    saveButton: {
+      marginTop: spacing.md
+    },
+    secondaryButton: {
+      minHeight: tap.min,
+      paddingHorizontal: spacing.lg,
+      justifyContent: 'center',
+      borderRadius: tap.min / 2,
+      borderWidth: 1.5,
+      borderColor: colors.green
+    },
+    secondaryButtonText: {
+      fontSize: fontSize.body,
+      fontWeight: '600',
+      color: colors.greenDeep
+    },
+    formContent: {
+      padding: spacing.md,
+      paddingBottom: 48,
+      gap: spacing.xs
+    },
+    label: {
+      fontSize: fontSize.body,
+      fontWeight: '600',
+      color: colors.ink2,
+      marginTop: spacing.sm
+    },
+    input: {
+      minHeight: 56,
+      borderRadius: radius.md,
+      borderWidth: 1.5,
+      borderColor: colors.line,
+      backgroundColor: colors.card,
+      paddingHorizontal: spacing.md,
+      fontSize: fontSize.name,
+      color: colors.ink
+    },
+    multiline: {
+      minHeight: 96,
+      paddingTop: spacing.sm,
+      textAlignVertical: 'top'
+    },
+    regionRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.xs
+    },
+    regionRowDisabled: {
+      opacity: 0.6
+    },
+    regionText: {
+      flex: 1,
+      fontSize: fontSize.name,
+      color: colors.ink
+    },
+    regionPlaceholder: {
+      color: colors.ink3
+    },
+    switchRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      minHeight: tap.min,
+      marginTop: spacing.sm
+    },
+    switchLabel: {
+      fontSize: fontSize.name,
+      color: colors.ink
+    },
+    formError: {
+      fontSize: fontSize.body,
+      color: colors.danger,
+      marginTop: spacing.xs
+    }
+  });

@@ -42,18 +42,11 @@ export const catalogSkus = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
   },
   (t) => ({
-    productSpecUnique: uniqueIndex('catalog_skus_product_spec_unique').on(
-      t.catalogProductId,
-      t.specName
-    ),
+    productSpecUnique: uniqueIndex('catalog_skus_product_spec_unique').on(t.catalogProductId, t.specName),
     defaultUnique: uniqueIndex('catalog_skus_default_unique')
       .on(t.catalogProductId)
       .where(sql`${t.isDefault}`),
-    productIdx: index('catalog_skus_product_idx').on(
-      t.catalogProductId,
-      t.status,
-      t.sortOrder
-    )
+    productIdx: index('catalog_skus_product_idx').on(t.catalogProductId, t.status, t.sortOrder)
   })
 );
 
@@ -93,10 +86,7 @@ export const productSkus = pgTable(
       foreignColumns: [products.id, products.shopId],
       name: 'product_skus_product_fk'
     }).onDelete('cascade'),
-    productSpecUnique: uniqueIndex('product_skus_product_spec_unique').on(
-      t.productId,
-      t.specName
-    ),
+    productSpecUnique: uniqueIndex('product_skus_product_spec_unique').on(t.productId, t.specName),
     idShopUnique: uniqueIndex('product_skus_id_shop_unique').on(t.id, t.shopId),
     shopCatalogSkuUnique: uniqueIndex('product_skus_shop_catalog_sku_unique')
       .on(t.shopId, t.catalogSkuId)
@@ -104,11 +94,7 @@ export const productSkus = pgTable(
     defaultUnique: uniqueIndex('product_skus_default_unique')
       .on(t.productId)
       .where(sql`${t.isDefault}`),
-    productIdx: index('product_skus_product_idx').on(
-      t.productId,
-      t.isAvailable,
-      t.sortOrder
-    ),
+    productIdx: index('product_skus_product_idx').on(t.productId, t.isAvailable, t.sortOrder),
     shopIdx: index('product_skus_shop_idx').on(t.shopId),
     barcodeIdx: index('product_skus_barcode_idx')
       .on(t.shopId, t.barcode)
@@ -125,9 +111,7 @@ export const productSkuStocks = pgTable(
       .notNull()
       .references(() => shops.id, { onDelete: 'cascade' }),
     quantity: numeric('quantity', { precision: 12, scale: 2 }).notNull().default('0'),
-    minThreshold: numeric('min_threshold', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
+    minThreshold: numeric('min_threshold', { precision: 12, scale: 2 }).notNull().default('0'),
     maxThreshold: numeric('max_threshold', { precision: 12, scale: 2 }),
     /** 移动加权平均成本（迁移 0023，本轮只展示不参与扣减） */
     avgUnitCost: numeric('avg_unit_cost', { precision: 10, scale: 2 }).notNull().default('0'),

@@ -104,4 +104,3 @@ adminAuthRoutes.get('/me', requireAdmin, async (c) => {
     }
   });
 });
-

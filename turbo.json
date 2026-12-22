@@ -3,7 +3,13 @@
   "tasks": {
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "env": [
+        "API_BASE_URL",
+        "SDS_PUBLIC_AMAP_KEY",
+        "SDS_PUBLIC_AMAP_SECURITY_CODE",
+        "SDS_PUBLIC_AMAP_SERVICE_HOST"
+      ]
     },
     "build": {
       "dependsOn": ["^build"],

@@ -260,8 +260,9 @@ export default function ProductsPage() {
   const canToggleCategoryVisibility = permissions.includes('products.catalog_visibility');
 
   const [productModalOpen, setProductModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] =
-    useState<{ row: ProductRow; categoryPath: string } | null>(null);
+  const [editingProduct, setEditingProduct] = useState<{ row: ProductRow; categoryPath: string } | null>(
+    null
+  );
   const [productForm] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
 
@@ -323,10 +324,9 @@ export default function ProductsPage() {
     setCatalogError('');
     setCatalogLoading(true);
     try {
-      const response = await fetch(
-        `/api/admin/catalog/categories?shopId=${encodeURIComponent(shopId)}`,
-        { cache: 'no-store' }
-      );
+      const response = await fetch(`/api/admin/catalog/categories?shopId=${encodeURIComponent(shopId)}`, {
+        cache: 'no-store'
+      });
       const payload = await response.json();
       if (!response.ok) {
         setCatalogError(payload?.message ?? '分类加载失败');
@@ -407,9 +407,7 @@ export default function ProductsPage() {
     const needle = searchText.trim().toLowerCase();
     if (!needle) return catalogTree;
     return catalogTree.flatMap((root) => {
-      const children = (root.children ?? []).filter((child) =>
-        child.name.toLowerCase().includes(needle)
-      );
+      const children = (root.children ?? []).filter((child) => child.name.toLowerCase().includes(needle));
       if (root.name.toLowerCase().includes(needle)) return [root];
       return children.length > 0 ? [{ ...root, children }] : [];
     });
@@ -420,8 +418,7 @@ export default function ProductsPage() {
     if (!visible) {
       const confirmed = await confirmDanger({
         title: `隐藏分类「${row.name}」？`,
-        content:
-          '隐藏后顾客在本店将看不到该分类及其下商品；可在本页重新显示，不影响总部商品库。',
+        content: '隐藏后顾客在本店将看不到该分类及其下商品；可在本页重新显示，不影响总部商品库。',
         okText: '确认隐藏'
       });
       if (!confirmed) return;
@@ -429,14 +426,11 @@ export default function ProductsPage() {
     setCatalogError('');
     setNotice('');
     try {
-      const response = await fetch(
-        `/api/admin/shops/${shopId}/catalog/categories/${row.id}`,
-        {
-          method: 'PATCH',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ hidden: !visible })
-        }
-      );
+      const response = await fetch(`/api/admin/shops/${shopId}/catalog/categories/${row.id}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ hidden: !visible })
+      });
       const payload = await response.json();
       if (!response.ok) {
         setCatalogError(payload?.message ?? '操作失败');
@@ -662,11 +656,7 @@ export default function ProductsPage() {
         <Space size={4}>
           <span>{value}</span>
           {row.isDefault ? <Tag color="blue">默认</Tag> : null}
-          {row.catalogSkuId ? (
-            <Tag color="geekblue">总部</Tag>
-          ) : (
-            <Tag>本地</Tag>
-          )}
+          {row.catalogSkuId ? <Tag color="geekblue">总部</Tag> : <Tag>本地</Tag>}
           {row.catalogStatus === 'disabled' ? <Tag color="default">总部停用</Tag> : null}
         </Space>
       )
@@ -710,9 +700,7 @@ export default function ProductsPage() {
       title: '状态',
       dataIndex: 'isAvailable',
       width: 90,
-      render: (value: boolean) => (
-        <Tag color={value ? 'success' : 'default'}>{value ? '启用' : '停用'}</Tag>
-      )
+      render: (value: boolean) => <Tag color={value ? 'success' : 'default'}>{value ? '启用' : '停用'}</Tag>
     },
     {
       title: '操作',
@@ -765,8 +753,7 @@ export default function ProductsPage() {
       width: 140,
       render: (_: boolean, row) => {
         const parentHidden =
-          row.level === 2 &&
-          Boolean(catalogRows.find((item) => item.id === row.parentId)?.hidden);
+          row.level === 2 && Boolean(catalogRows.find((item) => item.id === row.parentId)?.hidden);
         const disabledReason = !canToggleCategoryVisibility
           ? '无门店分类可见性权限，无法修改'
           : parentHidden
@@ -1066,58 +1053,56 @@ export default function ProductsPage() {
             <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{error}</div>
           ) : null}
           {tab === 'categories' && catalogError ? (
-            <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>
-              {catalogError}
-            </div>
+            <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{catalogError}</div>
           ) : null}
           {notice && !error && !catalogError ? (
             <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>{notice}</div>
           ) : null}
 
           <div className="admin-list-page-body">
-          {tab === 'categories' ? (
-            <Table<CatalogTreeRow>
-              rowKey="id"
-              loading={catalogLoading}
-              {...getAdminTableProps(categoryColumns)}
-              dataSource={categoryTableData}
-              scroll={{ x: 'max-content' }}
-              pagination={false}
-              expandable={{
-                expandedRowKeys: expandedKeys,
-                onExpandedRowsChange: (keys) => setExpandedKeys([...keys]),
-                indentSize: 20
-              }}
-              locale={{
-                emptyText: catalogError ? (
-                  <Empty description="分类加载失败，请查看上方错误信息" />
-                ) : (
-                  <Empty description="总部尚未配置分类，请到「总部商品库 → 分类管理」中添加" />
-                )
-              }}
-            />
-          ) : (
-            <Table<ProductRow>
-              rowKey="id"
-              loading={loading}
-              {...getAdminTableProps(visibleColumns)}
-              dataSource={rows}
-              scroll={{ x: 'max-content' }}
-              pagination={{
-                current: page,
-                pageSize,
-                total,
-                showSizeChanger: false,
-                showTotal: (count) => `共 ${count} 条`,
-                onChange: setPage
-              }}
-              locale={{
-                emptyText: (
-                  <Empty description="暂无商品，可在店铺管理中使用「一键铺货」或等待总部发布新商品" />
-                )
-              }}
-            />
-          )}
+            {tab === 'categories' ? (
+              <Table<CatalogTreeRow>
+                rowKey="id"
+                loading={catalogLoading}
+                {...getAdminTableProps(categoryColumns)}
+                dataSource={categoryTableData}
+                scroll={{ x: 'max-content' }}
+                pagination={false}
+                expandable={{
+                  expandedRowKeys: expandedKeys,
+                  onExpandedRowsChange: (keys) => setExpandedKeys([...keys]),
+                  indentSize: 20
+                }}
+                locale={{
+                  emptyText: catalogError ? (
+                    <Empty description="分类加载失败，请查看上方错误信息" />
+                  ) : (
+                    <Empty description="总部尚未配置分类，请到「总部商品库 → 分类管理」中添加" />
+                  )
+                }}
+              />
+            ) : (
+              <Table<ProductRow>
+                rowKey="id"
+                loading={loading}
+                {...getAdminTableProps(visibleColumns)}
+                dataSource={rows}
+                scroll={{ x: 'max-content' }}
+                pagination={{
+                  current: page,
+                  pageSize,
+                  total,
+                  showSizeChanger: false,
+                  showTotal: (count) => `共 ${count} 条`,
+                  onChange: setPage
+                }}
+                locale={{
+                  emptyText: (
+                    <Empty description="暂无商品，可在店铺管理中使用「一键铺货」或等待总部发布新商品" />
+                  )
+                }}
+              />
+            )}
           </div>
         </>
       )}
@@ -1224,12 +1209,7 @@ export default function ProductsPage() {
               关闭
             </Button>,
             skuDraft ? (
-              <Button
-                key="save"
-                type="primary"
-                loading={skuSubmitting}
-                onClick={() => void saveSku()}
-              >
+              <Button key="save" type="primary" loading={skuSubmitting} onClick={() => void saveSku()}>
                 保存规格
               </Button>
             ) : null
@@ -1309,9 +1289,7 @@ export default function ProductsPage() {
                   <Input
                     style={{ width: 100 }}
                     value={skuDraft.price}
-                    placeholder={
-                      editingSku?.catalogSkuId ? '留空跟随总部建议价' : '必填'
-                    }
+                    placeholder={editingSku?.catalogSkuId ? '留空跟随总部建议价' : '必填'}
                     onChange={(event) => updateSkuDraft({ price: event.target.value })}
                   />
                 </div>

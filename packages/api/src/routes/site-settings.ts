@@ -41,18 +41,12 @@ siteSettingsRoutes.put('/site', async (c) => {
 
   const parsed = bodySchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const maintenanceMessage = parsed.data.maintenanceMessage.trim();
   if (parsed.data.maintenanceEnabled && !maintenanceMessage) {
-    return c.json(
-      { code: 'INVALID_BODY', message: '启用站点维护时必须填写维护通知' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: '启用站点维护时必须填写维护通知' }, 400);
   }
 
   const siteUrl = parsed.data.siteUrl.trim().replace(/\/+$/, '');

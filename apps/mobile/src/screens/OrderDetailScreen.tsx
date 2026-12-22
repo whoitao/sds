@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View
-} from 'react-native';
+import { ActivityIndicator, Alert, Image, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { fetchOrder, cancelOrder, type OrderItemPayload, type OrderPayload } from '../api';
@@ -139,7 +130,7 @@ export default function OrderDetailScreen({
   }
 
   const tones = orderStatusTone(colors);
-  const tone = order ? tones[order.status] ?? tones.paid : tones.paid;
+  const tone = order ? (tones[order.status] ?? tones.paid) : tones.paid;
 
   // 时间线只写有数据支撑的节点，当前状态单独收尾，避免编造中间节点时间
   const timeline: { label: string; time: string | null; current?: boolean }[] = [];
@@ -160,21 +151,17 @@ export default function OrderDetailScreen({
   const showGoodsTotal = Boolean(order) && Math.abs(Number(goodsTotal) - Number(order!.totalAmount)) >= 0.005;
   const hasRefundInfo = Boolean(
     order &&
-      (order.refundAmount ||
-        order.refundReason ||
-        order.refundedAt ||
-        order.refundRejectedReason ||
-        order.cancelledReason)
+    (order.refundAmount ||
+      order.refundReason ||
+      order.refundedAt ||
+      order.refundRejectedReason ||
+      order.cancelledReason)
   );
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
-      <ScreenHeader
-        left="back"
-        onLeftPress={onBack}
-        title="订单详情"
-      />
+      <ScreenHeader left="back" onLeftPress={onBack} title="订单详情" />
 
       {loading && !order ? (
         <View style={styles.center}>
@@ -200,9 +187,7 @@ export default function OrderDetailScreen({
               </View>
               <Text style={styles.heroAmount}>¥{order.totalAmount}</Text>
             </View>
-            <Text style={styles.heroNote}>
-              {paymentNote(order) || '订单正在处理，请留意状态变化'}
-            </Text>
+            <Text style={styles.heroNote}>{paymentNote(order) || '订单正在处理，请留意状态变化'}</Text>
             <Text style={styles.heroMeta} numberOfLines={1} ellipsizeMode="middle">
               订单号 {order.orderNo}
             </Text>
@@ -315,9 +300,7 @@ export default function OrderDetailScreen({
               {order.refundRejectedReason ? (
                 <View style={styles.kvRow}>
                   <Text style={[styles.kvLabel, styles.dangerText]}>未同意原因</Text>
-                  <Text style={[styles.kvValue, styles.dangerText]}>
-                    {order.refundRejectedReason}
-                  </Text>
+                  <Text style={[styles.kvValue, styles.dangerText]}>{order.refundRejectedReason}</Text>
                 </View>
               ) : null}
               {order.cancelledReason ? (
@@ -350,205 +333,206 @@ export default function OrderDetailScreen({
   );
 }
 
-const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.paper
-  },
-  body: {
-    flex: 1
-  },
-  content: {
-    padding: spacing.md,
-    paddingBottom: spacing.lg,
-    gap: spacing.md
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-    padding: spacing.lg
-  },
-  centerText: {
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.ink2,
-    textAlign: 'center'
-  },
-  hero: {
-    backgroundColor: colors.greenSoft,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.green,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    ...shadow
-  },
-  heroTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm
-  },
-  heroAmount: {
-    fontSize: fontSize.money,
-    fontWeight: '800',
-    color: colors.ink,
-    fontVariant: ['tabular-nums']
-  },
-  heroNote: {
-    fontSize: fontSize.body,
-    color: colors.ink
-  },
-  heroMeta: {
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.ink2
-  },
-  statusPill: {
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4
-  },
-  statusText: {
-    fontSize: fontSize.mini,
-    fontWeight: '700'
-  },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: spacing.md,
-    gap: spacing.sm,
-    ...shadow
-  },
-  sectionTitle: {
-    fontSize: fontSize.body,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  timelineRow: {
-    flexDirection: 'row',
-    gap: spacing.sm
-  },
-  timelineRail: {
-    width: 12,
-    alignItems: 'center'
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    marginTop: 5,
-    backgroundColor: colors.green
-  },
-  dotCurrent: {
-    backgroundColor: colors.greenDeep,
-    transform: [{ scale: 1.2 }]
-  },
-  rail: {
-    flex: 1,
-    width: 2,
-    marginTop: 3,
-    backgroundColor: colors.line
-  },
-  timelineMain: {
-    flex: 1,
-    paddingBottom: spacing.sm
-  },
-  timelineLabel: {
-    fontSize: fontSize.body,
-    color: colors.ink
-  },
-  timelineCurrent: {
-    fontWeight: '700',
-    color: colors.greenDeep
-  },
-  timelineTime: {
-    marginTop: 1,
-    fontSize: fontSize.mini,
-    color: colors.ink3
-  },
-  itemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line
-  },
-  thumb: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.sm,
-    backgroundColor: colors.cardSoft
-  },
-  thumbEmpty: {
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  itemMain: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2
-  },
-  itemName: {
-    fontSize: fontSize.body,
-    color: colors.ink
-  },
-  itemSpec: {
-    fontSize: fontSize.mini,
-    color: colors.ink3
-  },
-  itemMeta: {
-    fontSize: fontSize.mini,
-    color: colors.ink2
-  },
-  itemSubtotal: {
-    fontSize: fontSize.body,
-    fontWeight: '700',
-    color: colors.ink,
-    fontVariant: ['tabular-nums']
-  },
-  kvRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    paddingVertical: 2
-  },
-  kvLabel: {
-    flexShrink: 0,
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  kvValue: {
-    flex: 1,
-    fontSize: fontSize.body,
-    color: colors.ink,
-    textAlign: 'right'
-  },
-  amountValue: {
-    flex: 1,
-    fontSize: fontSize.name,
-    fontWeight: '800',
-    color: colors.ink,
-    textAlign: 'right',
-    fontVariant: ['tabular-nums']
-  },
-  dangerText: {
-    color: colors.danger
-  },
-  refundNote: {
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.amber
-  },
-  errorHint: {
-    fontSize: fontSize.mini,
-    color: colors.ink3,
-    textAlign: 'center'
-  }
-});
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.paper
+    },
+    body: {
+      flex: 1
+    },
+    content: {
+      padding: spacing.md,
+      paddingBottom: spacing.lg,
+      gap: spacing.md
+    },
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.md,
+      padding: spacing.lg
+    },
+    centerText: {
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.ink2,
+      textAlign: 'center'
+    },
+    hero: {
+      backgroundColor: colors.greenSoft,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.green,
+      padding: spacing.lg,
+      gap: spacing.sm,
+      ...shadow
+    },
+    heroTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm
+    },
+    heroAmount: {
+      fontSize: fontSize.money,
+      fontWeight: '800',
+      color: colors.ink,
+      fontVariant: ['tabular-nums']
+    },
+    heroNote: {
+      fontSize: fontSize.body,
+      color: colors.ink
+    },
+    heroMeta: {
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.ink2
+    },
+    statusPill: {
+      borderRadius: 999,
+      paddingHorizontal: 10,
+      paddingVertical: 4
+    },
+    statusText: {
+      fontSize: fontSize.mini,
+      fontWeight: '700'
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      padding: spacing.md,
+      gap: spacing.sm,
+      ...shadow
+    },
+    sectionTitle: {
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    timelineRow: {
+      flexDirection: 'row',
+      gap: spacing.sm
+    },
+    timelineRail: {
+      width: 12,
+      alignItems: 'center'
+    },
+    dot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      marginTop: 5,
+      backgroundColor: colors.green
+    },
+    dotCurrent: {
+      backgroundColor: colors.greenDeep,
+      transform: [{ scale: 1.2 }]
+    },
+    rail: {
+      flex: 1,
+      width: 2,
+      marginTop: 3,
+      backgroundColor: colors.line
+    },
+    timelineMain: {
+      flex: 1,
+      paddingBottom: spacing.sm
+    },
+    timelineLabel: {
+      fontSize: fontSize.body,
+      color: colors.ink
+    },
+    timelineCurrent: {
+      fontWeight: '700',
+      color: colors.greenDeep
+    },
+    timelineTime: {
+      marginTop: 1,
+      fontSize: fontSize.mini,
+      color: colors.ink3
+    },
+    itemRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.xs,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.line
+    },
+    thumb: {
+      width: 44,
+      height: 44,
+      borderRadius: radius.sm,
+      backgroundColor: colors.cardSoft
+    },
+    thumbEmpty: {
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    itemMain: {
+      flex: 1,
+      minWidth: 0,
+      gap: 2
+    },
+    itemName: {
+      fontSize: fontSize.body,
+      color: colors.ink
+    },
+    itemSpec: {
+      fontSize: fontSize.mini,
+      color: colors.ink3
+    },
+    itemMeta: {
+      fontSize: fontSize.mini,
+      color: colors.ink2
+    },
+    itemSubtotal: {
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: colors.ink,
+      fontVariant: ['tabular-nums']
+    },
+    kvRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+      paddingVertical: 2
+    },
+    kvLabel: {
+      flexShrink: 0,
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    kvValue: {
+      flex: 1,
+      fontSize: fontSize.body,
+      color: colors.ink,
+      textAlign: 'right'
+    },
+    amountValue: {
+      flex: 1,
+      fontSize: fontSize.name,
+      fontWeight: '800',
+      color: colors.ink,
+      textAlign: 'right',
+      fontVariant: ['tabular-nums']
+    },
+    dangerText: {
+      color: colors.danger
+    },
+    refundNote: {
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.amber
+    },
+    errorHint: {
+      fontSize: fontSize.mini,
+      color: colors.ink3,
+      textAlign: 'center'
+    }
+  });

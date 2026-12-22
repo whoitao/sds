@@ -34,10 +34,7 @@ export async function addCartItem(skuId: string, quantity: string): Promise<Cart
   return mutate('/api/mobile/cart/items', 'POST', { skuId, quantity });
 }
 
-export async function setCartItemQuantity(
-  itemId: string,
-  quantity: string
-): Promise<CartActionResult> {
+export async function setCartItemQuantity(itemId: string, quantity: string): Promise<CartActionResult> {
   return mutate(`/api/mobile/cart/items/${encodeURIComponent(itemId)}`, 'PATCH', { quantity });
 }
 

@@ -40,11 +40,7 @@ import { adminColors as colors } from '../../../lib/theme';
 import { getAdminTableProps } from '../../../lib/table';
 import { AdminImageUpload } from '../../../components/AdminImageUpload';
 import { deleteUploadedImage } from '../../../lib/upload-cleanup';
-import {
-  AdminFilterField,
-  AdminFilterSearch,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterField, AdminFilterSearch, AdminListPage } from '../../../components/AdminListPage';
 import { useAdminSettings } from '../../../components/AdminSettingsProvider';
 import { TabProgress } from '../../../components/TabProgress';
 
@@ -731,8 +727,7 @@ export default function CatalogPage() {
       dataIndex: 'shopSkuCount',
       width: 110,
       align: 'right',
-      render: (value: number, row) =>
-        value > 0 ? `${value} 家（${row.availableShopSkuCount} 启用）` : '—'
+      render: (value: number, row) => (value > 0 ? `${value} 家（${row.availableShopSkuCount} 启用）` : '—')
     },
     {
       title: '操作',
@@ -740,11 +735,7 @@ export default function CatalogPage() {
       width: 150,
       render: (_, row) => (
         <Space size={4}>
-          <Button
-            size="small"
-            disabled={skuProduct?.status === 'archived'}
-            onClick={() => startEditSku(row)}
-          >
+          <Button size="small" disabled={skuProduct?.status === 'archived'} onClick={() => startEditSku(row)}>
             编辑
           </Button>
           {!row.isDefault ? (
@@ -796,8 +787,7 @@ export default function CatalogPage() {
       title: '子分类',
       dataIndex: 'childCount',
       width: 90,
-      render: (value: number, row) =>
-        row.level === 1 ? (value > 0 ? `${value} 个` : '—') : '—'
+      render: (value: number, row) => (row.level === 1 ? (value > 0 ? `${value} 个` : '—') : '—')
     },
     {
       title: '排序',
@@ -1083,9 +1073,7 @@ export default function CatalogPage() {
                 <Button
                   icon={<CheckCircleOutlined />}
                   disabled={draftSelected.length === 0}
-                  onClick={() =>
-                    setPublishPrompt({ ids: draftSelected.map((row) => row.id), shopCount: 0 })
-                  }
+                  onClick={() => setPublishPrompt({ ids: draftSelected.map((row) => row.id), shopCount: 0 })}
                 >
                   {`批量发布${draftSelected.length > 0 ? `（${draftSelected.length}）` : ''}`}
                 </Button>
@@ -1094,11 +1082,7 @@ export default function CatalogPage() {
                 </Button>
               </>
             ) : (
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => openCreateCategory(null)}
-              >
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => openCreateCategory(null)}>
                 新增一级分类
               </Button>
             )}
@@ -1161,14 +1145,10 @@ export default function CatalogPage() {
         notice={
           <>
             {error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>
-                {error}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{error}</div>
             ) : null}
             {notice && !error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>
-                {notice}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>{notice}</div>
             ) : null}
           </>
         }
@@ -1234,11 +1214,7 @@ export default function CatalogPage() {
             forceRender
           >
             <Form form={categoryForm} layout="vertical" style={{ marginTop: 12 }}>
-              <Form.Item
-                name="name"
-                label="分类名称"
-                rules={[{ required: true, message: '请输入分类名称' }]}
-              >
+              <Form.Item name="name" label="分类名称" rules={[{ required: true, message: '请输入分类名称' }]}>
                 <Input maxLength={50} placeholder="如：蔬菜 / 叶菜类" />
               </Form.Item>
               <Form.Item name="iconUrl" label="分类图标">
@@ -1331,23 +1307,14 @@ export default function CatalogPage() {
                 关闭
               </Button>,
               skuDraft ? (
-                <Button
-                  key="save"
-                  type="primary"
-                  loading={skuSubmitting}
-                  onClick={() => void saveSku()}
-                >
+                <Button key="save" type="primary" loading={skuSubmitting} onClick={() => void saveSku()}>
                   保存规格
                 </Button>
               ) : null
             ]}
           >
             <Space style={{ marginBottom: 12 }}>
-              <Button
-                type="primary"
-                disabled={skuProduct?.status === 'archived'}
-                onClick={startCreateSku}
-              >
+              <Button type="primary" disabled={skuProduct?.status === 'archived'} onClick={startCreateSku}>
                 新增规格
               </Button>
               <Button
@@ -1357,9 +1324,7 @@ export default function CatalogPage() {
               >
                 刷新
               </Button>
-              {skuProduct?.status !== 'published' ? (
-                <Tag>草稿商品规格不会铺货到门店</Tag>
-              ) : null}
+              {skuProduct?.status !== 'published' ? <Tag>草稿商品规格不会铺货到门店</Tag> : null}
             </Space>
 
             {skuError ? (
@@ -1467,9 +1432,7 @@ export default function CatalogPage() {
                     <Switch
                       checked={skuDraft.status === 'active'}
                       disabled={Boolean(editingSku?.isDefault)}
-                      onChange={(checked) =>
-                        updateSkuDraft({ status: checked ? 'active' : 'disabled' })
-                      }
+                      onChange={(checked) => updateSkuDraft({ status: checked ? 'active' : 'disabled' })}
                     />
                   </div>
                   <Button

@@ -132,12 +132,8 @@ export const purchaseOrders = pgTable(
       onDelete: 'set null'
     }),
     status: purchaseOrderStatusEnum('status').notNull().default('draft'),
-    orderedAmount: numeric('ordered_amount', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
-    receivedAmount: numeric('received_amount', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
+    orderedAmount: numeric('ordered_amount', { precision: 12, scale: 2 }).notNull().default('0'),
+    receivedAmount: numeric('received_amount', { precision: 12, scale: 2 }).notNull().default('0'),
     expectedAt: timestamp('expected_at', { withTimezone: true }),
     submittedAt: timestamp('submitted_at', { withTimezone: true }),
     receivedAt: timestamp('received_at', { withTimezone: true }),
@@ -159,16 +155,8 @@ export const purchaseOrders = pgTable(
   },
   (t) => ({
     poNoUnique: uniqueIndex('purchase_orders_po_no_unique').on(t.poNo),
-    shopStatusIdx: index('purchase_orders_shop_status_idx').on(
-      t.shopId,
-      t.status,
-      t.createdAt
-    ),
-    warehouseStatusIdx: index('purchase_orders_warehouse_status_idx').on(
-      t.warehouseId,
-      t.status,
-      t.createdAt
-    )
+    shopStatusIdx: index('purchase_orders_shop_status_idx').on(t.shopId, t.status, t.createdAt),
+    warehouseStatusIdx: index('purchase_orders_warehouse_status_idx').on(t.warehouseId, t.status, t.createdAt)
   })
 );
 
@@ -195,9 +183,7 @@ export const purchaseOrderItems = pgTable(
     quantityMode: quantityModeEnum('quantity_mode').notNull().default('integer'),
     quantity: numeric('quantity', { precision: 12, scale: 2 }).notNull(),
     unitCost: numeric('unit_cost', { precision: 10, scale: 2 }).notNull(),
-    receivedQuantity: numeric('received_quantity', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
+    receivedQuantity: numeric('received_quantity', { precision: 12, scale: 2 }).notNull().default('0'),
     amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
     differenceReason: text('difference_reason'),
     isTest: boolean('is_test').notNull().default(false)
@@ -236,9 +222,7 @@ export const purchaseReceipts = pgTable(
       onDelete: 'set null'
     }),
     /** 本次合格入库金额（合格数量 × 到货实价） */
-    receivedAmount: numeric('received_amount', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
+    receivedAmount: numeric('received_amount', { precision: 12, scale: 2 }).notNull().default('0'),
     remark: text('remark'),
     isTest: boolean('is_test').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -282,10 +266,7 @@ export const purchaseReceiptItems = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
   },
   (t) => ({
-    lineUnique: uniqueIndex('purchase_receipt_items_line_unique').on(
-      t.receiptId,
-      t.purchaseOrderItemId
-    ),
+    lineUnique: uniqueIndex('purchase_receipt_items_line_unique').on(t.receiptId, t.purchaseOrderItemId),
     receiptIdx: index('purchase_receipt_items_receipt_idx').on(t.receiptId),
     orderItemIdx: index('purchase_receipt_items_order_item_idx').on(t.purchaseOrderItemId)
   })

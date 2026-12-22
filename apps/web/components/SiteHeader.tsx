@@ -82,7 +82,10 @@ export default async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-card">
       <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-6 py-[15px] sm:gap-4 xl:gap-[18px]">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5 text-[26px] font-extrabold tracking-[1px] text-brand-700">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2.5 text-[26px] font-extrabold tracking-[1px] text-brand-700"
+        >
           <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-brand-500 text-[22px] font-bold text-white">
             捎
           </span>
@@ -91,11 +94,7 @@ export default async function SiteHeader() {
 
         <Link
           href="/"
-          title={
-            shop
-              ? formatMessage(nav.currentShopTitle, { name: shop.name })
-              : nav.pickShopTitle
-          }
+          title={shop ? formatMessage(nav.currentShopTitle, { name: shop.name }) : nav.pickShopTitle}
           className={`flex h-10 min-w-0 max-w-[310px] shrink items-center gap-1.5 rounded-full border-[1.5px] pl-1.5 pr-2.5 text-[14px] font-bold whitespace-nowrap transition-colors sm:h-[52px] sm:gap-2 sm:pl-2 sm:pr-3.5 sm:text-[16px] lg:text-[18px] lg:pr-[18px] ${
             shop
               ? 'border-brand-100 bg-brand-50 text-brand-700 hover:border-brand-300'
@@ -121,11 +120,7 @@ export default async function SiteHeader() {
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <Link
             href="/checkout"
-            aria-label={
-              cartCount > 0
-                ? formatMessage(nav.cartCountAria, { count: cartCount })
-                : nav.cartAria
-            }
+            aria-label={cartCount > 0 ? formatMessage(nav.cartCountAria, { count: cartCount }) : nav.cartAria}
             className="flex h-[52px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-2 text-[18px] font-semibold text-ink transition-colors hover:bg-brand-50 hover:text-brand-700"
           >
             <Icon name="cart" />

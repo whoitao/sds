@@ -29,15 +29,7 @@ const TOKEN_KEY = 'sds.customer.token';
 const shopKey = (customerId: string) => `sds.customer.shop.${customerId}`;
 
 type Tab =
-  | 'home'
-  | 'cart'
-  | 'profile'
-  | 'settings'
-  | 'addresses'
-  | 'checkout'
-  | 'orders'
-  | 'orderDetail'
-  | 'shops';
+  'home' | 'cart' | 'profile' | 'settings' | 'addresses' | 'checkout' | 'orders' | 'orderDetail' | 'shops';
 
 export default function App() {
   return (
@@ -222,7 +214,10 @@ function AppContent() {
         onGoHome={() => setTab('home')}
         onOpenProfile={() => setTab('profile')}
         onOpenOrders={() => setTab('orders')}
-        onOpenShops={() => { setShopsBackTo('cart'); setTab('shops'); }}
+        onOpenShops={() => {
+          setShopsBackTo('cart');
+          setTab('shops');
+        }}
         onCheckout={(groups) => {
           setCheckoutGroups(groups);
           setTab('checkout');
@@ -238,7 +233,9 @@ function AppContent() {
         onBack={() => setTab(selectedShopId ? shopsBackTo : 'profile')}
         onSelect={async (shop) => {
           await AsyncStorage.setItem(shopKey(customer.id), shop.id);
-          setShopNotice(selectedShopId && selectedShopId !== shop.id ? '已换店，原店购物车里的菜仍为您保留。' : '');
+          setShopNotice(
+            selectedShopId && selectedShopId !== shop.id ? '已换店，原店购物车里的菜仍为您保留。' : ''
+          );
           setSelectedShopId(shop.id);
           setSelectedShopName(shop.name);
           setTab('home');
@@ -258,7 +255,10 @@ function AppContent() {
       onOpenProfile={() => setTab('profile')}
       onOpenCart={() => setTab('cart')}
       onOpenOrders={() => setTab('orders')}
-      onOpenShops={() => { setShopsBackTo('home'); setTab('shops'); }}
+      onOpenShops={() => {
+        setShopsBackTo('home');
+        setTab('shops');
+      }}
     />
   );
 }

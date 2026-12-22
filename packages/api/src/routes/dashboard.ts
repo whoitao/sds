@@ -74,8 +74,7 @@ async function accessibleWarehouseIds(adminId: string): Promise<string[] | null>
 function startOfShanghaiDay(date: Date) {
   const shifted = new Date(date.getTime() + SHANGHAI_OFFSET_MS);
   return new Date(
-    Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate()) -
-      SHANGHAI_OFFSET_MS
+    Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate()) - SHANGHAI_OFFSET_MS
   );
 }
 
@@ -142,18 +141,8 @@ dashboardRoutes.get('/', async (c) => {
 
   const orderScope = shopScope(sql`o.shop_id`, shopIds);
   const damageScope = anyScope(shopIds, warehouseIds, sql`dr.shop_id`, sql`dr.warehouse_id`);
-  const transferScope = anyScope(
-    shopIds,
-    warehouseIds,
-    sql`wt.to_shop_id`,
-    sql`wt.from_warehouse_id`
-  );
-  const purchaseScope = anyScope(
-    shopIds,
-    warehouseIds,
-    sql`p.shop_id`,
-    sql`p.warehouse_id`
-  );
+  const transferScope = anyScope(shopIds, warehouseIds, sql`wt.to_shop_id`, sql`wt.from_warehouse_id`);
+  const purchaseScope = anyScope(shopIds, warehouseIds, sql`p.shop_id`, sql`p.warehouse_id`);
 
   const salesPromise = db.execute(sql`
     select

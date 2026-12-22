@@ -68,9 +68,7 @@ export function TestDataCleanupButton({
         setError(payload?.message ?? '加载待清理数据失败');
         return;
       }
-      setCounts(
-        (payload.tables ?? []).filter((item: CleanupCount) => Number(item.count) > 0)
-      );
+      setCounts((payload.tables ?? []).filter((item: CleanupCount) => Number(item.count) > 0));
       setTotal(Number(payload.total ?? 0));
     } catch {
       setError('接口不可用');

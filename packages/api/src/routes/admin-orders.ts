@@ -272,10 +272,7 @@ adminOrderRoutes.patch('/:id/status', async (c) => {
 
   const parsed = statusSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '状态不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '状态不合法' }, 400);
   }
   const next = parsed.data.status;
   const admin = c.get('admin');
@@ -350,8 +347,7 @@ adminOrderRoutes.patch('/:id/status', async (c) => {
         .set({
           status: next,
           completedAt: next === 'completed' ? new Date() : undefined,
-          cancelledReason:
-            next === 'cancelled' ? parsed.data.remark?.trim() || '门店取消订单' : undefined,
+          cancelledReason: next === 'cancelled' ? parsed.data.remark?.trim() || '门店取消订单' : undefined,
           updatedAt: new Date()
         })
         .where(eq(orders.id, id));
@@ -469,8 +465,7 @@ adminOrderRoutes.post('/:id/refund', async (c) => {
           refundAmount: refund.amount,
           refundReason: locked.refundReason ?? remark ?? null,
           statusBeforeRefund: null,
-          cancelledReason:
-            locked.status === 'refund_pending' ? undefined : remark || '门店退款并取消订单',
+          cancelledReason: locked.status === 'refund_pending' ? undefined : remark || '门店退款并取消订单',
           updatedAt: now
         })
         .where(eq(orders.id, id));
@@ -491,10 +486,7 @@ adminOrderRoutes.post('/:id/refund', async (c) => {
   } catch (error) {
     const known = error as { status?: number; code?: string; message?: string };
     if (known.status && known.code) {
-      return c.json(
-        { code: known.code, message: known.message ?? '操作失败' },
-        known.status as 400
-      );
+      return c.json({ code: known.code, message: known.message ?? '操作失败' }, known.status as 400);
     }
     throw error;
   }

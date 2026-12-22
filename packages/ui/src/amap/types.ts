@@ -43,10 +43,7 @@ export interface AMapGeocodeResult {
 }
 
 export interface AMapGeocoder {
-  getAddress(
-    position: [number, number],
-    callback: (status: string, result: AMapGeocodeResult) => void
-  ): void;
+  getAddress(position: [number, number], callback: (status: string, result: AMapGeocodeResult) => void): void;
 }
 
 export interface AMapPoi {
@@ -60,10 +57,7 @@ export interface AMapPlaceSearchResult {
 }
 
 export interface AMapPlaceSearch {
-  search(
-    keyword: string,
-    callback: (status: string, result: AMapPlaceSearchResult) => void
-  ): void;
+  search(keyword: string, callback: (status: string, result: AMapPlaceSearchResult) => void): void;
 }
 
 export interface AMapNamespace {

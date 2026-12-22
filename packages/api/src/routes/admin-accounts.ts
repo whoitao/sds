@@ -92,16 +92,11 @@ async function replaceAdminShops(
   await tx.delete(adminUserShops).where(eq(adminUserShops.adminUserId, adminUserId));
   if (roleCode === 'super_admin' || shopIds.length === 0) return;
 
-  const existed = await tx
-    .select({ id: shops.id })
-    .from(shops)
-    .where(inArray(shops.id, shopIds));
+  const existed = await tx.select({ id: shops.id }).from(shops).where(inArray(shops.id, shopIds));
   if (existed.length !== shopIds.length) {
     throw new Error('INVALID_SHOP');
   }
-  await tx
-    .insert(adminUserShops)
-    .values(shopIds.map((shopId) => ({ adminUserId, shopId })));
+  await tx.insert(adminUserShops).values(shopIds.map((shopId) => ({ adminUserId, shopId })));
 }
 
 function isUniqueViolation(error: unknown) {
@@ -144,7 +139,10 @@ adminAccountRoutes.get('/users', async (c) => {
       .orderBy(desc(users.createdAt))
       .limit(pageSize)
       .offset(offset),
-    db.select({ total: sql<number>`count(*)::int` }).from(users).where(where)
+    db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(users)
+      .where(where)
   ]);
 
   return c.json({ items, total: totalRows[0]?.total ?? 0, page, pageSize });
@@ -202,7 +200,9 @@ adminAccountRoutes.post('/users', async (c) => {
   }
 
   try {
-    const [row] = await (await getDb())
+    const [row] = await (
+      await getDb()
+    )
       .insert(users)
       .values({
         phone: parsed.data.phone,
@@ -232,7 +232,9 @@ adminAccountRoutes.patch('/users/:id', async (c) => {
   const { name, ...rest } = parsed.data;
 
   try {
-    const [row] = await (await getDb())
+    const [row] = await (
+      await getDb()
+    )
       .update(users)
       .set({
         ...rest,
@@ -261,7 +263,9 @@ adminAccountRoutes.patch('/users/:id/status', async (c) => {
     return c.json({ code: 'INVALID_BODY', message: '需要 isActive 布尔值' }, 400);
   }
 
-  const [row] = await (await getDb())
+  const [row] = await (
+    await getDb()
+  )
     .update(users)
     .set({ isActive: body.isActive, updatedAt: new Date() })
     .where(eq(users.id, c.req.param('id')))
@@ -301,7 +305,10 @@ adminAccountRoutes.get('/admins', async (c) => {
       .orderBy(desc(adminUsers.createdAt))
       .limit(pageSize)
       .offset(offset),
-    db.select({ total: sql<number>`count(*)::int` }).from(adminUsers).where(where)
+    db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(adminUsers)
+      .where(where)
   ]);
 
   // 管理员的实际角色与管辖门店：列表里直接展示，编辑表单也用它回填
@@ -496,7 +503,9 @@ adminAccountRoutes.patch('/admins/:id/status', async (c) => {
     return c.json({ code: 'INVALID_BODY', message: '需要 status 为 0 或 1' }, 400);
   }
 
-  const [row] = await (await getDb())
+  const [row] = await (
+    await getDb()
+  )
     .update(adminUsers)
     .set({ status: body.status, updatedAt: new Date() })
     .where(eq(adminUsers.id, c.req.param('id')))

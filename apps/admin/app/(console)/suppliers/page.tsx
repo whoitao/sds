@@ -6,11 +6,7 @@ import type { TableColumnsType } from 'antd';
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { adminColors as colors } from '../../../lib/theme';
 import { getAdminTableProps } from '../../../lib/table';
-import {
-  AdminFilterField,
-  AdminFilterSearch,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterField, AdminFilterSearch, AdminListPage } from '../../../components/AdminListPage';
 import { useAdminSettings } from '../../../components/AdminSettingsProvider';
 import { TestDataCleanupButton } from '../../../components/TestDataCleanupButton';
 import { useConfirmDanger } from '../../../components/AdminConfirmProvider';
@@ -176,9 +172,7 @@ export default function SuppliersPage() {
       setInactiveScopes(items.filter((item) => item.status !== 'active'));
       form.setFieldsValue({
         shopIds: active.filter((item) => item.subjectType === 'shop').map((item) => item.subjectId),
-        warehouseIds: active
-          .filter((item) => item.subjectType === 'warehouse')
-          .map((item) => item.subjectId)
+        warehouseIds: active.filter((item) => item.subjectType === 'warehouse').map((item) => item.subjectId)
       });
     } catch {
       // 供货范围读取失败时沿用列表数据，保存时会再次提交
@@ -210,14 +204,11 @@ export default function SuppliersPage() {
       status: values.status
     };
     try {
-      const response = await fetch(
-        `/api/admin/suppliers${editing ? `/${editing.id}` : ''}`,
-        {
-          method: editing ? 'PATCH' : 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(payload)
-        }
-      );
+      const response = await fetch(`/api/admin/suppliers${editing ? `/${editing.id}` : ''}`, {
+        method: editing ? 'PATCH' : 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
       const result = await response.json();
       if (!response.ok) {
         setError(result?.message ?? '保存失败');
@@ -379,19 +370,14 @@ export default function SuppliersPage() {
         notice={
           <>
             {error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>
-                {error}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{error}</div>
             ) : null}
             {notice && !error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>
-                {notice}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>{notice}</div>
             ) : null}
           </>
         }
       >
-
         <Table<SupplierRow>
           rowKey="id"
           loading={loading}
@@ -445,11 +431,7 @@ export default function SuppliersPage() {
               <Form.Item name="taxNo" label="税号">
                 <Input maxLength={50} placeholder="选填" />
               </Form.Item>
-              <Form.Item
-                name="email"
-                label="邮箱"
-                rules={[{ type: 'email', message: '邮箱格式不合法' }]}
-              >
+              <Form.Item name="email" label="邮箱" rules={[{ type: 'email', message: '邮箱格式不合法' }]}>
                 <Input maxLength={120} placeholder="选填" />
               </Form.Item>
               <Form.Item name="status" label="启用状态">
@@ -487,10 +469,7 @@ export default function SuppliersPage() {
                     placeholder="选择供货仓库"
                     options={warehouses.map((warehouse) => ({
                       value: warehouse.id,
-                      label:
-                        warehouse.status === 'active'
-                          ? warehouse.name
-                          : `${warehouse.name}（未启用）`
+                      label: warehouse.status === 'active' ? warehouse.name : `${warehouse.name}（未启用）`
                     }))}
                   />
                 </Form.Item>

@@ -90,8 +90,7 @@ const en: Record<Key, string> = {
   pickup: 'Pickup',
   itemCount: '{count} item(s)',
   total: 'Total',
-  listNote:
-    'This list shows your 50 most recent orders. To look up an older order, please contact the shop.',
+  listNote: 'This list shows your 50 most recent orders. To look up an older order, please contact the shop.',
   listSeparator: ', ',
   summaryEmpty: 'No item details',
   summaryMore: '{names} and {count} more',
@@ -108,8 +107,7 @@ const en: Record<Key, string> = {
   paymentCash: 'Cash on delivery',
   paymentBalance: 'Balance',
   detailNotFoundTitle: 'Order not found',
-  detailNotFoundNote:
-    'This order may have been deleted, or it is older than your 50 most recent orders.',
+  detailNotFoundNote: 'This order may have been deleted, or it is older than your 50 most recent orders.',
   backToOrders: 'Back to my orders',
   createdAt: 'Placed at {time}',
   completedAt: 'Completed at {time}',

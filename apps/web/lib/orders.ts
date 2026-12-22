@@ -125,11 +125,7 @@ const STATUS_LABEL_KEYS: Record<string, keyof OrderMessages> = {
   refunded: 'statusRefunded'
 };
 
-export function statusLabelOf(
-  status: string,
-  fallback: string,
-  messages: OrderMessages
-): string {
+export function statusLabelOf(status: string, fallback: string, messages: OrderMessages): string {
   const key = STATUS_LABEL_KEYS[status];
   return key ? messages[key] : fallback || status;
 }
@@ -168,6 +164,6 @@ export async function getOrders() {
     status: response.status,
     ok: response.ok,
     message: response.message,
-    items: response.ok ? response.data?.items ?? [] : []
+    items: response.ok ? (response.data?.items ?? []) : []
   };
 }

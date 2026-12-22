@@ -89,9 +89,7 @@ adminRbacRoutes.get('/roles', async (c) => {
       })
       .from(adminRolePermissions)
       .innerJoin(adminPermissions, eq(adminPermissions.id, adminRolePermissions.permissionId)),
-    db
-      .select({ roleId: adminUserRoles.roleId, adminUserId: adminUserRoles.adminUserId })
-      .from(adminUserRoles)
+    db.select({ roleId: adminUserRoles.roleId, adminUserId: adminUserRoles.adminUserId }).from(adminUserRoles)
   ]);
 
   const items = roles.map((role) => ({
@@ -259,14 +257,20 @@ adminRbacRoutes.put('/admins/:id/roles', async (c) => {
 
   const roleIds = Array.from(new Set(parsed.data.roleIds));
   if (roleIds.length > 0) {
-    const found = await db.select({ id: adminRoles.id }).from(adminRoles).where(inArray(adminRoles.id, roleIds));
+    const found = await db
+      .select({ id: adminRoles.id })
+      .from(adminRoles)
+      .where(inArray(adminRoles.id, roleIds));
     if (found.length !== roleIds.length) {
       return c.json({ code: 'ROLE_NOT_FOUND', message: '存在无效角色' }, 400);
     }
   }
 
   // 防止把最后一个 super_admin 解绑导致无人可管理权限
-  const superRole = await db.select({ id: adminRoles.id }).from(adminRoles).where(eq(adminRoles.code, 'super_admin'));
+  const superRole = await db
+    .select({ id: adminRoles.id })
+    .from(adminRoles)
+    .where(eq(adminRoles.code, 'super_admin'));
   const superRoleId = superRole[0]?.id;
   if (superRoleId) {
     const current = await db

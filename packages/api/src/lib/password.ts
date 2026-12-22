@@ -19,14 +19,9 @@ const KEY_LENGTH = 64;
 export async function hashPassword(plain: string): Promise<string> {
   const salt = randomBytes(16);
   const derived = await scrypt(plain, salt, KEY_LENGTH, PARAMS);
-  return [
-    'scrypt',
-    PARAMS.N,
-    PARAMS.r,
-    PARAMS.p,
-    salt.toString('base64'),
-    derived.toString('base64')
-  ].join('$');
+  return ['scrypt', PARAMS.N, PARAMS.r, PARAMS.p, salt.toString('base64'), derived.toString('base64')].join(
+    '$'
+  );
 }
 
 /** 校验密码；格式非法或算法不符一律返回 false */

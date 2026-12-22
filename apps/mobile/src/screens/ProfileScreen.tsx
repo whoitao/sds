@@ -1,13 +1,5 @@
 import type { ComponentProps } from 'react';
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View
-} from 'react-native';
+import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { CustomerProfile } from '../api';
@@ -201,145 +193,145 @@ export default function ProfileScreen({
 
 const makeStyles = ({ colors, shadow }: Theme) =>
   StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.paper
-  },
-  settingsButton: {
-    width: tap.min,
-    height: tap.min,
-    borderRadius: tap.min / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-    ...shadow
-  },
-  body: {
-    flex: 1
-  },
-  content: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.lg,
-    gap: spacing.md
-  },
-  profileCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-    ...shadow
-  },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.greenSoft,
-    borderWidth: 1,
-    borderColor: colors.green,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  avatarText: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.greenDeep
-  },
-  profileText: {
-    flex: 1,
-    gap: 2
-  },
-  profileName: {
-    fontSize: fontSize.title,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  profilePhone: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  loginTag: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    backgroundColor: colors.greenSoft
-  },
-  loginTagText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.greenDeep
-  },
-  section: {
-    borderRadius: radius.lg,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    ...shadow
-  },
-  sectionTitle: {
-    fontSize: fontSize.body,
-    fontWeight: '700',
-    color: colors.ink2,
-    paddingHorizontal: spacing.xs,
-    paddingVertical: spacing.xs
-  },
-  row: {
-    minHeight: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.xs
-  },
-  rowLabel: {
-    fontSize: fontSize.name,
-    fontWeight: '600',
-    color: colors.ink
-  },
-  rowHint: {
-    flex: 1,
-    textAlign: 'right',
-    fontSize: fontSize.body,
-    color: colors.ink3
-  },
-  pendingTag: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: colors.amberSoft
-  },
-  pendingTagText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.amber
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.line,
-    marginLeft: 30
-  },
-  logoutButton: {
-    minHeight: tap.primary,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    borderRadius: tap.primary / 2,
-    borderWidth: 1,
-    borderColor: colors.edgeDanger,
-    backgroundColor: colors.card,
-    ...shadow
-  },
-  logoutText: {
-    fontSize: fontSize.title,
-    fontWeight: '700',
-    color: colors.danger
-  }
-});
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.paper
+    },
+    settingsButton: {
+      width: tap.min,
+      height: tap.min,
+      borderRadius: tap.min / 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.line,
+      ...shadow
+    },
+    body: {
+      flex: 1
+    },
+    content: {
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.xs,
+      paddingBottom: spacing.lg,
+      gap: spacing.md
+    },
+    profileCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      padding: spacing.lg,
+      borderRadius: radius.lg,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.line,
+      ...shadow
+    },
+    avatar: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: colors.greenSoft,
+      borderWidth: 1,
+      borderColor: colors.green,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    avatarText: {
+      fontSize: 24,
+      fontWeight: '700',
+      color: colors.greenDeep
+    },
+    profileText: {
+      flex: 1,
+      gap: 2
+    },
+    profileName: {
+      fontSize: fontSize.title,
+      fontWeight: '700',
+      color: colors.ink
+    },
+    profilePhone: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    loginTag: {
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 999,
+      backgroundColor: colors.greenSoft
+    },
+    loginTagText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.greenDeep
+    },
+    section: {
+      borderRadius: radius.lg,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.line,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      ...shadow
+    },
+    sectionTitle: {
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: colors.ink2,
+      paddingHorizontal: spacing.xs,
+      paddingVertical: spacing.xs
+    },
+    row: {
+      minHeight: 56,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.xs
+    },
+    rowLabel: {
+      fontSize: fontSize.name,
+      fontWeight: '600',
+      color: colors.ink
+    },
+    rowHint: {
+      flex: 1,
+      textAlign: 'right',
+      fontSize: fontSize.body,
+      color: colors.ink3
+    },
+    pendingTag: {
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 6,
+      backgroundColor: colors.amberSoft
+    },
+    pendingTagText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.amber
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.line,
+      marginLeft: 30
+    },
+    logoutButton: {
+      minHeight: tap.primary,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      borderRadius: tap.primary / 2,
+      borderWidth: 1,
+      borderColor: colors.edgeDanger,
+      backgroundColor: colors.card,
+      ...shadow
+    },
+    logoutText: {
+      fontSize: fontSize.title,
+      fontWeight: '700',
+      color: colors.danger
+    }
+  });

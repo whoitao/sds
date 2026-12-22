@@ -63,7 +63,7 @@ export default async function ShopMenuPage({ params }: { params: Promise<{ id: s
     );
   }
 
-  const products = productPage.ok ? productPage.data?.items ?? [] : [];
+  const products = productPage.ok ? (productPage.data?.items ?? []) : [];
   const total = productPage.data?.total ?? products.length;
 
   return (

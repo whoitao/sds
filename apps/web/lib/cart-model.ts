@@ -56,9 +56,7 @@ export function cartBadgeCount(payload: CartPayload | null): number {
 /** 购物车条目可用性：下架优先于售罄，二者都不能购买 */
 export type CartItemAvailability = 'available' | 'sold_out' | 'off_shelf';
 
-export function cartItemAvailability(
-  item: Pick<CartItem, 'soldOut' | 'offShelf'>
-): CartItemAvailability {
+export function cartItemAvailability(item: Pick<CartItem, 'soldOut' | 'offShelf'>): CartItemAvailability {
   if (item.offShelf) return 'off_shelf';
   if (item.soldOut) return 'sold_out';
   return 'available';

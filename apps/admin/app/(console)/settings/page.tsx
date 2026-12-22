@@ -81,8 +81,7 @@ const DISPLAY_CHOICES: { label: string; value: DisplayDensity }[] = [
 
 /** 外观设置：直接复用账号菜单里的 useAdminSettings，即时生效并写入账号偏好 */
 function GeneralSettingsPanel() {
-  const { theme, pageSize, displayDensity, setTheme, setPageSize, setDisplayDensity } =
-    useAdminSettings();
+  const { theme, pageSize, displayDensity, setTheme, setPageSize, setDisplayDensity } = useAdminSettings();
 
   return (
     <div style={{ padding: 16, maxWidth: 760 }}>
@@ -365,9 +364,7 @@ export default function SiteSettingsPage() {
                   placeholder="精选生鲜与日用百货，附近门店 30 分钟送达。"
                   onChange={(event) => update('defaultDescription', event.target.value)}
                 />
-                <div style={hintStyle}>
-                  用于搜索结果摘要与社交分享，建议 120–160 个字符。
-                </div>
+                <div style={hintStyle}>用于搜索结果摘要与社交分享，建议 120–160 个字符。</div>
               </div>
             </section>
 

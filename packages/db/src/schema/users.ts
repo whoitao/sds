@@ -1,4 +1,14 @@
-import { pgEnum, pgTable, uuid, varchar, text, boolean, timestamp, uniqueIndex, index } from 'drizzle-orm/pg-core';
+import {
+  pgEnum,
+  pgTable,
+  uuid,
+  varchar,
+  text,
+  boolean,
+  timestamp,
+  uniqueIndex,
+  index
+} from 'drizzle-orm/pg-core';
 
 /**
  * 用户角色，取值与 PRD 5.1 一致。

@@ -72,10 +72,7 @@ export function AddressForm({
 }) {
   const m = useMessages();
   const t = m.address;
-  const [state, formAction, saving] = useActionState<AddressActionState, FormData>(
-    saveAddressAction,
-    {}
-  );
+  const [state, formAction, saving] = useActionState<AddressActionState, FormData>(saveAddressAction, {});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [provinceCode, setProvinceCode] = useState(item?.provinceCode ?? '');
   const [cityCode, setCityCode] = useState(item?.cityCode ?? '');
@@ -111,9 +108,7 @@ export function AddressForm({
     <section className="rounded-3xl bg-card p-6 shadow-auth sm:p-7">
       <LoadingOverlay show={saving} text={t.loadingSave} />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[24px] font-extrabold text-brand-700">
-          {item ? t.editTitle : t.newTitle}
-        </h2>
+        <h2 className="text-[24px] font-extrabold text-brand-700">{item ? t.editTitle : t.newTitle}</h2>
         <button
           type="button"
           onClick={onClose}
@@ -127,9 +122,7 @@ export function AddressForm({
         <input type="hidden" name="id" value={item?.id ?? ''} />
 
         {state.error ? (
-          <p className="rounded-[10px] bg-danger-soft px-4 py-2.5 text-[16px] text-danger">
-            {state.error}
-          </p>
+          <p className="rounded-[10px] bg-danger-soft px-4 py-2.5 text-[16px] text-danger">{state.error}</p>
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -144,7 +137,9 @@ export function AddressForm({
               aria-invalid={Boolean(errors.contactName)}
               className={`${INPUT_BASE} font-normal ${errors.contactName ? 'border-danger' : ''}`}
             />
-            {errors.contactName ? <span className="text-[15px] font-normal text-danger">{errors.contactName}</span> : null}
+            {errors.contactName ? (
+              <span className="text-[15px] font-normal text-danger">{errors.contactName}</span>
+            ) : null}
           </label>
 
           <label className="flex flex-col gap-1.5 text-[16px] font-bold text-ink">
@@ -160,7 +155,9 @@ export function AddressForm({
               aria-invalid={Boolean(errors.contactPhone)}
               className={`${INPUT_BASE} font-normal ${errors.contactPhone ? 'border-danger' : ''}`}
             />
-            {errors.contactPhone ? <span className="text-[15px] font-normal text-danger">{errors.contactPhone}</span> : null}
+            {errors.contactPhone ? (
+              <span className="text-[15px] font-normal text-danger">{errors.contactPhone}</span>
+            ) : null}
           </label>
         </div>
 
@@ -243,7 +240,9 @@ export function AddressForm({
               errors.detail ? 'border-danger' : ''
             }`}
           />
-          {errors.detail ? <span className="text-[15px] font-normal text-danger">{errors.detail}</span> : null}
+          {errors.detail ? (
+            <span className="text-[15px] font-normal text-danger">{errors.detail}</span>
+          ) : null}
         </label>
 
         <label className="flex flex-col gap-1.5 text-[16px] font-bold text-ink">
@@ -370,11 +369,7 @@ export default function AddressBook({
           }`}
         >
           <span>{feedback.text}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="shrink-0 text-[15px] underline"
-          >
+          <button type="button" onClick={() => setFeedback(null)} className="shrink-0 text-[15px] underline">
             {t.gotIt}
           </button>
         </div>

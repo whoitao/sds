@@ -91,9 +91,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
               href={tab.href}
               aria-current={active ? 'page' : undefined}
               className={`relative flex h-[54px] items-center gap-2.5 rounded-xl px-3 text-[17px] transition-colors ${
-                active
-                  ? 'bg-brand-50 font-bold text-brand-700'
-                  : 'text-ink hover:bg-card-soft'
+                active ? 'bg-brand-50 font-bold text-brand-700' : 'text-ink hover:bg-card-soft'
               }`}
             >
               {active ? (

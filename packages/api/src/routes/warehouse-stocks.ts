@@ -237,10 +237,7 @@ warehouseStockRoutes.patch('/:warehouseId/:catalogSkuId/threshold', async (c) =>
 
   const parsed = thresholdSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const db = await getDb();
@@ -267,10 +264,7 @@ warehouseStockRoutes.patch('/:warehouseId/:catalogSkuId/threshold', async (c) =>
 
   const min = normalizeQuantity(parsed.data.minThreshold, sku.quantityMode);
   if (min === null) {
-    return c.json(
-      { code: 'INVALID_QUANTITY_PRECISION', message: '安全库存下限不符合该规格的数量模式' },
-      400
-    );
+    return c.json({ code: 'INVALID_QUANTITY_PRECISION', message: '安全库存下限不符合该规格的数量模式' }, 400);
   }
   let max: string | null = null;
   if (parsed.data.maxThreshold !== null && parsed.data.maxThreshold !== undefined) {
@@ -294,12 +288,7 @@ warehouseStockRoutes.patch('/:warehouseId/:catalogSkuId/threshold', async (c) =>
         isTest: warehouseStocks.isTest
       })
       .from(warehouseStocks)
-      .where(
-        and(
-          eq(warehouseStocks.warehouseId, warehouseId),
-          eq(warehouseStocks.skuId, catalogSkuId)
-        )
-      )
+      .where(and(eq(warehouseStocks.warehouseId, warehouseId), eq(warehouseStocks.skuId, catalogSkuId)))
       .limit(1);
 
     const isTest = existing?.isTest ?? sku.isTest;

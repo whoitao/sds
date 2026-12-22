@@ -103,7 +103,9 @@ body {
 }
 
 .admin-account-menu-item {
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .admin-account-menu-item:hover {
@@ -130,7 +132,9 @@ body {
 /* 账号区齿轮：悬停时提亮并加浅色底 */
 .admin-account-settings {
   color: var(--admin-text-tertiary);
-  transition: color 0.15s ease, background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .admin-account-settings:hover {
@@ -497,7 +501,9 @@ body {
 
 /* 控制面板待办卡片：整卡可点，悬停提亮 */
 .admin-dashboard-todo {
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .admin-dashboard-todo:hover {

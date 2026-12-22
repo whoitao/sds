@@ -16,11 +16,16 @@ const updateSchema = z
     pageSize: z
       .number()
       .int()
-      .refine((value) => (PAGE_SIZES as readonly number[]).includes(value), '每页条数仅支持 10 / 20 / 50 / 100')
+      .refine(
+        (value) => (PAGE_SIZES as readonly number[]).includes(value),
+        '每页条数仅支持 10 / 20 / 50 / 100'
+      )
       .optional(),
-    displayDensity: z.enum(DISPLAY_DENSITIES, {
-      message: '展示效果仅支持 compact / standard / relaxed'
-    }).optional()
+    displayDensity: z
+      .enum(DISPLAY_DENSITIES, {
+        message: '展示效果仅支持 compact / standard / relaxed'
+      })
+      .optional()
   })
   .refine((value) => Object.keys(value).length > 0, '至少需要一个设置项');
 
@@ -55,10 +60,7 @@ adminPreferenceRoutes.patch('/me/preferences', async (c) => {
   if (!admin) return c.json({ code: 'UNAUTHORIZED', message: '账号不存在' }, 401);
 
   const next = { ...normalizePreferences(admin.preferences), ...parsed.data };
-  await db
-    .update(adminUsers)
-    .set({ preferences: next, updatedAt: new Date() })
-    .where(eq(adminUsers.id, sub));
+  await db.update(adminUsers).set({ preferences: next, updatedAt: new Date() }).where(eq(adminUsers.id, sub));
 
   return c.json({ preferences: next });
 });

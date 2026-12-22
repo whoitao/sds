@@ -68,16 +68,9 @@ export const warehouseTransfers = pgTable(
   (t) => ({
     transferNoUnique: uniqueIndex('warehouse_transfers_no_unique').on(t.transferNo),
     statusIdx: index('warehouse_transfers_status_idx').on(t.status, t.createdAt),
-    warehouseIdx: index('warehouse_transfers_warehouse_idx').on(
-      t.fromWarehouseId,
-      t.createdAt
-    ),
+    warehouseIdx: index('warehouse_transfers_warehouse_idx').on(t.fromWarehouseId, t.createdAt),
     shopIdx: index('warehouse_transfers_shop_idx').on(t.toShopId, t.createdAt),
-    receiverIdx: index('warehouse_transfers_receiver_idx').on(
-      t.receiverAdminId,
-      t.status,
-      t.receiveDueAt
-    )
+    receiverIdx: index('warehouse_transfers_receiver_idx').on(t.receiverAdminId, t.status, t.receiveDueAt)
   })
 );
 
@@ -99,18 +92,10 @@ export const warehouseTransferItems = pgTable(
     productSkuId: uuid('product_sku_id').references(() => productSkus.id, {
       onDelete: 'restrict'
     }),
-    requestedQuantity: numeric('requested_quantity', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
-    allocatedQuantity: numeric('allocated_quantity', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
-    shippedQuantity: numeric('shipped_quantity', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
-    receivedQuantity: numeric('received_quantity', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
+    requestedQuantity: numeric('requested_quantity', { precision: 12, scale: 2 }).notNull().default('0'),
+    allocatedQuantity: numeric('allocated_quantity', { precision: 12, scale: 2 }).notNull().default('0'),
+    shippedQuantity: numeric('shipped_quantity', { precision: 12, scale: 2 }).notNull().default('0'),
+    receivedQuantity: numeric('received_quantity', { precision: 12, scale: 2 }).notNull().default('0'),
     /** 差异原因：shortage / damaged / expired / spec_mismatch / other */
     differenceReason: varchar('difference_reason', { length: 24 }),
     /** 差异关闭时冻结的损耗数量与金额；门店库存不因损耗再变动 */
@@ -125,10 +110,7 @@ export const warehouseTransferItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
   },
   (t) => ({
-    lineUnique: uniqueIndex('warehouse_transfer_items_line_unique').on(
-      t.transferId,
-      t.catalogSkuId
-    ),
+    lineUnique: uniqueIndex('warehouse_transfer_items_line_unique').on(t.transferId, t.catalogSkuId),
     transferIdx: index('warehouse_transfer_items_transfer_idx').on(t.transferId),
     catalogSkuIdx: index('warehouse_transfer_items_catalog_sku_idx').on(t.catalogSkuId),
     productSkuIdx: index('warehouse_transfer_items_product_sku_idx')
@@ -149,23 +131,20 @@ export const warehouseTransfersRelations = relations(warehouseTransfers, ({ one,
   items: many(warehouseTransferItems)
 }));
 
-export const warehouseTransferItemsRelations = relations(
-  warehouseTransferItems,
-  ({ one }) => ({
-    transfer: one(warehouseTransfers, {
-      fields: [warehouseTransferItems.transferId],
-      references: [warehouseTransfers.id]
-    }),
-    catalogSku: one(catalogSkus, {
-      fields: [warehouseTransferItems.catalogSkuId],
-      references: [catalogSkus.id]
-    }),
-    productSku: one(productSkus, {
-      fields: [warehouseTransferItems.productSkuId],
-      references: [productSkus.id]
-    })
+export const warehouseTransferItemsRelations = relations(warehouseTransferItems, ({ one }) => ({
+  transfer: one(warehouseTransfers, {
+    fields: [warehouseTransferItems.transferId],
+    references: [warehouseTransfers.id]
+  }),
+  catalogSku: one(catalogSkus, {
+    fields: [warehouseTransferItems.catalogSkuId],
+    references: [catalogSkus.id]
+  }),
+  productSku: one(productSkus, {
+    fields: [warehouseTransferItems.productSkuId],
+    references: [productSkus.id]
   })
-);
+}));
 
 export type WarehouseTransfer = typeof warehouseTransfers.$inferSelect;
 export type NewWarehouseTransfer = typeof warehouseTransfers.$inferInsert;

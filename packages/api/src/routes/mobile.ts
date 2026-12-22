@@ -299,9 +299,7 @@ mobileRoutes.get('/shops/:shopId/products', async (c) => {
   const enriched = products.map((product) => {
     const skus = skusByProduct.get(product.id) ?? [];
     const defaultSku = skus.find((sku) => sku.isDefault) ?? skus[0] ?? null;
-    const prices = skus
-      .map((sku) => Number(sku.price))
-      .filter((price) => Number.isFinite(price));
+    const prices = skus.map((sku) => Number(sku.price)).filter((price) => Number.isFinite(price));
     const priceFrom = prices.length > 0 ? Math.min(...prices).toFixed(2) : product.price;
     const priceTo = prices.length > 0 ? Math.max(...prices).toFixed(2) : product.price;
     return {

@@ -17,9 +17,7 @@ export default function LocaleProvider({
   messages,
   children
 }: LocaleContextValue & { children: React.ReactNode }) {
-  return (
-    <LocaleContext.Provider value={{ locale, messages }}>{children}</LocaleContext.Provider>
-  );
+  return <LocaleContext.Provider value={{ locale, messages }}>{children}</LocaleContext.Provider>;
 }
 
 export function useLocale(): Locale {

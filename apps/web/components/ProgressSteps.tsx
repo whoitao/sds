@@ -35,17 +35,11 @@ export default function ProgressSteps({
         return (
           <li
             key={`${step}-${label}`}
-            className={`flex min-w-0 items-center gap-1.5 sm:gap-2.5 ${
-              last ? 'shrink-0' : 'flex-1'
-            }`}
+            className={`flex min-w-0 items-center gap-1.5 sm:gap-2.5 ${last ? 'shrink-0' : 'flex-1'}`}
           >
             <span
               className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-bold sm:h-7 sm:w-7 sm:text-[14px] ${
-                done
-                  ? 'bg-brand-500 text-white'
-                  : active
-                    ? 'bg-primary text-white'
-                    : 'bg-segment text-ink-3'
+                done ? 'bg-brand-500 text-white' : active ? 'bg-primary text-white' : 'bg-segment text-ink-3'
               }`}
             >
               {done ? <CheckIcon /> : step}
@@ -58,11 +52,7 @@ export default function ProgressSteps({
               {label}
             </span>
             {step < steps.length ? (
-              <span
-                className={`h-[2px] min-w-2 flex-1 rounded-full ${
-                  done ? 'bg-brand-300' : 'bg-line'
-                }`}
-              />
+              <span className={`h-[2px] min-w-2 flex-1 rounded-full ${done ? 'bg-brand-300' : 'bg-line'}`} />
             ) : null}
           </li>
         );

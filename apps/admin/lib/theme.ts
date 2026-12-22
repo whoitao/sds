@@ -63,4 +63,3 @@ export function writeThemeCookie(theme: ResolvedTheme) {
   if (typeof document === 'undefined') return;
   document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax`;
 }
-

@@ -1,10 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { catalogSkus, getDb, productSkus, warehouseStocks } from '@sds/db';
-import {
-  DocumentRuleError,
-  assertTransition,
-  type DocumentStateMachine
-} from './documents.js';
+import { DocumentRuleError, assertTransition, type DocumentStateMachine } from './documents.js';
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 type DbLike = Db | Parameters<Parameters<Db['transaction']>[0]>[0];
@@ -13,12 +9,7 @@ type DbLike = Db | Parameters<Parameters<Db['transaction']>[0]>[0];
 export const WAREHOUSE_TRANSFER_DOCUMENT_TYPE = 'warehouse_transfer';
 export const WAREHOUSE_TRANSFER_NO_PREFIX = 'WT';
 
-export type WarehouseTransferStatus =
-  | 'draft'
-  | 'allocated'
-  | 'shipped'
-  | 'received'
-  | 'cancelled';
+export type WarehouseTransferStatus = 'draft' | 'allocated' | 'shipped' | 'received' | 'cancelled';
 
 /**
  * 分拨单状态机：全部为单向流转，不设回退。
@@ -86,26 +77,13 @@ async function lockWarehouseStock(
       isTest: warehouseStocks.isTest
     })
     .from(warehouseStocks)
-    .where(
-      and(
-        eq(warehouseStocks.warehouseId, params.warehouseId),
-        eq(warehouseStocks.skuId, params.skuId)
-      )
-    )
+    .where(and(eq(warehouseStocks.warehouseId, params.warehouseId), eq(warehouseStocks.skuId, params.skuId)))
     .for('update');
   if (!stock) {
-    throw new DocumentRuleError(
-      'WAREHOUSE_STOCK_MISSING',
-      '仓库缺少该规格的库存行，请先完成总部仓入库',
-      409
-    );
+    throw new DocumentRuleError('WAREHOUSE_STOCK_MISSING', '仓库缺少该规格的库存行，请先完成总部仓入库', 409);
   }
   if (params.isTest !== undefined && stock.isTest !== params.isTest) {
-    throw new DocumentRuleError(
-      'TEST_DATA_MISMATCH',
-      '分拨单与仓库库存行的测试标记不一致',
-      409
-    );
+    throw new DocumentRuleError('TEST_DATA_MISMATCH', '分拨单与仓库库存行的测试标记不一致', 409);
   }
   return stock;
 }
@@ -135,12 +113,7 @@ export async function reserveWarehouseStock(
   await (tx as Db)
     .update(warehouseStocks)
     .set({ reservedQty: reservedAfter, updatedAt: new Date() })
-    .where(
-      and(
-        eq(warehouseStocks.warehouseId, params.warehouseId),
-        eq(warehouseStocks.skuId, params.skuId)
-      )
-    );
+    .where(and(eq(warehouseStocks.warehouseId, params.warehouseId), eq(warehouseStocks.skuId, params.skuId)));
   return { availableBefore: fromCents(availableCents), reservedAfter };
 }
 
@@ -166,12 +139,7 @@ export async function releaseWarehouseReservation(
   await (tx as Db)
     .update(warehouseStocks)
     .set({ reservedQty: reservedAfter, updatedAt: new Date() })
-    .where(
-      and(
-        eq(warehouseStocks.warehouseId, params.warehouseId),
-        eq(warehouseStocks.skuId, params.skuId)
-      )
-    );
+    .where(and(eq(warehouseStocks.warehouseId, params.warehouseId), eq(warehouseStocks.skuId, params.skuId)));
   return { reservedAfter };
 }
 
@@ -207,12 +175,7 @@ export async function shipReservedWarehouseStock(
   await (tx as Db)
     .update(warehouseStocks)
     .set({ quantity: balanceAfter, reservedQty: reservedAfter, updatedAt: new Date() })
-    .where(
-      and(
-        eq(warehouseStocks.warehouseId, params.warehouseId),
-        eq(warehouseStocks.skuId, params.skuId)
-      )
-    );
+    .where(and(eq(warehouseStocks.warehouseId, params.warehouseId), eq(warehouseStocks.skuId, params.skuId)));
   return { balanceAfter, reservedAfter, unitCost: stock.avgUnitCost };
 }
 
@@ -232,11 +195,7 @@ export async function resolveTransferSkuMapping(
   }
 ): Promise<{ catalogSkuId: string; productSkuId: string }> {
   if (!params.catalogSkuId && !params.catalogProductId) {
-    throw new DocumentRuleError(
-      'TRANSFER_SKU_REQUIRED',
-      '分拨明细必须指定总部规格或总部商品',
-      400
-    );
+    throw new DocumentRuleError('TRANSFER_SKU_REQUIRED', '分拨明细必须指定总部规格或总部商品', 400);
   }
 
   const [catalogSku] = params.catalogSkuId
@@ -270,12 +229,7 @@ export async function resolveTransferSkuMapping(
   const [productSku] = await (db as Db)
     .select({ id: productSkus.id, isAvailable: productSkus.isAvailable })
     .from(productSkus)
-    .where(
-      and(
-        eq(productSkus.shopId, params.shopId),
-        eq(productSkus.catalogSkuId, catalogSku.id)
-      )
-    )
+    .where(and(eq(productSkus.shopId, params.shopId), eq(productSkus.catalogSkuId, catalogSku.id)))
     .limit(1);
   if (!productSku) {
     throw new DocumentRuleError(
@@ -285,11 +239,7 @@ export async function resolveTransferSkuMapping(
     );
   }
   if (!productSku.isAvailable) {
-    throw new DocumentRuleError(
-      'TRANSFER_SKU_UNAVAILABLE',
-      '目标门店的商品规格已停用，不能分拨',
-      409
-    );
+    throw new DocumentRuleError('TRANSFER_SKU_UNAVAILABLE', '目标门店的商品规格已停用，不能分拨', 409);
   }
 
   return { catalogSkuId: catalogSku.id, productSkuId: productSku.id };

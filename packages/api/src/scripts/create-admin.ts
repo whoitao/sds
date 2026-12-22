@@ -24,7 +24,15 @@ async function main() {
     .values({ username, passwordHash, displayName, role })
     .onConflictDoUpdate({
       target: adminUsers.username,
-      set: { passwordHash, displayName, role, status: 1, failedLoginCount: 0, lockedUntil: null, updatedAt: new Date() }
+      set: {
+        passwordHash,
+        displayName,
+        role,
+        status: 1,
+        failedLoginCount: 0,
+        lockedUntil: null,
+        updatedAt: new Date()
+      }
     })
     .returning({ id: adminUsers.id, username: adminUsers.username, role: adminUsers.role });
 

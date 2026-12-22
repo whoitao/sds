@@ -60,7 +60,9 @@ export const products = pgTable(
       .references(() => shops.id, { onDelete: 'cascade' }),
     categoryId: uuid('category_id').references(() => categories.id, { onDelete: 'set null' }),
     /** 引用的总部商品；为空表示门店本地独有商品 */
-    catalogProductId: uuid('catalog_product_id').references(() => catalogProducts.id, { onDelete: 'restrict' }),
+    catalogProductId: uuid('catalog_product_id').references(() => catalogProducts.id, {
+      onDelete: 'restrict'
+    }),
     name: varchar('name', { length: 100 }).notNull(),
     description: text('description'),
     imageUrl: text('image_url'),

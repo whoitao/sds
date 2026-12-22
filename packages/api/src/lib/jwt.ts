@@ -25,7 +25,11 @@ export async function signAdminToken(payload: Omit<AdminTokenPayload, 'exp'>): P
 export async function verifyAdminToken(token: string): Promise<AdminTokenPayload | null> {
   try {
     const payload = (await verify(token, getSecret(), 'HS256')) as Record<string, unknown>;
-    if (typeof payload.sub !== 'string' || typeof payload.username !== 'string' || typeof payload.role !== 'string') {
+    if (
+      typeof payload.sub !== 'string' ||
+      typeof payload.username !== 'string' ||
+      typeof payload.role !== 'string'
+    ) {
       return null;
     }
     return payload as unknown as AdminTokenPayload;

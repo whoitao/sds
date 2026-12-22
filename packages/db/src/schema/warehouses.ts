@@ -1,4 +1,15 @@
-import { boolean, index, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  numeric,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar
+} from 'drizzle-orm/pg-core';
 import { adminUsers } from './admin-users.ts';
 import { catalogSkus } from './skus.ts';
 
@@ -65,9 +76,7 @@ export const warehouseStocks = pgTable(
     reservedQty: numeric('reserved_qty', { precision: 12, scale: 2 }).notNull().default('0'),
     avgUnitCost: numeric('avg_unit_cost', { precision: 10, scale: 2 }).notNull().default('0'),
     /** 安全库存下限（迁移 0034）：可用量 = quantity - reserved_qty，<= 该值触发仓库低库存预警 */
-    minThreshold: numeric('min_threshold', { precision: 12, scale: 2 })
-      .notNull()
-      .default('0'),
+    minThreshold: numeric('min_threshold', { precision: 12, scale: 2 }).notNull().default('0'),
     /** 库存上限（迁移 0034，可选），仅作补货参考，不参与校验 */
     maxThreshold: numeric('max_threshold', { precision: 12, scale: 2 }),
     isTest: boolean('is_test').notNull().default(false),

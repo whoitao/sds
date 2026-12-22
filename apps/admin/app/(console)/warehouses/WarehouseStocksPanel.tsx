@@ -7,11 +7,7 @@ import type { TableColumnsType } from 'antd';
 import { EditOutlined, QuestionCircleOutlined, ReloadOutlined } from '@ant-design/icons';
 import { adminColors as colors } from '../../../lib/theme';
 import { getAdminTableProps } from '../../../lib/table';
-import {
-  AdminFilterField,
-  AdminFilterSearch,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterField, AdminFilterSearch, AdminListPage } from '../../../components/AdminListPage';
 import { useAdminSettings } from '../../../components/AdminSettingsProvider';
 import { TestDataCleanupButton } from '../../../components/TestDataCleanupButton';
 
@@ -240,9 +236,7 @@ export function WarehouseStocksPanel({ header }: { header: ReactNode }) {
         return;
       }
       setThresholdTarget(null);
-      setNotice(
-        `「${thresholdTarget.productName} ${thresholdTarget.specName}」安全库存已更新`
-      );
+      setNotice(`「${thresholdTarget.productName} ${thresholdTarget.specName}」安全库存已更新`);
       void load();
       void loadAlerts();
     } catch {
@@ -352,10 +346,7 @@ export function WarehouseStocksPanel({ header }: { header: ReactNode }) {
       render: (_value, row) => (
         <Tooltip title="下限 - 可用量">
           <span style={{ color: colors.danger, fontWeight: 600 }}>
-            {formatQty(
-              toNumber(row.minThreshold) - toNumber(row.availableQuantity),
-              row.quantityMode
-            )}
+            {formatQty(toNumber(row.minThreshold) - toNumber(row.availableQuantity), row.quantityMode)}
           </span>
         </Tooltip>
       )
@@ -448,14 +439,10 @@ export function WarehouseStocksPanel({ header }: { header: ReactNode }) {
         notice={
           <>
             {error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>
-                {error}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{error}</div>
             ) : null}
             {notice && !error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>
-                {notice}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>{notice}</div>
             ) : null}
           </>
         }
@@ -541,9 +528,7 @@ export function WarehouseStocksPanel({ header }: { header: ReactNode }) {
               placeholder="留空表示不设上限"
             />
           </div>
-          {thresholdError ? (
-            <div style={{ fontSize: 13, color: colors.danger }}>{thresholdError}</div>
-          ) : null}
+          {thresholdError ? <div style={{ fontSize: 13, color: colors.danger }}>{thresholdError}</div> : null}
         </div>
       </Modal>
     </>

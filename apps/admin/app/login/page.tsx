@@ -117,10 +117,7 @@ export default function LoginPage() {
           size="large"
           style={{ width: '75%', margin: '0 auto' }}
         >
-          <Form.Item
-            name="username"
-            rules={[{ required: true, message: '请输入账号' }]}
-          >
+          <Form.Item name="username" rules={[{ required: true, message: '请输入账号' }]}>
             <Input
               prefix={<UserOutlined />}
               placeholder="管理员账号"
@@ -133,10 +130,7 @@ export default function LoginPage() {
               }}
             />
           </Form.Item>
-          <Form.Item
-            name="password"
-            rules={[{ required: true, message: '请输入密码' }]}
-          >
+          <Form.Item name="password" rules={[{ required: true, message: '请输入密码' }]}>
             <Input.Password
               prefix={<LockOutlined />}
               placeholder="登录密码"

@@ -15,10 +15,7 @@ export function inferQuantityMode(unit: string | null | undefined): QuantityMode
  * 把任意输入规范成 numeric(12,2) 字符串。
  * integer 模式只接受整数值；decimal_2 超过两位小数直接拒绝，不做静默四舍五入。
  */
-export function normalizeSignedQuantity(
-  value: unknown,
-  mode: QuantityMode
-): string | null {
+export function normalizeSignedQuantity(value: unknown, mode: QuantityMode): string | null {
   if (value === null || value === undefined || value === '') return null;
   if (typeof value !== 'string' && typeof value !== 'number') return null;
 
@@ -38,10 +35,7 @@ export function normalizeSignedQuantity(
 }
 
 /** 只接受非负数量；库存调整的负数增量请使用 normalizeSignedQuantity */
-export function normalizeQuantity(
-  value: unknown,
-  mode: QuantityMode
-): string | null {
+export function normalizeQuantity(value: unknown, mode: QuantityMode): string | null {
   const normalized = normalizeSignedQuantity(value, mode);
   return normalized && !normalized.startsWith('-') ? normalized : null;
 }
@@ -52,10 +46,7 @@ export function quantityNumber(value: string | number | null | undefined) {
 }
 
 /** 展示用：整数模式去掉 .00，小数模式保留两位 */
-export function formatQuantity(
-  value: string | number | null | undefined,
-  mode: QuantityMode
-) {
+export function formatQuantity(value: string | number | null | undefined, mode: QuantityMode) {
   const normalized = normalizeQuantity(value, mode);
   if (normalized === null) return '0';
   if (mode === 'integer') return String(Number(normalized));

@@ -101,10 +101,7 @@ export default function AuthScreen({ onSuccess }: { onSuccess: (session: AuthSes
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
@@ -135,9 +132,7 @@ export default function AuthScreen({ onSuccess }: { onSuccess: (session: AuthSes
               style={[styles.segmentItem, mode === 'register' ? styles.segmentItemActive : null]}
               onPress={() => switchMode('register')}
             >
-              <Text
-                style={[styles.segmentText, mode === 'register' ? styles.segmentTextActive : null]}
-              >
+              <Text style={[styles.segmentText, mode === 'register' ? styles.segmentTextActive : null]}>
                 注册
               </Text>
             </Pressable>
@@ -218,7 +213,8 @@ export default function AuthScreen({ onSuccess }: { onSuccess: (session: AuthSes
           <View style={styles.devNote}>
             <Ionicons name="construct-outline" size={20} color={colors.amber} />
             <Text style={styles.devNoteText}>
-              现在是开发体验版：验证码固定为 {devCode || '123456'}，不会真的发短信；正式上线后会改成短信验证码。
+              现在是开发体验版：验证码固定为 {devCode || '123456'}
+              ，不会真的发短信；正式上线后会改成短信验证码。
             </Text>
           </View>
         </ScrollView>
@@ -227,165 +223,166 @@ export default function AuthScreen({ onSuccess }: { onSuccess: (session: AuthSes
   );
 }
 
-const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.paper
-  },
-  flex: {
-    flex: 1
-  },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xl,
-    gap: spacing.lg
-  },
-  brand: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingTop: spacing.lg
-  },
-  logo: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: colors.green,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  logoText: {
-    fontSize: 34,
-    fontWeight: '800',
-    color: colors.white
-  },
-  brandName: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: colors.greenDeep
-  },
-  brandSlogan: {
-    fontSize: fontSize.body,
-    color: colors.ink2
-  },
-  segment: {
-    flexDirection: 'row',
-    padding: 4,
-    borderRadius: radius.md,
-    backgroundColor: colors.greenSoft,
-    gap: 4
-  },
-  segmentItem: {
-    flex: 1,
-    minHeight: tap.min,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  segmentItemActive: {
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line
-  },
-  segmentText: {
-    fontSize: fontSize.name,
-    fontWeight: '600',
-    color: colors.ink2
-  },
-  segmentTextActive: {
-    color: colors.greenDeep,
-    fontWeight: '700'
-  },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    ...shadow
-  },
-  input: {
-    minHeight: tap.min,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.cardSoft,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 0,
-    fontSize: fontSize.body,
-    color: colors.ink
-  },
-  codeRow: {
-    flexDirection: 'row',
-    gap: spacing.sm
-  },
-  codeInput: {
-    flex: 1
-  },
-  codeButton: {
-    minWidth: 116,
-    minHeight: tap.min,
-    paddingHorizontal: 10,
-    borderRadius: tap.min / 2,
-    borderWidth: 1,
-    borderColor: colors.green,
-    backgroundColor: colors.greenSoft,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  codeButtonDisabled: {
-    opacity: 0.6
-  },
-  codeButtonText: {
-    fontSize: fontSize.mini,
-    fontWeight: '700',
-    color: colors.greenDeep
-  },
-  error: {
-    fontSize: fontSize.body,
-    color: colors.danger,
-    lineHeight: 24
-  },
-  notice: {
-    fontSize: fontSize.body,
-    color: colors.greenDeep,
-    lineHeight: 24
-  },
-  submit: {
-    marginTop: spacing.sm,
-    minHeight: tap.min,
-    borderRadius: tap.min / 2,
-    backgroundColor: colors.greenDeep,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  submitDisabled: {
-    opacity: 0.7
-  },
-  submitText: {
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.white
-  },
-  switchHint: {
-    fontSize: fontSize.body,
-    color: colors.ink3,
-    textAlign: 'center'
-  },
-  devNote: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.amberSoft,
-    borderWidth: 1,
-    borderColor: colors.edgeAmber
-  },
-  devNoteText: {
-    flex: 1,
-    fontSize: fontSize.body,
-    lineHeight: 24,
-    color: colors.ink2
-  }
-});
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.paper
+    },
+    flex: {
+      flex: 1
+    },
+    content: {
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.xl,
+      gap: spacing.lg
+    },
+    brand: {
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingTop: spacing.lg
+    },
+    logo: {
+      width: 64,
+      height: 64,
+      borderRadius: 20,
+      backgroundColor: colors.green,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    logoText: {
+      fontSize: 34,
+      fontWeight: '800',
+      color: colors.white
+    },
+    brandName: {
+      fontSize: 30,
+      fontWeight: '800',
+      color: colors.greenDeep
+    },
+    brandSlogan: {
+      fontSize: fontSize.body,
+      color: colors.ink2
+    },
+    segment: {
+      flexDirection: 'row',
+      padding: 4,
+      borderRadius: radius.md,
+      backgroundColor: colors.greenSoft,
+      gap: 4
+    },
+    segmentItem: {
+      flex: 1,
+      minHeight: tap.min,
+      borderRadius: 10,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    segmentItemActive: {
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.line
+    },
+    segmentText: {
+      fontSize: fontSize.name,
+      fontWeight: '600',
+      color: colors.ink2
+    },
+    segmentTextActive: {
+      color: colors.greenDeep,
+      fontWeight: '700'
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      padding: spacing.lg,
+      gap: spacing.sm,
+      ...shadow
+    },
+    input: {
+      minHeight: tap.min,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.cardSoft,
+      paddingHorizontal: spacing.md,
+      paddingVertical: 0,
+      fontSize: fontSize.body,
+      color: colors.ink
+    },
+    codeRow: {
+      flexDirection: 'row',
+      gap: spacing.sm
+    },
+    codeInput: {
+      flex: 1
+    },
+    codeButton: {
+      minWidth: 116,
+      minHeight: tap.min,
+      paddingHorizontal: 10,
+      borderRadius: tap.min / 2,
+      borderWidth: 1,
+      borderColor: colors.green,
+      backgroundColor: colors.greenSoft,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    codeButtonDisabled: {
+      opacity: 0.6
+    },
+    codeButtonText: {
+      fontSize: fontSize.mini,
+      fontWeight: '700',
+      color: colors.greenDeep
+    },
+    error: {
+      fontSize: fontSize.body,
+      color: colors.danger,
+      lineHeight: 24
+    },
+    notice: {
+      fontSize: fontSize.body,
+      color: colors.greenDeep,
+      lineHeight: 24
+    },
+    submit: {
+      marginTop: spacing.sm,
+      minHeight: tap.min,
+      borderRadius: tap.min / 2,
+      backgroundColor: colors.greenDeep,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    submitDisabled: {
+      opacity: 0.7
+    },
+    submitText: {
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.white
+    },
+    switchHint: {
+      fontSize: fontSize.body,
+      color: colors.ink3,
+      textAlign: 'center'
+    },
+    devNote: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.amberSoft,
+      borderWidth: 1,
+      borderColor: colors.edgeAmber
+    },
+    devNoteText: {
+      flex: 1,
+      fontSize: fontSize.body,
+      lineHeight: 24,
+      color: colors.ink2
+    }
+  });

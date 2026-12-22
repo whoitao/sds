@@ -4,7 +4,12 @@ import { useState } from 'react';
 import { applyTheme, writeThemeCookie, type ThemePreference } from '@/lib/theme';
 import { useMessages } from '@/components/LocaleProvider';
 
-type ThemeOption = { value: ThemePreference; titleKey: 'lightTitle' | 'darkTitle' | 'systemTitle'; descKey: 'lightDesc' | 'darkDesc' | 'systemDesc'; icon: 'sun' | 'moon' | 'auto' };
+type ThemeOption = {
+  value: ThemePreference;
+  titleKey: 'lightTitle' | 'darkTitle' | 'systemTitle';
+  descKey: 'lightDesc' | 'darkDesc' | 'systemDesc';
+  icon: 'sun' | 'moon' | 'auto';
+};
 
 const OPTIONS: ThemeOption[] = [
   { value: 'light', titleKey: 'lightTitle', descKey: 'lightDesc', icon: 'sun' },
@@ -76,9 +81,7 @@ export default function ThemeSettings({ initial }: { initial: ThemePreference })
               onClick={() => choose(option.value)}
               aria-pressed={active}
               className={`flex min-h-[76px] items-start gap-3 rounded-xl border-[1.5px] px-3.5 py-3 text-left transition-colors ${
-                active
-                  ? 'border-brand-500 bg-brand-50/70'
-                  : 'border-line bg-card hover:border-brand-200'
+                active ? 'border-brand-500 bg-brand-50/70' : 'border-line bg-card hover:border-brand-200'
               }`}
             >
               <span
@@ -99,9 +102,7 @@ export default function ThemeSettings({ initial }: { initial: ThemePreference })
                     {active ? <span className="h-1.5 w-1.5 rounded-full bg-white" /> : null}
                   </span>
                 </span>
-                <span className="mt-0.5 block text-[12px] leading-[1.5] text-ink-3">
-                  {t[option.descKey]}
-                </span>
+                <span className="mt-0.5 block text-[12px] leading-[1.5] text-ink-3">{t[option.descKey]}</span>
               </span>
             </button>
           );

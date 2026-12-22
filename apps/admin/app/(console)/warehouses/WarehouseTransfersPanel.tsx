@@ -19,18 +19,10 @@ import {
   Tooltip
 } from 'antd';
 import type { TableColumnsType } from 'antd';
-import {
-  EyeOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  SearchOutlined
-} from '@ant-design/icons';
+import { EyeOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { adminColors as colors } from '../../../lib/theme';
 import { getAdminTableProps } from '../../../lib/table';
-import {
-  AdminFilterField,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterField, AdminListPage } from '../../../components/AdminListPage';
 import { useAdminSettings } from '../../../components/AdminSettingsProvider';
 import { TestDataCleanupButton } from '../../../components/TestDataCleanupButton';
 
@@ -370,9 +362,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
       setPermissions(list);
       // 店长进入分拨页默认只看待自己收货；仓库侧保持全部
       setReceiptScope(
-        list.includes('warehouse.transfer_read') && !list.includes('warehouse.read')
-          ? 'mine'
-          : 'all'
+        list.includes('warehouse.transfer_read') && !list.includes('warehouse.read') ? 'mine' : 'all'
       );
     } catch {
       // 探测失败保持只读，写操作由服务端兜底
@@ -888,9 +878,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
           return;
         }
         if (action !== 'allocate' && quantity < line.current) {
-          setActionError(
-            action === 'ship' ? '发出数量不能小于已发出数量' : '实收数量不能小于已收数量'
-          );
+          setActionError(action === 'ship' ? '发出数量不能小于已发出数量' : '实收数量不能小于已收数量');
           return;
         }
         if (quantity > line.max) {
@@ -945,9 +933,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
       }
       setAction(null);
       if (action === 'ship' && payload.item?.receiverAdminId == null) {
-        setNotice(
-          `分拨单 ${detail.transferNo} 已发货；该门店未绑定店长，收货责任人已留空`
-        );
+        setNotice(`分拨单 ${detail.transferNo} 已发货；该门店未绑定店长，收货责任人已留空`);
       } else {
         setNotice(
           action === 'close'
@@ -1000,9 +986,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
       width: 120,
       render: (value: string | null, row) =>
         value ?? (
-          <span style={{ color: colors.textSecondary }}>
-            {row.status === 'shipped' ? '未指派' : '—'}
-          </span>
+          <span style={{ color: colors.textSecondary }}>{row.status === 'shipped' ? '未指派' : '—'}</span>
         )
     },
     {
@@ -1012,9 +996,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
       render: (value: string | null, row) =>
         value ? (
           <Space size={4} wrap>
-            <span style={{ color: row.overdue ? colors.danger : undefined }}>
-              {formatTime(value)}
-            </span>
+            <span style={{ color: row.overdue ? colors.danger : undefined }}>{formatTime(value)}</span>
             {row.overdue ? <Tag color="red">超期</Tag> : null}
           </Space>
         ) : (
@@ -1088,9 +1070,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
       render: (_value, row) => (
         <div>
           <div style={{ color: colors.text }}>{row.productName}</div>
-          <div style={{ color: colors.textSecondary, fontSize: 12 }}>
-            {row.specName ?? '默认规格'}
-          </div>
+          <div style={{ color: colors.textSecondary, fontSize: 12 }}>{row.specName ?? '默认规格'}</div>
         </div>
       )
     },
@@ -1103,9 +1083,9 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
       render: (value: string, row) => (
         <Space size={4}>
           <Tooltip
-            title={`库存 ${toNumber(row.quantity).toFixed(2)} / 预留 ${toNumber(
-              row.reservedQuantity
-            ).toFixed(2)} / 下限 ${toNumber(row.minThreshold).toFixed(2)}`}
+            title={`库存 ${toNumber(row.quantity).toFixed(2)} / 预留 ${toNumber(row.reservedQuantity).toFixed(
+              2
+            )} / 下限 ${toNumber(row.minThreshold).toFixed(2)}`}
           >
             {toNumber(value).toFixed(2)}
           </Tooltip>
@@ -1154,7 +1134,11 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
           <div style={{ color: colors.text }}>{row.catalogProductName}</div>
           <div style={{ color: colors.textSecondary, fontSize: 12 }}>
             {row.catalogSpecName ?? row.productSkuSpecName ?? '默认规格'}
-            {!row.mapped ? <Tag color="red" style={{ marginLeft: 6 }}>未映射</Tag> : null}
+            {!row.mapped ? (
+              <Tag color="red" style={{ marginLeft: 6 }}>
+                未映射
+              </Tag>
+            ) : null}
           </div>
         </div>
       )
@@ -1312,9 +1296,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
       render: (value: string, row) => (
         <div>
           <div style={{ color: colors.text }}>{value}</div>
-          <div style={{ color: colors.textSecondary, fontSize: 12 }}>
-            {row.requisitionNos.join('、')}
-          </div>
+          <div style={{ color: colors.textSecondary, fontSize: 12 }}>{row.requisitionNos.join('、')}</div>
         </div>
       )
     },
@@ -1346,19 +1328,14 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
       width: 90,
       align: 'right',
       render: (value: string) =>
-        toNumber(value) > 0 ? (
-          <span style={{ color: colors.danger }}>{toNumber(value).toFixed(2)}</span>
-        ) : (
-          '—'
-        )
+        toNumber(value) > 0 ? <span style={{ color: colors.danger }}>{toNumber(value).toFixed(2)}</span> : '—'
     },
     {
       title: '无法生成',
       dataIndex: 'unmappable',
       width: 90,
       align: 'right',
-      render: (rows: FromDemandUnmappable[]) =>
-        rows.length > 0 ? <Tag color="red">{rows.length}</Tag> : '—'
+      render: (rows: FromDemandUnmappable[]) => (rows.length > 0 ? <Tag color="red">{rows.length}</Tag> : '—')
     },
     {
       title: '说明',
@@ -1430,7 +1407,8 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
             <div style={{ color: colors.danger, marginBottom: 4 }}>无法生成：</div>
             {shop.unmappable.map((row) => (
               <div key={`${row.productSkuId}-${row.reasonCode}`} style={{ color: colors.textSecondary }}>
-                {row.itemName}（{row.specName ?? '默认规格'}）申请 {toNumber(row.requestedQuantity).toFixed(2)}
+                {row.itemName}（{row.specName ?? '默认规格'}）申请{' '}
+                {toNumber(row.requestedQuantity).toFixed(2)}
                 {' — '}
                 {row.reason}
               </div>
@@ -1443,7 +1421,6 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
       </Space>
     );
   }
-
 
   return (
     <AdminListPage
@@ -1551,9 +1528,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
             <div style={{ padding: '0 12px', fontSize: 13, color: colors.danger }}>{error}</div>
           ) : null}
           {notice && !error ? (
-            <div style={{ padding: '0 12px', fontSize: 13, color: colors.textSecondary }}>
-              {notice}
-            </div>
+            <div style={{ padding: '0 12px', fontSize: 13, color: colors.textSecondary }}>{notice}</div>
           ) : null}
         </>
       }
@@ -1611,9 +1586,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
             />
           </Space>
 
-          {createError ? (
-            <div style={{ color: colors.danger, fontSize: 13 }}>{createError}</div>
-          ) : null}
+          {createError ? <div style={{ color: colors.danger, fontSize: 13 }}>{createError}</div> : null}
 
           {!createWarehouseId || !createShopId ? (
             <Empty description="选择来源仓库与目标门店后，按仓库可用库存选择规格" />
@@ -1800,8 +1773,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
                 {
                   key: 'receiver',
                   label: '收货责任人',
-                  children:
-                    detail.receiverName ?? (detail.status === 'shipped' ? '未指派' : '—')
+                  children: detail.receiverName ?? (detail.status === 'shipped' ? '未指派' : '—')
                 },
                 {
                   key: 'due',
@@ -1860,16 +1832,20 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
 
             <Space size={20} wrap style={{ fontSize: 13, color: colors.textSecondary }}>
               <span>
-                申请合计 <b style={{ color: colors.text }}>{toNumber(detail.totals.requestedQuantity).toFixed(2)}</b>
+                申请合计{' '}
+                <b style={{ color: colors.text }}>{toNumber(detail.totals.requestedQuantity).toFixed(2)}</b>
               </span>
               <span>
-                分配合计 <b style={{ color: colors.text }}>{toNumber(detail.totals.allocatedQuantity).toFixed(2)}</b>
+                分配合计{' '}
+                <b style={{ color: colors.text }}>{toNumber(detail.totals.allocatedQuantity).toFixed(2)}</b>
               </span>
               <span>
-                发出合计 <b style={{ color: colors.text }}>{toNumber(detail.totals.shippedQuantity).toFixed(2)}</b>
+                发出合计{' '}
+                <b style={{ color: colors.text }}>{toNumber(detail.totals.shippedQuantity).toFixed(2)}</b>
               </span>
               <span>
-                实收合计 <b style={{ color: colors.text }}>{toNumber(detail.totals.receivedQuantity).toFixed(2)}</b>
+                实收合计{' '}
+                <b style={{ color: colors.text }}>{toNumber(detail.totals.receivedQuantity).toFixed(2)}</b>
               </span>
               {toNumber(detail.totals.lossQuantity) > 0 ? (
                 <Tag color="volcano">
@@ -1891,16 +1867,16 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
               <div>
                 <div style={{ fontWeight: 600, marginBottom: 8, color: colors.text }}>操作记录</div>
                 <Space orientation="vertical" size={6} style={{ width: '100%' }}>
-                  {detail.events.slice(-8).reverse().map((event) => (
-                    <div
-                      key={event.id}
-                      style={{ fontSize: 13, color: colors.textSecondary }}
-                    >
-                      {formatTime(event.createdAt)} · {event.operatorName ?? '系统'} ·{' '}
-                      {STATUS_META[event.toStatus as TransferStatus]?.label ?? event.toStatus}
-                      {event.reason ? ` · ${event.reason}` : ''}
-                    </div>
-                  ))}
+                  {detail.events
+                    .slice(-8)
+                    .reverse()
+                    .map((event) => (
+                      <div key={event.id} style={{ fontSize: 13, color: colors.textSecondary }}>
+                        {formatTime(event.createdAt)} · {event.operatorName ?? '系统'} ·{' '}
+                        {STATUS_META[event.toStatus as TransferStatus]?.label ?? event.toStatus}
+                        {event.reason ? ` · ${event.reason}` : ''}
+                      </div>
+                    ))}
                 </Space>
               </div>
             ) : null}
@@ -1922,9 +1898,7 @@ export function WarehouseTransfersPanel({ header }: { header: ReactNode }) {
         destroyOnHidden
       >
         <Space orientation="vertical" size={12} style={{ width: '100%' }}>
-          {actionError ? (
-            <div style={{ color: colors.danger, fontSize: 13 }}>{actionError}</div>
-          ) : null}
+          {actionError ? <div style={{ color: colors.danger, fontSize: 13 }}>{actionError}</div> : null}
 
           {action === 'ship' ? (
             <Space orientation="vertical" size={8} style={{ width: '100%' }}>

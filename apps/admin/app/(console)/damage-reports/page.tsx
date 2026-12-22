@@ -5,9 +5,6 @@ import { DamageReportsPanel } from './DamageReportsPanel';
 export default async function DamageReportsPage() {
   const access = await getAdminAccess();
   return (
-    <DamageReportsPanel
-      initialPermissions={access.permissions}
-      initialIsSuperAdmin={access.isSuperAdmin}
-    />
+    <DamageReportsPanel initialPermissions={access.permissions} initialIsSuperAdmin={access.isSuperAdmin} />
   );
 }

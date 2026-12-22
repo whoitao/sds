@@ -2,18 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import {
-  Alert,
-  Button,
-  Input,
-  Modal,
-  Select,
-  Space,
-  Switch,
-  Table,
-  Tabs,
-  Tag
-} from 'antd';
+import { Alert, Button, Input, Modal, Select, Space, Switch, Table, Tabs, Tag } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import { ADMIN_FILTER_FIELD_WIDTH, getAdminTableProps } from '../../../lib/table';
@@ -316,17 +305,14 @@ export default function InventoryPage() {
     setThresholdSubmitting(true);
     setError('');
     try {
-      const response = await fetch(
-        `/api/admin/inventory/skus/${thresholdTarget.skuId}/threshold`,
-        {
-          method: 'PATCH',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            minThreshold: thresholdMin,
-            maxThreshold: thresholdMax.trim() ? thresholdMax : null
-          })
-        }
-      );
+      const response = await fetch(`/api/admin/inventory/skus/${thresholdTarget.skuId}/threshold`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          minThreshold: thresholdMin,
+          maxThreshold: thresholdMax.trim() ? thresholdMax : null
+        })
+      });
       const payload = await response.json();
       if (!response.ok) {
         setError(payload?.message ?? '阈值保存失败');
@@ -345,10 +331,9 @@ export default function InventoryPage() {
     setMovementTarget(row);
     setSkuMovementLoading(true);
     try {
-      const response = await fetch(
-        `/api/admin/inventory/skus/${row.skuId}/movements?page=1&pageSize=50`,
-        { cache: 'no-store' }
-      );
+      const response = await fetch(`/api/admin/inventory/skus/${row.skuId}/movements?page=1&pageSize=50`, {
+        cache: 'no-store'
+      });
       const payload = await response.json();
       if (!response.ok) {
         setError(payload?.message ?? '流水加载失败');
@@ -429,17 +414,14 @@ export default function InventoryPage() {
       title: '预留',
       key: 'reservedQty',
       width: 110,
-      render: (_, row) =>
-        row.stockType === 'untracked' ? '—' : `${row.reservedQty} ${row.unit}`
+      render: (_, row) => (row.stockType === 'untracked' ? '—' : `${row.reservedQty} ${row.unit}`)
     },
     {
       title: '状态',
       key: 'status',
       width: 80,
       render: (_, row) => (
-        <Tag color={row.isAvailable ? 'success' : 'default'}>
-          {row.isAvailable ? '上架' : '下架'}
-        </Tag>
+        <Tag color={row.isAvailable ? 'success' : 'default'}>{row.isAvailable ? '上架' : '下架'}</Tag>
       )
     },
     {
@@ -456,11 +438,7 @@ export default function InventoryPage() {
           >
             调整
           </Button>
-          <Button
-            size="small"
-            disabled={row.stockType === 'untracked'}
-            onClick={() => openThreshold(row)}
-          >
+          <Button size="small" disabled={row.stockType === 'untracked'} onClick={() => openThreshold(row)}>
             阈值
           </Button>
           <Button size="small" onClick={() => void openMovements(row)}>
@@ -595,48 +573,48 @@ export default function InventoryPage() {
       ) : null}
 
       <div className="admin-list-page-body">
-      {tab === 'stock' ? (
-        <Table
-          rowKey="skuId"
-          loading={loading}
-          {...getAdminTableProps(columns)}
-          dataSource={rows}
-          pagination={{
-            current: page,
-            pageSize,
-            total,
-            showSizeChanger: false,
-            showTotal: (count) => `共 ${count} 条`,
-            onChange: (nextPage, nextPageSize) => {
-              setPage(nextPage);
-              setPageSize(nextPageSize);
-            }
-          }}
-        />
-      ) : tab === 'alerts' ? (
-        <Table
-          rowKey="skuId"
-          loading={alertsLoading}
-          {...getAdminTableProps(columns)}
-          dataSource={alerts}
-          pagination={false}
-        />
-      ) : (
-        <Table
-          rowKey="id"
-          loading={movementLoading}
-          {...getAdminTableProps(movementColumns)}
-          dataSource={movements}
-          pagination={{
-            current: movementPage,
-            pageSize: 20,
-            total: movementTotal,
-            showSizeChanger: false,
-            showTotal: (count) => `共 ${count} 条`,
-            onChange: setMovementPage
-          }}
-        />
-      )}
+        {tab === 'stock' ? (
+          <Table
+            rowKey="skuId"
+            loading={loading}
+            {...getAdminTableProps(columns)}
+            dataSource={rows}
+            pagination={{
+              current: page,
+              pageSize,
+              total,
+              showSizeChanger: false,
+              showTotal: (count) => `共 ${count} 条`,
+              onChange: (nextPage, nextPageSize) => {
+                setPage(nextPage);
+                setPageSize(nextPageSize);
+              }
+            }}
+          />
+        ) : tab === 'alerts' ? (
+          <Table
+            rowKey="skuId"
+            loading={alertsLoading}
+            {...getAdminTableProps(columns)}
+            dataSource={alerts}
+            pagination={false}
+          />
+        ) : (
+          <Table
+            rowKey="id"
+            loading={movementLoading}
+            {...getAdminTableProps(movementColumns)}
+            dataSource={movements}
+            pagination={{
+              current: movementPage,
+              pageSize: 20,
+              total: movementTotal,
+              showSizeChanger: false,
+              showTotal: (count) => `共 ${count} 条`,
+              onChange: setMovementPage
+            }}
+          />
+        )}
       </div>
 
       <Modal
@@ -726,9 +704,7 @@ export default function InventoryPage() {
 
       <Modal
         title={
-          movementTarget
-            ? `库存流水 · ${movementTarget.productName} ${movementTarget.specName}`
-            : '库存流水'
+          movementTarget ? `库存流水 · ${movementTarget.productName} ${movementTarget.specName}` : '库存流水'
         }
         open={Boolean(movementTarget)}
         onCancel={() => setMovementTarget(null)}

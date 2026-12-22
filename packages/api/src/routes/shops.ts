@@ -54,9 +54,8 @@ function normalizeBusinessHours(
   value: z.infer<typeof businessHoursSchema> | null | undefined
 ): BusinessHours | null {
   if (!value) return null;
-  const entries = Object.entries(value).filter(
-    (entry): entry is [string, { open: string; close: string }] =>
-      Boolean(entry[1]?.open && entry[1]?.close)
+  const entries = Object.entries(value).filter((entry): entry is [string, { open: string; close: string }] =>
+    Boolean(entry[1]?.open && entry[1]?.close)
   );
   return entries.length > 0 ? Object.fromEntries(entries) : null;
 }
@@ -140,7 +139,10 @@ shopRoutes.get('/', async (c) => {
       .orderBy(desc(shops.createdAt))
       .limit(pageSize)
       .offset(offset),
-    db.select({ total: sql<number>`count(*)::int` }).from(shops).where(where)
+    db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(shops)
+      .where(where)
   ]);
 
   return c.json({
@@ -197,24 +199,20 @@ shopRoutes.patch('/:id', async (c) => {
 
   const { longitude, latitude, businessHours, ...rest } = parsed.data;
   const coverPath =
-    rest.coverUrl === undefined
-      ? undefined
-      : rest.coverUrl
-        ? imagePathFromValue(rest.coverUrl)
-        : null;
+    rest.coverUrl === undefined ? undefined : rest.coverUrl ? imagePathFromValue(rest.coverUrl) : null;
   if (rest.coverUrl && !coverPath) {
     return c.json({ code: 'INVALID_IMAGE_URL', message: '封面需上传到本系统存储' }, 400);
   }
-  const [row] = await (await getDb())
+  const [row] = await (
+    await getDb()
+  )
     .update(shops)
     .set({
       ...rest,
       ...(coverPath === undefined ? {} : { coverUrl: coverPath }),
       ...(longitude === undefined ? {} : { longitude: String(longitude) }),
       ...(latitude === undefined ? {} : { latitude: String(latitude) }),
-      ...(businessHours === undefined
-        ? {}
-        : { businessHours: normalizeBusinessHours(businessHours) }),
+      ...(businessHours === undefined ? {} : { businessHours: normalizeBusinessHours(businessHours) }),
       updatedAt: new Date()
     })
     .where(eq(shops.id, c.req.param('id')))
@@ -236,7 +234,9 @@ shopRoutes.patch('/:id/status', async (c) => {
     return c.json({ code: 'INVALID_BODY', message: 'status 需为 open/closed/suspended' }, 400);
   }
 
-  const [row] = await (await getDb())
+  const [row] = await (
+    await getDb()
+  )
     .update(shops)
     .set({
       status: body.status as (typeof shopStatusEnum.enumValues)[number],
@@ -284,9 +284,7 @@ shopRoutes.post('/:id/catalog/import', async (c) => {
     const rows = await db
       .select({ id: catalogCategories.id })
       .from(catalogCategories)
-      .where(
-        or(eq(catalogCategories.id, categoryId), eq(catalogCategories.parentId, categoryId))
-      );
+      .where(or(eq(catalogCategories.id, categoryId), eq(catalogCategories.parentId, categoryId)));
     if (rows.length === 0) {
       return c.json({ code: 'CATEGORY_NOT_FOUND', message: '总部分类不存在' }, 404);
     }

@@ -30,11 +30,7 @@ import {
 } from '@ant-design/icons';
 import { adminColors as colors } from '../../../lib/theme';
 import { getAdminTableProps } from '../../../lib/table';
-import {
-  AdminFilterDateRange,
-  AdminFilterField,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterDateRange, AdminFilterField, AdminListPage } from '../../../components/AdminListPage';
 import { useAdminSettings } from '../../../components/AdminSettingsProvider';
 import { TestDataCleanupButton } from '../../../components/TestDataCleanupButton';
 
@@ -178,17 +174,13 @@ function newIdempotencyKey(action: string, id: string) {
   return `${action}-${id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-
 interface DamageReportsPanelProps {
   /** 服务端首帧读到的权限，避免页签/按钮先出现后消失 */
   initialPermissions: string[];
   initialIsSuperAdmin: boolean;
 }
 
-export function DamageReportsPanel({
-  initialPermissions,
-  initialIsSuperAdmin
-}: DamageReportsPanelProps) {
+export function DamageReportsPanel({ initialPermissions, initialIsSuperAdmin }: DamageReportsPanelProps) {
   const { pageSize } = useAdminSettings();
   const router = useRouter();
   const pathname = usePathname();
@@ -241,9 +233,7 @@ export function DamageReportsPanel({
 
   const canWriteSubject = useCallback(
     (type: SubjectType) =>
-      type === 'shop'
-        ? permissions.includes('inventory.write')
-        : permissions.includes('warehouse.write'),
+      type === 'shop' ? permissions.includes('inventory.write') : permissions.includes('warehouse.write'),
     [permissions]
   );
 
@@ -682,17 +672,14 @@ export function DamageReportsPanel({
     setReviewing(true);
     setReviewError('');
     try {
-      const response = await fetch(
-        `/api/admin/damage-reports/${detail.id}/${reviewOpen}`,
-        {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            'idempotency-key': newIdempotencyKey(reviewOpen, detail.id)
-          },
-          body: JSON.stringify({ reason: reviewReason.trim() || null })
-        }
-      );
+      const response = await fetch(`/api/admin/damage-reports/${detail.id}/${reviewOpen}`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'idempotency-key': newIdempotencyKey(reviewOpen, detail.id)
+        },
+        body: JSON.stringify({ reason: reviewReason.trim() || null })
+      });
       const payload = await response.json();
       if (!response.ok) {
         setReviewError(errorMessage(payload));
@@ -820,9 +807,7 @@ export function DamageReportsPanel({
           max={row.availableQuantity}
           precision={2}
           value={qtyDraft[row.skuId] ?? null}
-          onChange={(value) =>
-            setQtyDraft((prev) => ({ ...prev, [row.skuId]: value ?? null }))
-          }
+          onChange={(value) => setQtyDraft((prev) => ({ ...prev, [row.skuId]: value ?? null }))}
           style={{ width: '100%' }}
           placeholder="0"
         />
@@ -999,9 +984,7 @@ export function DamageReportsPanel({
             <div style={{ padding: '0 12px', fontSize: 13, color: colors.danger }}>{error}</div>
           ) : null}
           {notice && !error ? (
-            <div style={{ padding: '0 12px', fontSize: 13, color: colors.textSecondary }}>
-              {notice}
-            </div>
+            <div style={{ padding: '0 12px', fontSize: 13, color: colors.textSecondary }}>{notice}</div>
           ) : null}
         </>
       }
@@ -1035,9 +1018,7 @@ export function DamageReportsPanel({
         destroyOnHidden
       >
         <Space orientation="vertical" size={12} style={{ width: '100%' }}>
-          {createError ? (
-            <div style={{ color: colors.danger, fontSize: 13 }}>{createError}</div>
-          ) : null}
+          {createError ? <div style={{ color: colors.danger, fontSize: 13 }}>{createError}</div> : null}
 
           <Space size={12} wrap>
             <Radio.Group
@@ -1117,9 +1098,7 @@ export function DamageReportsPanel({
             pagination={false}
             scroll={{ x: 'max-content', y: 320 }}
             locale={{
-              emptyText: (
-                <Empty description={createSubjectId ? '该主体暂无库存规格' : '请先选择门店或仓库'} />
-              )
+              emptyText: <Empty description={createSubjectId ? '该主体暂无库存规格' : '请先选择门店或仓库'} />
             }}
           />
 
@@ -1159,11 +1138,7 @@ export function DamageReportsPanel({
               ) : null}
               {detail.status === 'submitted' && canReviewDetail ? (
                 <>
-                  <Button
-                    type="primary"
-                    icon={<CheckOutlined />}
-                    onClick={() => openReview('approve')}
-                  >
+                  <Button type="primary" icon={<CheckOutlined />} onClick={() => openReview('approve')}>
                     审核通过
                   </Button>
                   <Button danger icon={<CloseOutlined />} onClick={() => openReview('reject')}>
@@ -1200,18 +1175,12 @@ export function DamageReportsPanel({
                 规格数 <b style={{ color: colors.text }}>{detail.items.length}</b>
               </span>
               <span>
-                数量合计{' '}
-                <b style={{ color: colors.text }}>
-                  {toNumber(detail.totalQuantity).toFixed(2)}
-                </b>
+                数量合计 <b style={{ color: colors.text }}>{toNumber(detail.totalQuantity).toFixed(2)}</b>
               </span>
               <span>
-                金额合计{' '}
-                <b style={{ color: colors.text }}>¥{toNumber(detail.totalAmount).toFixed(2)}</b>
+                金额合计 <b style={{ color: colors.text }}>¥{toNumber(detail.totalAmount).toFixed(2)}</b>
               </span>
-              {detail.status === 'approved' ? (
-                <Tag color="green">已按均价扣减库存并记损耗流水</Tag>
-              ) : null}
+              {detail.status === 'approved' ? <Tag color="green">已按均价扣减库存并记损耗流水</Tag> : null}
             </Space>
 
             <Table<ReportItem>
@@ -1230,10 +1199,7 @@ export function DamageReportsPanel({
                     .slice()
                     .reverse()
                     .map((event) => (
-                      <div
-                        key={event.id}
-                        style={{ fontSize: 13, color: colors.textSecondary }}
-                      >
+                      <div key={event.id} style={{ fontSize: 13, color: colors.textSecondary }}>
                         {formatTime(event.createdAt)} · {event.operatorName ?? '系统'} ·{' '}
                         {STATUS_META[event.toStatus as ReportStatus]?.label ?? event.toStatus}
                         {event.reason ? ` · ${event.reason}` : ''}
@@ -1261,9 +1227,7 @@ export function DamageReportsPanel({
         destroyOnHidden
       >
         <Space orientation="vertical" size={12} style={{ width: '100%' }}>
-          {reviewError ? (
-            <div style={{ color: colors.danger, fontSize: 13 }}>{reviewError}</div>
-          ) : null}
+          {reviewError ? <div style={{ color: colors.danger, fontSize: 13 }}>{reviewError}</div> : null}
           <div style={{ fontSize: 13, color: colors.textSecondary }}>
             {reviewOpen === 'approve'
               ? '通过后立即按当前均价扣减库存，并写一条 waste 损耗流水；该操作不可撤销。'

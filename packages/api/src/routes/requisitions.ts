@@ -63,7 +63,10 @@ const createSchema = z.object({
 
 const updateSchema = z
   .object({
-    expectedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    expectedDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
     timeWindow: z.enum(TIME_WINDOWS).optional(),
     remark: z.string().trim().max(500).nullish(),
     items: z.array(itemInputSchema).min(1).max(200).optional()
@@ -202,12 +205,7 @@ async function loadRequisitionDetail(id: string) {
     db
       .select()
       .from(documentEvents)
-      .where(
-        and(
-          eq(documentEvents.documentType, 'shop_requisition'),
-          eq(documentEvents.documentId, id)
-        )
-      )
+      .where(and(eq(documentEvents.documentType, 'shop_requisition'), eq(documentEvents.documentId, id)))
       .orderBy(asc(documentEvents.createdAt))
   ]);
 
@@ -252,10 +250,7 @@ requisitionRoutes.get('/', async (c) => {
   }
   if (keyword) {
     conditions.push(
-      or(
-        ilike(shopRequisitions.requisitionNo, `%${keyword}%`),
-        ilike(shops.name, `%${keyword}%`)
-      )!
+      or(ilike(shopRequisitions.requisitionNo, `%${keyword}%`), ilike(shops.name, `%${keyword}%`))!
     );
   }
   const where = conditions.length > 0 ? and(...conditions) : undefined;
@@ -357,10 +352,7 @@ requisitionRoutes.get('/:id', async (c) => {
 requisitionRoutes.post('/', async (c) => {
   const parsed = createSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const admin = c.get('admin');
@@ -431,36 +423,25 @@ requisitionRoutes.patch('/:id', async (c) => {
 
   const parsed = updateSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
-  const items = parsed.data.items
-    ? await resolveItems(detail.shopId, parsed.data.items)
-    : null;
+  const items = parsed.data.items ? await resolveItems(detail.shopId, parsed.data.items) : null;
 
   const db = await getDb();
   await db.transaction(async (tx) => {
     await tx
       .update(shopRequisitions)
       .set({
-        ...(parsed.data.expectedDate === undefined
-          ? {}
-          : { expectedDate: parsed.data.expectedDate }),
+        ...(parsed.data.expectedDate === undefined ? {} : { expectedDate: parsed.data.expectedDate }),
         ...(parsed.data.timeWindow === undefined ? {} : { timeWindow: parsed.data.timeWindow }),
-        ...(parsed.data.remark === undefined
-          ? {}
-          : { remark: parsed.data.remark?.trim() || null }),
+        ...(parsed.data.remark === undefined ? {} : { remark: parsed.data.remark?.trim() || null }),
         updatedAt: new Date()
       })
       .where(eq(shopRequisitions.id, id));
 
     if (items) {
-      await tx
-        .delete(shopRequisitionItems)
-        .where(eq(shopRequisitionItems.requisitionId, id));
+      await tx.delete(shopRequisitionItems).where(eq(shopRequisitionItems.requisitionId, id));
       await tx
         .insert(shopRequisitionItems)
         .values(items.map((item) => ({ ...item, requisitionId: id, isTest: detail.isTest })));
@@ -640,7 +621,9 @@ requisitionRoutes.post('/:id/review', async (c) => {
     // 审核通过时把申请数量固化为审核数量；后续汇总以 approved_qty 为准
     await tx
       .update(shopRequisitionItems)
-      .set({ approvedQty: sql`coalesce(${shopRequisitionItems.approvedQty}, ${shopRequisitionItems.requestedQty})` })
+      .set({
+        approvedQty: sql`coalesce(${shopRequisitionItems.approvedQty}, ${shopRequisitionItems.requestedQty})`
+      })
       .where(eq(shopRequisitionItems.requisitionId, id));
     await recordDocumentEvent(tx, {
       documentType: 'shop_requisition',

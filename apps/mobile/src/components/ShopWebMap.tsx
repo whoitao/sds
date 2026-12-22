@@ -124,7 +124,9 @@ export default function ShopWebMap({ shops, location, selectedId, onSelect, onSh
 
   useEffect(() => {
     if (!selectedId) return;
-    webRef.current?.injectJavaScript(`window.__sdsSelect && window.__sdsSelect(${safeJson(selectedId)}); true;`);
+    webRef.current?.injectJavaScript(
+      `window.__sdsSelect && window.__sdsSelect(${safeJson(selectedId)}); true;`
+    );
   }, [selectedId]);
 
   return (
@@ -160,30 +162,30 @@ export default function ShopWebMap({ shops, location, selectedId, onSelect, onSh
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-  // 与原生分支保持一致：固定 260 高 + 圆角，保证 ScrollView 里的 WebView 有尺寸
-  container: { height: 260, borderRadius: 12, overflow: 'hidden', position: 'relative' },
-  web: { flex: 1, backgroundColor: colors.cardSoft },
-  badge: {
-    position: 'absolute',
-    left: 14,
-    top: 12,
-    backgroundColor: colors.card,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 16
-  },
-  badgeText: { fontSize: 13, color: colors.ink2, fontWeight: '500' },
-  listButton: {
-    position: 'absolute',
-    left: 14,
-    bottom: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.card,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 22
-  },
-  listText: { fontSize: 14, color: colors.greenDeep, fontWeight: '600' }
-});
+    // 与原生分支保持一致：固定 260 高 + 圆角，保证 ScrollView 里的 WebView 有尺寸
+    container: { height: 260, borderRadius: 12, overflow: 'hidden', position: 'relative' },
+    web: { flex: 1, backgroundColor: colors.cardSoft },
+    badge: {
+      position: 'absolute',
+      left: 14,
+      top: 12,
+      backgroundColor: colors.card,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 16
+    },
+    badgeText: { fontSize: 13, color: colors.ink2, fontWeight: '500' },
+    listButton: {
+      position: 'absolute',
+      left: 14,
+      bottom: 14,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.card,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderRadius: 22
+    },
+    listText: { fontSize: 14, color: colors.greenDeep, fontWeight: '600' }
+  });

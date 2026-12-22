@@ -65,9 +65,7 @@ export function AdminPermissionPanel() {
   const [messageApi, contextHolder] = message.useMessage();
 
   const [selectedRoleId, setSelectedRoleId] = useState<string>('');
-  const [grantDraft, setGrantDraft] = useState<
-    Record<string, { checked: boolean; conditions: string }>
-  >({});
+  const [grantDraft, setGrantDraft] = useState<Record<string, { checked: boolean; conditions: string }>>({});
   const [bindingDraft, setBindingDraft] = useState<Record<string, string[]>>({});
   const [savingAdminId, setSavingAdminId] = useState('');
 
@@ -95,7 +93,9 @@ export function AdminPermissionPanel() {
 
       const bindings: Record<string, string[]> = {};
       for (const admin of adminJson.items) {
-        bindings[admin.id] = roleJson.items.filter((role) => role.adminIds.includes(admin.id)).map((role) => role.id);
+        bindings[admin.id] = roleJson.items
+          .filter((role) => role.adminIds.includes(admin.id))
+          .map((role) => role.id);
       }
       setBindingDraft(bindings);
     } catch {
@@ -243,9 +243,7 @@ export function AdminPermissionPanel() {
     <div style={{ padding: '12px 12px 16px' }}>
       {contextHolder}
 
-      <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: colors.text }}>
-        管理员与角色
-      </div>
+      <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: colors.text }}>管理员与角色</div>
       <Table<AdminItem>
         rowKey="id"
         size="small"

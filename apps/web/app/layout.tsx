@@ -57,11 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const maintenance = isProductionDeployment() && settings.maintenanceEnabled;
 
   return (
-    <html
-      lang={htmlLangOf(locale)}
-      className={serverDark ? 'dark' : undefined}
-      suppressHydrationWarning
-    >
+    <html lang={htmlLangOf(locale)} className={serverDark ? 'dark' : undefined} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

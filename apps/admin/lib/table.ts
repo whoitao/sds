@@ -2,9 +2,7 @@ import type { TableColumnsType, TableProps } from 'antd';
 
 export const ADMIN_FILTER_FIELD_WIDTH = 160;
 
-function normalizeColumns<RecordType>(
-  columns: TableColumnsType<RecordType>
-): TableColumnsType<RecordType> {
+function normalizeColumns<RecordType>(columns: TableColumnsType<RecordType>): TableColumnsType<RecordType> {
   return columns.map((column) => {
     if ('children' in column && column.children) {
       return {
@@ -14,8 +12,7 @@ function normalizeColumns<RecordType>(
       };
     }
 
-    const isAction =
-      column.title === '操作' || column.key === 'action' || column.key === 'actions';
+    const isAction = column.title === '操作' || column.key === 'action' || column.key === 'actions';
 
     if (isAction) {
       // 操作列不声明实际宽度：表格是 table-layout: auto（scroll.x = max-content），

@@ -180,8 +180,7 @@ export default function CartsPage() {
       title: '备注',
       dataIndex: 'remark',
       ellipsis: true,
-      render: (value: string) =>
-        value ? value : <span style={{ color: colors.textTertiary }}>—</span>
+      render: (value: string) => (value ? value : <span style={{ color: colors.textTertiary }}>—</span>)
     },
     {
       title: '最后更新',
@@ -276,7 +275,6 @@ export default function CartsPage() {
         ) : null
       }
     >
-
       <Table<CartRow>
         rowKey="id"
         loading={loading}

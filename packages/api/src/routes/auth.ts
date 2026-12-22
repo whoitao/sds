@@ -30,8 +30,14 @@ export const authRoutes = new Hono();
 const DEV_FIXED_CODE = process.env.DEV_SMS_CODE ?? '123456';
 const SESSION_DAYS = 30;
 
-const phoneSchema = z.string().trim().regex(/^1[3-9]\d{9}$/, '请输入正确的 11 位手机号');
-const codeSchema = z.string().trim().regex(/^\d{6}$/, '验证码为 6 位数字');
+const phoneSchema = z
+  .string()
+  .trim()
+  .regex(/^1[3-9]\d{9}$/, '请输入正确的 11 位手机号');
+const codeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, '验证码为 6 位数字');
 
 const loginSchema = z.object({
   phone: phoneSchema,
@@ -65,10 +71,7 @@ authRoutes.post('/login', async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_INPUT', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_INPUT', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
   const { phone, code, mode, nickname } = parsed.data;
 
@@ -82,16 +85,17 @@ authRoutes.post('/login', async (c) => {
 
   const db = await getDb();
   const outcome = await db.transaction(async (tx) => {
-    const existingUser = (
-      await tx.select().from(users).where(eq(users.phone, phone)).limit(1)
-    )[0];
+    const existingUser = (await tx.select().from(users).where(eq(users.phone, phone)).limit(1))[0];
 
     if (mode === 'register') {
       if (existingUser) {
         return { error: { code: 'ACCOUNT_EXISTS', message: '该手机号已注册，请直接登录', status: 409 } };
       }
       const user = (
-        await tx.insert(users).values({ phone, name: nickname ?? null }).returning()
+        await tx
+          .insert(users)
+          .values({ phone, name: nickname ?? null })
+          .returning()
       )[0];
       const customer = (
         await tx
@@ -135,7 +139,10 @@ authRoutes.post('/login', async (c) => {
   });
 
   if ('error' in outcome && outcome.error) {
-    return c.json({ code: outcome.error.code, message: outcome.error.message }, outcome.error.status as 403 | 404 | 409);
+    return c.json(
+      { code: outcome.error.code, message: outcome.error.message },
+      outcome.error.status as 403 | 404 | 409
+    );
   }
 
   const { user, customer, isNew } = outcome as {
@@ -200,10 +207,7 @@ authRoutes.patch('/profile', async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = z.object({ nickname: nicknameSchema }).safeParse(body);
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_INPUT', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_INPUT', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const nickname = parsed.data.nickname;
@@ -218,10 +222,7 @@ authRoutes.patch('/profile', async (c) => {
   }
 
   await db.transaction(async (tx) => {
-    await tx
-      .update(users)
-      .set({ name: nickname, updatedAt: new Date() })
-      .where(eq(users.id, session.userId));
+    await tx.update(users).set({ name: nickname, updatedAt: new Date() }).where(eq(users.id, session.userId));
     await tx
       .update(customers)
       .set({ nickname, updatedAt: new Date() })
@@ -306,10 +307,7 @@ authRoutes.post('/avatar', async (c) => {
 
   // 库里只存桶内相对路径，展示时再拼成公开 URL
   const db = await getDb();
-  await db
-    .update(users)
-    .set({ avatarUrl: path, updatedAt: new Date() })
-    .where(eq(users.id, session.userId));
+  await db.update(users).set({ avatarUrl: path, updatedAt: new Date() }).where(eq(users.id, session.userId));
 
   return c.json({ path }, 201);
 });
@@ -323,10 +321,7 @@ authRoutes.delete('/avatar', async (c) => {
   }
 
   const db = await getDb();
-  await db
-    .update(users)
-    .set({ avatarUrl: null, updatedAt: new Date() })
-    .where(eq(users.id, session.userId));
+  await db.update(users).set({ avatarUrl: null, updatedAt: new Date() }).where(eq(users.id, session.userId));
 
   return c.json({ avatarUrl: null });
 });
@@ -338,14 +333,9 @@ authRoutes.delete('/avatar', async (c) => {
  */
 authRoutes.post('/reset-password', async (c) => {
   const body = await c.req.json().catch(() => null);
-  const parsed = z
-    .object({ phone: phoneSchema, code: codeSchema, password: passwordSchema })
-    .safeParse(body);
+  const parsed = z.object({ phone: phoneSchema, code: codeSchema, password: passwordSchema }).safeParse(body);
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_INPUT', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_INPUT', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
   const { phone, code, password } = parsed.data;
 

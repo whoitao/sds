@@ -22,12 +22,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const htmlDisplay = isDisplayDensity(cookieDisplay) ? cookieDisplay : DEFAULT_DISPLAY_DENSITY;
 
   return (
-    <html
-      lang="zh-CN"
-      data-theme={htmlTheme}
-      data-display={htmlDisplay}
-      suppressHydrationWarning
-    >
+    <html lang="zh-CN" data-theme={htmlTheme} data-display={htmlDisplay} suppressHydrationWarning>
       <body style={{ margin: 0, background: 'var(--admin-page)', color: 'var(--admin-text)' }}>
         {/* 品牌 CSS 变量由 lib/theme.ts 的常量生成并内联，避免在 CSS 里重复写色值 */}
         <style dangerouslySetInnerHTML={{ __html: adminBrandCss() }} />

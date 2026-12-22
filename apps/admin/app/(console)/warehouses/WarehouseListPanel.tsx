@@ -7,11 +7,7 @@ import type { TableColumnsType } from 'antd';
 import { EditOutlined, PlusOutlined, TeamOutlined } from '@ant-design/icons';
 import { adminColors as colors } from '../../../lib/theme';
 import { getAdminTableProps } from '../../../lib/table';
-import {
-  AdminFilterField,
-  AdminFilterSearch,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterField, AdminFilterSearch, AdminListPage } from '../../../components/AdminListPage';
 import { useAdminSettings } from '../../../components/AdminSettingsProvider';
 import { TestDataCleanupButton } from '../../../components/TestDataCleanupButton';
 import { useConfirmDanger } from '../../../components/AdminConfirmProvider';
@@ -239,7 +235,13 @@ export function WarehouseListPanel({ header }: { header: ReactNode }) {
         <Tag color={TYPE_META[value].color}>{TYPE_META[value].label}</Tag>
       )
     },
-    { title: '地址', dataIndex: 'address', width: 240, ellipsis: true, render: (value: string | null) => value || '—' },
+    {
+      title: '地址',
+      dataIndex: 'address',
+      width: 240,
+      ellipsis: true,
+      render: (value: string | null) => value || '—'
+    },
     {
       title: '冷链',
       dataIndex: 'coldZoneSupported',
@@ -355,14 +357,10 @@ export function WarehouseListPanel({ header }: { header: ReactNode }) {
         notice={
           <>
             {error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>
-                {error}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{error}</div>
             ) : null}
             {notice && !error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>
-                {notice}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>{notice}</div>
             ) : null}
           </>
         }
@@ -398,18 +396,10 @@ export function WarehouseListPanel({ header }: { header: ReactNode }) {
         >
           <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <Form.Item
-                name="code"
-                label="仓库编码"
-                rules={[{ required: true, message: '请输入仓库编码' }]}
-              >
+              <Form.Item name="code" label="仓库编码" rules={[{ required: true, message: '请输入仓库编码' }]}>
                 <Input maxLength={32} placeholder="如 HQ" />
               </Form.Item>
-              <Form.Item
-                name="name"
-                label="仓库名称"
-                rules={[{ required: true, message: '请输入仓库名称' }]}
-              >
+              <Form.Item name="name" label="仓库名称" rules={[{ required: true, message: '请输入仓库名称' }]}>
                 <Input maxLength={100} />
               </Form.Item>
               <Form.Item name="type" label="仓库类型" rules={[{ required: true, message: '请选择类型' }]}>

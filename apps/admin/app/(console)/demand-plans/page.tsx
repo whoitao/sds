@@ -27,10 +27,7 @@ import {
 } from '@ant-design/icons';
 import { adminColors as colors } from '../../../lib/theme';
 import { getAdminTableProps } from '../../../lib/table';
-import {
-  AdminFilterField,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterField, AdminListPage } from '../../../components/AdminListPage';
 import { useAdminSettings } from '../../../components/AdminSettingsProvider';
 import { TestDataCleanupButton } from '../../../components/TestDataCleanupButton';
 
@@ -428,9 +425,7 @@ export default function DemandPlansPage() {
         render: (_value, row) => (
           <span>
             {row.itemName}
-            {row.specName ? (
-              <span style={{ color: colors.textSecondary }}> / {row.specName}</span>
-            ) : null}
+            {row.specName ? <span style={{ color: colors.textSecondary }}> / {row.specName}</span> : null}
           </span>
         )
       },
@@ -467,9 +462,7 @@ export default function DemandPlansPage() {
           const finalQty = drafts[row.id]?.finalQty ?? toNumber(row.finalQty);
           const diff = finalQty - toNumber(row.totalRequestedQty);
           const text = `${diff > 0 ? '+' : ''}${diff.toFixed(2)}`;
-          return (
-            <span style={{ color: diff === 0 ? colors.textSecondary : colors.danger }}>{text}</span>
-          );
+          return <span style={{ color: diff === 0 ? colors.textSecondary : colors.danger }}>{text}</span>;
         }
       },
       {
@@ -478,9 +471,7 @@ export default function DemandPlansPage() {
         width: 160,
         render: (value: PurchasePath, row) => {
           if (!editable) {
-            return (
-              <Tag color={PATH_META[value]?.color}>{PATH_META[value]?.label ?? value}</Tag>
-            );
+            return <Tag color={PATH_META[value]?.color}>{PATH_META[value]?.label ?? value}</Tag>;
           }
           return (
             <Select
@@ -653,19 +644,14 @@ export default function DemandPlansPage() {
         notice={
           <>
             {error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>
-                {error}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{error}</div>
             ) : null}
             {notice && !error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>
-                {notice}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>{notice}</div>
             ) : null}
           </>
         }
       >
-
         <Table<PlanRow>
           rowKey="id"
           loading={loading}
@@ -711,11 +697,7 @@ export default function DemandPlansPage() {
             >
               <Input type="date" />
             </Form.Item>
-            <Form.Item
-              name="warehouseId"
-              label="仓库"
-              rules={[{ required: true, message: '请选择仓库' }]}
-            >
+            <Form.Item name="warehouseId" label="仓库" rules={[{ required: true, message: '请选择仓库' }]}>
               <Select
                 showSearch
                 optionFilterProp="label"
@@ -766,9 +748,7 @@ export default function DemandPlansPage() {
           }
         >
           {detailLoading ? (
-            <div style={{ padding: 24, textAlign: 'center', color: colors.textSecondary }}>
-              加载中…
-            </div>
+            <div style={{ padding: 24, textAlign: 'center', color: colors.textSecondary }}>加载中…</div>
           ) : null}
           {detailError ? (
             <Alert type="error" showIcon title={detailError} style={{ marginBottom: 12 }} />
@@ -797,12 +777,7 @@ export default function DemandPlansPage() {
                 />
               ) : null}
               {!detail.isCurrent ? (
-                <Alert
-                  type="info"
-                  showIcon
-                  style={{ marginBottom: 12 }}
-                  title="这是历史版本，仅供查看。"
-                />
+                <Alert type="info" showIcon style={{ marginBottom: 12 }} title="这是历史版本，仅供查看。" />
               ) : null}
               {canWrite && detail.isCurrent && detail.status === 'collecting' ? (
                 <Alert

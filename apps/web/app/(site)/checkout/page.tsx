@@ -38,16 +38,13 @@ export default async function CheckoutPage() {
         `/api/mobile/shops/${encodeURIComponent(group.shopId)}/home`
       );
       const shop = home.ok ? home.data?.shop : null;
-      return [
-        group.shopId,
-        shop ? { address: shop.address, phone: shop.phone ?? '' } : null
-      ] as const;
+      return [group.shopId, shop ? { address: shop.address, phone: shop.phone ?? '' } : null] as const;
     })
   );
 
   if (addressResponse?.status === 401) redirect('/login?next=%2Fcheckout');
 
-  const addresses = addressResponse?.ok ? addressResponse.data?.items ?? [] : [];
+  const addresses = addressResponse?.ok ? (addressResponse.data?.items ?? []) : [];
   const shops: Record<string, { address: string; phone: string }> = {};
   for (const [shopId, info] of shopEntries) {
     if (info) shops[shopId] = info;

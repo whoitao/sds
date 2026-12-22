@@ -29,8 +29,7 @@ const zh = {
     '结算页选「送货到家」或「我去店里拿」。送货到家要先有收货地址，本页可直接换地址；到店自提会显示门店地址，做好后门店会通知你。',
   helpPickup2:
     '付款可选「收到菜再付钱」或「现在微信付」。线上支付暂未开通：选微信付不会发起扣款，订单会保留为待支付，请保留订单号并联系门店付款。',
-  helpPickup3:
-    '门店的营业时间和接单状态会影响能不能下单、什么时候送到；能不能送也以门店接单为准。',
+  helpPickup3: '门店的营业时间和接单状态会影响能不能下单、什么时候送到；能不能送也以门店接单为准。',
 
   helpOrdersTitle: '订单',
   helpOrders1: '一店一单：不同门店的菜不能合成一单，需要分开结算；同一家店的菜可以一起提交。',
@@ -38,8 +37,7 @@ const zh = {
     '订单状态有待支付、待接单、备货中、配送中、待自提、已完成、退款中、已取消、已退款，以订单页实际显示为准。',
   myOrders: '我的订单',
   helpOrders3Pre: '顶栏头像菜单里点「我的订单」，或直接打开',
-  helpOrders3Post:
-    '，点任一订单能看商品、地址或自提门店、支付方式和当前状态。订单信息以门店确认为准。',
+  helpOrders3Post: '，点任一订单能看商品、地址或自提门店、支付方式和当前状态。订单信息以门店确认为准。',
   helpOrders4: '需要取消或改单，请在营业时间内直接联系门店。',
 
   helpAccountTitle: '账号',
@@ -50,8 +48,7 @@ const zh = {
     '里可以改用户名（2–20 个字，不能带空格）、上传或移除头像（JPG / PNG / WebP / GIF，2MB 以内），也可以用手机验证码重置密码。',
   helpAccount3Pre: '在',
   addressesName: '收货地址',
-  helpAccount3Post:
-    '里新增、编辑、删除地址，并设一个默认地址；下单默认用默认地址，结算页还能临时换。',
+  helpAccount3Post: '里新增、编辑、删除地址，并设一个默认地址；下单默认用默认地址，结算页还能临时换。',
 
   helpProblemsTitle: '遇到问题',
   helpProblems1:
@@ -79,8 +76,7 @@ const en: Record<Key, string> = {
   aboutSlogan: 'A few fewer steps to buy groceries in the neighbourhood.',
 
   helpTitle: 'Help',
-  helpIntro:
-    'Follow the steps below to buy groceries. Everything described here works in the site today.',
+  helpIntro: 'Follow the steps below to buy groceries. Everything described here works in the site today.',
 
   helpBuyTitle: 'How to buy groceries',
   helpBuy1:

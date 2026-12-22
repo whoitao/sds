@@ -44,9 +44,7 @@ export const demandPlans = pgTable(
     status: varchar('status', { length: 16 }).notNull().default('collecting'),
     isCurrent: boolean('is_current').notNull().default(true),
     totalSkus: integer('total_skus').notNull().default(0),
-    totalRequestedQty: numeric('total_requested_qty', { precision: 14, scale: 2 })
-      .notNull()
-      .default('0'),
+    totalRequestedQty: numeric('total_requested_qty', { precision: 14, scale: 2 }).notNull().default('0'),
     remark: text('remark'),
     decidedByAdminId: uuid('decided_by_admin_id').references(() => adminUsers.id, {
       onDelete: 'set null'
@@ -62,11 +60,7 @@ export const demandPlans = pgTable(
   },
   (t) => ({
     noUnique: uniqueIndex('demand_plans_no_unique').on(t.planNo),
-    versionUnique: uniqueIndex('demand_plans_version_unique').on(
-      t.deliveryDate,
-      t.warehouseId,
-      t.version
-    ),
+    versionUnique: uniqueIndex('demand_plans_version_unique').on(t.deliveryDate, t.warehouseId, t.version),
     currentIdx: index('demand_plans_current_idx').on(t.deliveryDate, t.warehouseId)
   })
 );
@@ -98,10 +92,7 @@ export const demandPlanItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
   },
   (t) => ({
-    catalogUnique: uniqueIndex('demand_plan_items_catalog_unique').on(
-      t.demandPlanId,
-      t.catalogSkuId
-    ),
+    catalogUnique: uniqueIndex('demand_plan_items_catalog_unique').on(t.demandPlanId, t.catalogSkuId),
     categoryIdx: index('demand_plan_items_category_idx').on(t.demandPlanId, t.categoryName)
   })
 );

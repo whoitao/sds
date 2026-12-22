@@ -1,13 +1,5 @@
 import { relations } from 'drizzle-orm';
-import {
-  pgTable,
-  uuid,
-  varchar,
-  numeric,
-  timestamp,
-  index,
-  uniqueIndex
-} from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, numeric, timestamp, index, uniqueIndex } from 'drizzle-orm/pg-core';
 import { shops } from './shops.ts';
 import { customers } from './customers.ts';
 import { products } from './products.ts';
@@ -53,9 +45,7 @@ export const cartItems = pgTable(
     productSkuId: uuid('product_sku_id')
       .notNull()
       .references(() => productSkus.id, { onDelete: 'cascade' }),
-    quantity: numeric('quantity', { precision: 12, scale: 2 })
-      .notNull()
-      .default('1'),
+    quantity: numeric('quantity', { precision: 12, scale: 2 }).notNull().default('1'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
   },

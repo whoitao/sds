@@ -39,7 +39,9 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
         >
           {/* html[data-theme] 由根布局按主题 cookie 在服务端写入，这里不再插 <script> */}
           <AdminSidebar displayName={admin.displayName} />
-          <main className="admin-main" style={{ flex: 1, minWidth: 0 }}>{children}</main>
+          <main className="admin-main" style={{ flex: 1, minWidth: 0 }}>
+            {children}
+          </main>
         </div>
       </AdminConfirmProvider>
     </ConsoleProviders>

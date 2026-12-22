@@ -31,10 +31,7 @@ function loadRootEnv() {
     if (eq < 1) continue;
     const key = trimmed.slice(0, eq).trim();
     let value = trimmed.slice(eq + 1).trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
       value = value.slice(1, -1);
     }
     if (process.env[key] === undefined) process.env[key] = value;
@@ -70,9 +67,7 @@ const IOS_MAP_MODE_FILE = join(cwd, 'ios', '.sds-map-mode');
 // 高德 iOS SDK 没有 arm64 模拟器切片，模拟器包必须把高德原生模块移出 Pods（改用 Web 地图）。
 // 真机 / EAS 构建仍保留原生地图，所以模式切换时重新 prebuild，避免 Pods 与当前模式不一致。
 function ensureIosMapMode(target) {
-  const current = existsSync(IOS_MAP_MODE_FILE)
-    ? readFileSync(IOS_MAP_MODE_FILE, 'utf8').trim()
-    : '';
+  const current = existsSync(IOS_MAP_MODE_FILE) ? readFileSync(IOS_MAP_MODE_FILE, 'utf8').trim() : '';
   if (current === target) return;
   console.log(`[sds] iOS 原生地图模式 → ${target}，重新生成 ios/ …`);
   const result = spawnSync(bin('expo'), ['prebuild', '--platform', 'ios'], {
@@ -109,8 +104,7 @@ function readyAndroidDevices() {
     .filter(([serial, state]) => serial && state === 'device')
     .map(([serial]) => serial)
     .filter(
-      (serial) =>
-        (adb(['-s', serial, 'shell', 'getprop', 'sys.boot_completed']).stdout ?? '').trim() === '1'
+      (serial) => (adb(['-s', serial, 'shell', 'getprop', 'sys.boot_completed']).stdout ?? '').trim() === '1'
     );
 }
 

@@ -74,15 +74,10 @@ export default function ScreenHeader({
               size={18}
               color={shopLocked ? colors.ink2 : colors.greenDeep}
             />
-            <Text
-              style={[styles.shopName, shopLocked ? styles.shopNameLocked : null]}
-              numberOfLines={1}
-            >
+            <Text style={[styles.shopName, shopLocked ? styles.shopNameLocked : null]} numberOfLines={1}>
               {shopName}
             </Text>
-            {shopLocked ? null : (
-              <Ionicons name="chevron-down" size={18} color={colors.greenDeep} />
-            )}
+            {shopLocked ? null : <Ionicons name="chevron-down" size={18} color={colors.greenDeep} />}
           </Pressable>
         ) : (
           <Text style={styles.title} numberOfLines={1}>
@@ -91,87 +86,88 @@ export default function ScreenHeader({
         )}
       </View>
 
-      {right ?? (onHelpPress ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={helpLabel}
-          style={styles.helpRound}
-          onPress={onHelpPress}
-        >
-          <Ionicons name="help-circle-outline" size={22} color={colors.greenDeep} />
-        </Pressable>
-      ) : (
-        <View style={styles.roundPlaceholder} />
-      ))}
+      {right ??
+        (onHelpPress ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={helpLabel}
+            style={styles.helpRound}
+            onPress={onHelpPress}
+          >
+            <Ionicons name="help-circle-outline" size={22} color={colors.greenDeep} />
+          </Pressable>
+        ) : (
+          <View style={styles.roundPlaceholder} />
+        ))}
     </View>
   );
 }
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingTop: 4,
-    paddingBottom: 10
-  },
-  /** 图标按钮只保留点击热区与图标本身，不再套圆底/描边/投影 */
-  roundButton: {
-    width: tap.min,
-    height: tap.min,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  roundPlaceholder: {
-    width: tap.min,
-    height: tap.min
-  },
-  center: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  shopPill: {
-    maxWidth: '100%',
-    minHeight: tap.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    borderRadius: tap.min / 2,
-    backgroundColor: colors.greenSoft,
-    borderWidth: 1,
-    borderColor: colors.green
-  },
-  shopPillLocked: {
-    backgroundColor: colors.cardSoft,
-    borderColor: colors.line
-  },
-  shopName: {
-    flexShrink: 1,
-    fontSize: fontSize.name,
-    fontWeight: '700',
-    color: colors.greenDeep
-  },
-  shopNameLocked: {
-    color: colors.ink2
-  },
-  title: {
-    maxWidth: '100%',
-    textAlign: 'center',
-    fontSize: fontSize.title,
-    fontWeight: '700',
-    color: colors.ink,
-    letterSpacing: -0.2
-  },
-  helpRound: {
-    width: tap.min,
-    height: tap.min,
-    alignItems: 'center',
-    justifyContent: 'center'
-  }
-});
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      paddingHorizontal: 12,
+      paddingTop: 4,
+      paddingBottom: 10
+    },
+    /** 图标按钮只保留点击热区与图标本身，不再套圆底/描边/投影 */
+    roundButton: {
+      width: tap.min,
+      height: tap.min,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    roundPlaceholder: {
+      width: tap.min,
+      height: tap.min
+    },
+    center: {
+      flex: 1,
+      minWidth: 0,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    shopPill: {
+      maxWidth: '100%',
+      minHeight: tap.min,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      paddingHorizontal: 12,
+      borderRadius: tap.min / 2,
+      backgroundColor: colors.greenSoft,
+      borderWidth: 1,
+      borderColor: colors.green
+    },
+    shopPillLocked: {
+      backgroundColor: colors.cardSoft,
+      borderColor: colors.line
+    },
+    shopName: {
+      flexShrink: 1,
+      fontSize: fontSize.name,
+      fontWeight: '700',
+      color: colors.greenDeep
+    },
+    shopNameLocked: {
+      color: colors.ink2
+    },
+    title: {
+      maxWidth: '100%',
+      textAlign: 'center',
+      fontSize: fontSize.title,
+      fontWeight: '700',
+      color: colors.ink,
+      letterSpacing: -0.2
+    },
+    helpRound: {
+      width: tap.min,
+      height: tap.min,
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  });

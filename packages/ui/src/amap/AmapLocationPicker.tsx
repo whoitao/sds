@@ -8,7 +8,7 @@ import { reverseGeocode } from './reverse-geocode';
 import type { AMapMap, AMapMarker, LngLat, PickedLocation } from './types';
 
 /** 未传坐标时的初始中心：天安门 */
-const DEFAULT_CENTER: LngLat = { longitude: 120.3875850, latitude: 36.0747020 };
+const DEFAULT_CENTER: LngLat = { longitude: 120.387585, latitude: 36.074702 };
 /** 已有坐标时的最小初始缩放：15 只看得到街区，16 能看清街道名 */
 const DETAIL_ZOOM = 16;
 const MAP_STYLES = {
@@ -359,9 +359,7 @@ export function AmapLocationPicker({
       </div>
 
       <div style={{ display: 'flex', gap: 12, fontSize: 12, color: dark ? '#a6adb8' : '#8c8c8c' }}>
-        <span style={{ whiteSpace: 'nowrap' }}>
-          {selected ? formatLngLat(selected) : '尚未选择位置'}
-        </span>
+        <span style={{ whiteSpace: 'nowrap' }}>{selected ? formatLngLat(selected) : '尚未选择位置'}</span>
         <span
           title={address}
           style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}

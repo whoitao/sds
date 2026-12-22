@@ -23,9 +23,7 @@ export async function setSessionCookie(token: string, expiresAt?: string) {
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    ...(expiresAt
-      ? { expires: new Date(expiresAt) }
-      : { maxAge: SESSION_FALLBACK_SECONDS })
+    ...(expiresAt ? { expires: new Date(expiresAt) } : { maxAge: SESSION_FALLBACK_SECONDS })
   });
 }
 

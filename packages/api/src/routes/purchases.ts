@@ -181,8 +181,7 @@ purchaseRoutes.get('/suppliers', async (c) => {
     ? ((await guardPermission(c, 'purchases.read', { shopId })) ??
       (await guardPermission(c, 'suppliers.read')))
     : warehouseId
-      ? ((await guardPermission(c, 'warehouse.read')) ??
-        (await guardPermission(c, 'suppliers.read')))
+      ? ((await guardPermission(c, 'warehouse.read')) ?? (await guardPermission(c, 'suppliers.read')))
       : await guardPermission(c, 'suppliers.read');
   if (denied) return denied;
 
@@ -221,14 +220,11 @@ purchaseRoutes.get('/suppliers', async (c) => {
   const where = conditions.length > 0 ? and(...conditions) : undefined;
 
   const [rows, totalRows] = await Promise.all([
+    db.select().from(suppliers).where(where).orderBy(asc(suppliers.name)).limit(pageSize).offset(offset),
     db
-      .select()
+      .select({ total: sql<number>`count(*)::int` })
       .from(suppliers)
       .where(where)
-      .orderBy(asc(suppliers.name))
-      .limit(pageSize)
-      .offset(offset),
-    db.select({ total: sql<number>`count(*)::int` }).from(suppliers).where(where)
   ]);
 
   const supplierIds = rows.map((row) => row.id);
@@ -244,10 +240,7 @@ purchaseRoutes.get('/suppliers', async (c) => {
           .from(supplierScopes)
           .innerJoin(shops, eq(shops.id, supplierScopes.subjectId))
           .where(
-            and(
-              inArray(supplierScopes.supplierId, supplierIds),
-              eq(supplierScopes.subjectType, 'shop')
-            )
+            and(inArray(supplierScopes.supplierId, supplierIds), eq(supplierScopes.subjectType, 'shop'))
           ),
         db
           .select({
@@ -259,10 +252,7 @@ purchaseRoutes.get('/suppliers', async (c) => {
           .from(supplierScopes)
           .innerJoin(warehouses, eq(warehouses.id, supplierScopes.subjectId))
           .where(
-            and(
-              inArray(supplierScopes.supplierId, supplierIds),
-              eq(supplierScopes.subjectType, 'warehouse')
-            )
+            and(inArray(supplierScopes.supplierId, supplierIds), eq(supplierScopes.subjectType, 'warehouse'))
           )
       ])
     : [[], []];
@@ -345,13 +335,8 @@ purchaseRoutes.post('/suppliers', async (c) => {
           {
             shopId,
             shopName:
-              (
-                await db
-                  .select({ name: shops.name })
-                  .from(shops)
-                  .where(eq(shops.id, shopId))
-                  .limit(1)
-              )[0]?.name ?? '',
+              (await db.select({ name: shops.name }).from(shops).where(eq(shops.id, shopId)).limit(1))[0]
+                ?.name ?? '',
             status: 'active'
           }
         ]
@@ -440,10 +425,7 @@ purchaseRoutes.put('/suppliers/:id/shops', async (c) => {
 
   const uniqueShopIds = [...new Set(parsed.data.shopIds)];
   if (uniqueShopIds.length > 0) {
-    const existing = await db
-      .select({ id: shops.id })
-      .from(shops)
-      .where(inArray(shops.id, uniqueShopIds));
+    const existing = await db.select({ id: shops.id }).from(shops).where(inArray(shops.id, uniqueShopIds));
     if (existing.length !== uniqueShopIds.length) {
       return c.json({ code: 'SHOP_NOT_FOUND', message: '存在无效的门店 ID' }, 400);
     }
@@ -457,9 +439,7 @@ purchaseRoutes.put('/suppliers/:id/shops', async (c) => {
         and(
           eq(supplierScopes.supplierId, id),
           eq(supplierScopes.subjectType, 'shop'),
-          ...(uniqueShopIds.length > 0
-            ? [notInArray(supplierScopes.subjectId, uniqueShopIds)]
-            : [])
+          ...(uniqueShopIds.length > 0 ? [notInArray(supplierScopes.subjectId, uniqueShopIds)] : [])
         )
       );
 
@@ -476,19 +456,12 @@ purchaseRoutes.put('/suppliers/:id/shops', async (c) => {
           }))
         )
         .onConflictDoUpdate({
-          target: [
-            supplierScopes.supplierId,
-            supplierScopes.subjectType,
-            supplierScopes.subjectId
-          ],
+          target: [supplierScopes.supplierId, supplierScopes.subjectType, supplierScopes.subjectId],
           set: { status, updatedAt: new Date() }
         });
     }
 
-    await tx
-      .update(suppliers)
-      .set({ updatedAt: new Date() })
-      .where(eq(suppliers.id, id));
+    await tx.update(suppliers).set({ updatedAt: new Date() }).where(eq(suppliers.id, id));
   });
 
   return c.json({ item: { id, shopIds: uniqueShopIds } });
@@ -517,9 +490,7 @@ purchaseRoutes.get('/suppliers/:id/scopes', async (c) => {
       })
       .from(supplierScopes)
       .innerJoin(shops, eq(shops.id, supplierScopes.subjectId))
-      .where(
-        and(eq(supplierScopes.supplierId, id), eq(supplierScopes.subjectType, 'shop'))
-      ),
+      .where(and(eq(supplierScopes.supplierId, id), eq(supplierScopes.subjectType, 'shop'))),
     db
       .select({
         subjectId: supplierScopes.subjectId,
@@ -528,9 +499,7 @@ purchaseRoutes.get('/suppliers/:id/scopes', async (c) => {
       })
       .from(supplierScopes)
       .innerJoin(warehouses, eq(warehouses.id, supplierScopes.subjectId))
-      .where(
-        and(eq(supplierScopes.supplierId, id), eq(supplierScopes.subjectType, 'warehouse'))
-      )
+      .where(and(eq(supplierScopes.supplierId, id), eq(supplierScopes.subjectType, 'warehouse')))
   ]);
 
   return c.json({
@@ -569,11 +538,11 @@ purchaseRoutes.put('/suppliers/:id/scopes', async (c) => {
     seen.add(key);
   }
 
-  const shopIds = [...new Set(parsed.data.scopes.filter((s) => s.subjectType === 'shop').map((s) => s.subjectId))];
+  const shopIds = [
+    ...new Set(parsed.data.scopes.filter((s) => s.subjectType === 'shop').map((s) => s.subjectId))
+  ];
   const warehouseIds = [
-    ...new Set(
-      parsed.data.scopes.filter((s) => s.subjectType === 'warehouse').map((s) => s.subjectId)
-    )
+    ...new Set(parsed.data.scopes.filter((s) => s.subjectType === 'warehouse').map((s) => s.subjectId))
   ];
 
   const [shopRows, warehouseRows] = await Promise.all([
@@ -622,10 +591,7 @@ purchaseRoutes.put('/suppliers/:id/scopes', async (c) => {
         }))
       );
     }
-    await tx
-      .update(suppliers)
-      .set({ updatedAt: new Date() })
-      .where(eq(suppliers.id, id));
+    await tx.update(suppliers).set({ updatedAt: new Date() }).where(eq(suppliers.id, id));
   });
 
   return c.json({
@@ -652,13 +618,9 @@ const purchaseItemInputSchema = z
     quantity: z.union([z.string(), z.number()]),
     unitCost: z.number().min(0, '进价不能为负').max(99999999)
   })
-  .refine(
-    (value) =>
-      Boolean(value.skuId || value.catalogSkuId) || Boolean(value.itemName && value.unit),
-    {
-      message: '非 SKU 明细必须填写名称与单位'
-    }
-  )
+  .refine((value) => Boolean(value.skuId || value.catalogSkuId) || Boolean(value.itemName && value.unit), {
+    message: '非 SKU 明细必须填写名称与单位'
+  })
   .refine((value) => !(value.skuId && value.catalogSkuId), {
     message: '门店 SKU 与总部规格只能二选一'
   });
@@ -699,9 +661,7 @@ async function resolvePurchaseItems(
   inputs: PurchaseItemInput[]
 ): Promise<ResolvedPurchaseItem[]> {
   const skuIds = [...new Set(inputs.map((item) => item.skuId).filter(Boolean) as string[])];
-  const catalogSkuIds = [
-    ...new Set(inputs.map((item) => item.catalogSkuId).filter(Boolean) as string[])
-  ];
+  const catalogSkuIds = [...new Set(inputs.map((item) => item.catalogSkuId).filter(Boolean) as string[])];
   if (skuIds.length !== inputs.filter((item) => item.skuId).length) {
     throw new PurchaseError('DUPLICATE_SKU', '同一 SKU 只能出现一次', 400);
   }
@@ -729,12 +689,7 @@ async function resolvePurchaseItems(
           })
           .from(productSkus)
           .innerJoin(products, eq(products.id, productSkus.productId))
-          .where(
-            and(
-              eq(productSkus.shopId, subject.shopId ?? ''),
-              inArray(productSkus.id, skuIds)
-            )
-          );
+          .where(and(eq(productSkus.shopId, subject.shopId ?? ''), inArray(productSkus.id, skuIds)));
 
   if (skuRows.length !== skuIds.length) {
     throw new PurchaseError('SKU_NOT_IN_SHOP', '存在不属于该门店的 SKU', 404);
@@ -817,11 +772,7 @@ async function resolvePurchaseItems(
     const quantityMode = inferQuantityMode(input.unit);
     const quantity = normalizeQuantity(input.quantity, quantityMode);
     if (quantity === null || Number(quantity) <= 0) {
-      throw new PurchaseError(
-        'INVALID_QUANTITY_PRECISION',
-        '采购数量不符合单位对应的数量模式',
-        400
-      );
+      throw new PurchaseError('INVALID_QUANTITY_PRECISION', '采购数量不符合单位对应的数量模式', 400);
     }
     return {
       productSkuId: null,
@@ -848,11 +799,7 @@ async function resolveSupplierSnapshot(
   supplierId: string | null | undefined
 ) {
   if (!supplierId) {
-    throw new PurchaseError(
-      'SUPPLIER_REQUIRED',
-      '请选择供应商（供应商必须来自供应商档案）',
-      400
-    );
+    throw new PurchaseError('SUPPLIER_REQUIRED', '请选择供应商（供应商必须来自供应商档案）', 400);
   }
 
   const [supplier] = await db
@@ -928,11 +875,7 @@ async function resolveDemandPlanId(
     throw new PurchaseError('DEMAND_PLAN_NOT_FOUND', '需求计划不存在', 404);
   }
   if (!plan.isCurrent) {
-    throw new PurchaseError(
-      'DEMAND_PLAN_SUPERSEDED',
-      '该需求计划已被新版本替代，请使用当前版本',
-      409
-    );
+    throw new PurchaseError('DEMAND_PLAN_SUPERSEDED', '该需求计划已被新版本替代，请使用当前版本', 409);
   }
   return plan.id;
 }
@@ -977,19 +920,11 @@ purchaseRoutes.get('/purchases', async (c) => {
     shopId ? eq(purchaseOrders.shopId, shopId) : eq(purchaseOrders.warehouseId, warehouseId)
   ];
   if (['draft', 'submitted', 'received', 'cancelled'].includes(status)) {
-    conditions.push(
-      eq(
-        purchaseOrders.status,
-        status as 'draft' | 'submitted' | 'received' | 'cancelled'
-      )
-    );
+    conditions.push(eq(purchaseOrders.status, status as 'draft' | 'submitted' | 'received' | 'cancelled'));
   }
   if (keyword) {
     conditions.push(
-      or(
-        ilike(purchaseOrders.poNo, `%${keyword}%`),
-        ilike(purchaseOrders.supplierName, `%${keyword}%`)
-      )!
+      or(ilike(purchaseOrders.poNo, `%${keyword}%`), ilike(purchaseOrders.supplierName, `%${keyword}%`))!
     );
   }
   const where = and(...conditions);
@@ -1034,7 +969,10 @@ purchaseRoutes.get('/purchases', async (c) => {
       .orderBy(desc(purchaseOrders.createdAt))
       .limit(pageSize)
       .offset(offset),
-    db.select({ total: sql<number>`count(*)::int` }).from(purchaseOrders).where(where)
+    db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(purchaseOrders)
+      .where(where)
   ]);
 
   return c.json({ items, total: totalRows[0]?.total ?? 0, page, pageSize });
@@ -1057,10 +995,7 @@ purchaseRoutes.get('/purchases/catalog-suggestions', async (c) => {
     .limit(1);
   if (!warehouse) return c.json({ code: 'NOT_FOUND', message: '仓库不存在' }, 404);
 
-  const conditions = [
-    eq(catalogSkus.status, 'active'),
-    eq(catalogProducts.isTest, warehouse.isTest)
-  ];
+  const conditions = [eq(catalogSkus.status, 'active'), eq(catalogProducts.isTest, warehouse.isTest)];
 
   const rows = await db
     .select({
@@ -1088,10 +1023,7 @@ purchaseRoutes.get('/purchases/catalog-suggestions', async (c) => {
     .innerJoin(catalogProducts, eq(catalogProducts.id, catalogSkus.catalogProductId))
     .leftJoin(
       warehouseStocks,
-      and(
-        eq(warehouseStocks.skuId, catalogSkus.id),
-        eq(warehouseStocks.warehouseId, warehouseId)
-      )
+      and(eq(warehouseStocks.skuId, catalogSkus.id), eq(warehouseStocks.warehouseId, warehouseId))
     )
     .where(and(...conditions))
     .orderBy(asc(catalogProducts.name), asc(catalogSkus.sortOrder));
@@ -1146,11 +1078,7 @@ purchaseRoutes.get('/purchases/suggestions', async (c) => {
 purchaseRoutes.get('/purchases/:id', async (c) => {
   const db = await getDb();
   const id = c.req.param('id');
-  const [order] = await db
-    .select()
-    .from(purchaseOrders)
-    .where(eq(purchaseOrders.id, id))
-    .limit(1);
+  const [order] = await db.select().from(purchaseOrders).where(eq(purchaseOrders.id, id)).limit(1);
   if (!order) return c.json({ code: 'NOT_FOUND', message: '采购单不存在' }, 404);
 
   const denied = order.shopId
@@ -1166,7 +1094,9 @@ purchaseRoutes.get('/purchases/:id', async (c) => {
       productId: productSkus.productId,
       productName: sql<string | null>`coalesce(${products.name}, ${catalogProducts.name})`,
       specName: sql<string | null>`coalesce(${productSkus.specName}, ${catalogSkus.specName})`,
-      stockType: sql<'tracked' | 'untracked' | null>`coalesce(${productSkus.stockType}::text, ${catalogSkus.stockType}::text)`,
+      stockType: sql<
+        'tracked' | 'untracked' | null
+      >`coalesce(${productSkus.stockType}::text, ${catalogSkus.stockType}::text)`,
       itemName: purchaseOrderItems.itemName,
       unit: purchaseOrderItems.unit,
       quantityMode: purchaseOrderItems.quantityMode,
@@ -1278,20 +1208,15 @@ purchaseRoutes.post('/purchases', async (c) => {
     const expectedAt = parseExpectedAt(data.expectedAt);
     // 测试门店/仓库下的采购单继承测试标记，便于整体清理
     const orderIsTest = shopId
-      ? (
-          await db
-            .select({ isTest: shops.isTest })
-            .from(shops)
-            .where(eq(shops.id, shopId))
-            .limit(1)
-        )[0]?.isTest ?? false
-      : (
+      ? ((await db.select({ isTest: shops.isTest }).from(shops).where(eq(shops.id, shopId)).limit(1))[0]
+          ?.isTest ?? false)
+      : ((
           await db
             .select({ isTest: warehouses.isTest })
             .from(warehouses)
             .where(eq(warehouses.id, warehouseId!))
             .limit(1)
-        )[0]?.isTest ?? false;
+        )[0]?.isTest ?? false);
 
     const result = await db.transaction(async (tx) => {
       const [order] = await tx
@@ -1401,9 +1326,7 @@ purchaseRoutes.patch('/purchases/:id', async (c) => {
       subject,
       data.supplierId === undefined ? current.supplierId : data.supplierId
     );
-    const items = data.items
-      ? await resolvePurchaseItems(db, subject, data.items)
-      : null;
+    const items = data.items ? await resolvePurchaseItems(db, subject, data.items) : null;
     const orderedAmount = items ? addMoney(items.map((item) => item.amount)) : null;
     const expectedAt = parseExpectedAt(data.expectedAt);
 
@@ -1482,10 +1405,7 @@ purchaseRoutes.post('/purchases/:id/submit', async (c) => {
 
   // 历史草稿可能只有供应商名称快照：提交前必须先补选档案供应商
   if (!current.supplierId) {
-    return c.json(
-      { code: 'SUPPLIER_REQUIRED', message: '请先选择档案供应商后再提交' },
-      400
-    );
+    return c.json({ code: 'SUPPLIER_REQUIRED', message: '请先选择档案供应商后再提交' }, 400);
   }
 
   const [itemCount] = await db
@@ -1588,11 +1508,7 @@ purchaseRoutes.post('/purchases/:id/receive', async (c) => {
 
   try {
     const result = await db.transaction(async (tx) => {
-      const [locked] = await tx
-        .select()
-        .from(purchaseOrders)
-        .where(eq(purchaseOrders.id, id))
-        .for('update');
+      const [locked] = await tx.select().from(purchaseOrders).where(eq(purchaseOrders.id, id)).for('update');
       if (!locked) throw new PurchaseError('NOT_FOUND', '采购单不存在', 404);
       if (locked.status === 'received') {
         throw new PurchaseError('PURCHASE_ALREADY_RECEIVED', '该采购单已入库', 409);
@@ -1611,7 +1527,9 @@ purchaseRoutes.post('/purchases/:id/receive', async (c) => {
           quantityMode: purchaseOrderItems.quantityMode,
           quantity: purchaseOrderItems.quantity,
           unitCost: purchaseOrderItems.unitCost,
-          stockType: sql<'tracked' | 'untracked' | null>`coalesce(${productSkus.stockType}::text, ${catalogSkus.stockType}::text)`
+          stockType: sql<
+            'tracked' | 'untracked' | null
+          >`coalesce(${productSkus.stockType}::text, ${catalogSkus.stockType}::text)`
         })
         .from(purchaseOrderItems)
         .leftJoin(productSkus, eq(productSkus.id, purchaseOrderItems.productSkuId))
@@ -1674,9 +1592,7 @@ purchaseRoutes.post('/purchases/:id/receive', async (c) => {
               409
             );
           }
-          const afterCents =
-            Math.round(Number(stock.quantity) * 100) +
-            Math.round(Number(received) * 100);
+          const afterCents = Math.round(Number(stock.quantity) * 100) + Math.round(Number(received) * 100);
           const after = (afterCents / 100).toFixed(2);
 
           await tx
@@ -1702,12 +1618,7 @@ purchaseRoutes.post('/purchases/:id/receive', async (c) => {
         }
 
         // 总部仓采购入库：写 warehouse_stocks（按 catalog_skus），流水 location_type = warehouse
-        if (
-          locked.warehouseId &&
-          item.catalogSkuId &&
-          item.stockType === 'tracked' &&
-          Number(received) > 0
-        ) {
+        if (locked.warehouseId && item.catalogSkuId && item.stockType === 'tracked' && Number(received) > 0) {
           const [stock] = await tx
             .select({
               quantity: warehouseStocks.quantity,
@@ -1722,16 +1633,11 @@ purchaseRoutes.post('/purchases/:id/receive', async (c) => {
             )
             .for('update');
           if (stock && stock.isTest !== locked.isTest) {
-            throw new PurchaseError(
-              'TEST_DATA_MISMATCH',
-              '测试采购单与仓库库存行的测试标记不一致',
-              409
-            );
+            throw new PurchaseError('TEST_DATA_MISMATCH', '测试采购单与仓库库存行的测试标记不一致', 409);
           }
 
           const afterCents =
-            Math.round(Number(stock?.quantity ?? 0) * 100) +
-            Math.round(Number(received) * 100);
+            Math.round(Number(stock?.quantity ?? 0) * 100) + Math.round(Number(received) * 100);
           const after = (afterCents / 100).toFixed(2);
 
           if (stock) {
@@ -1810,13 +1716,7 @@ purchaseRoutes.post('/purchases/:id/receive', async (c) => {
 });
 
 /** 入库质检差异原因字典，与 purchase_receipt_items.difference_reason 约束一致 */
-const RECEIPT_DIFFERENCE_REASONS = [
-  'shortage',
-  'damaged',
-  'expired',
-  'spec_mismatch',
-  'other'
-] as const;
+const RECEIPT_DIFFERENCE_REASONS = ['shortage', 'damaged', 'expired', 'spec_mismatch', 'other'] as const;
 
 const purchaseReceiptSchema = z.object({
   items: z
@@ -1862,10 +1762,7 @@ type ReceiptLine = {
 purchaseRoutes.post('/purchases/:id/receipts', async (c) => {
   const parsed = purchaseReceiptSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) {
-    return c.json(
-      { code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' },
-      400
-    );
+    return c.json({ code: 'INVALID_BODY', message: parsed.error.issues[0]?.message ?? '参数不合法' }, 400);
   }
 
   const db = await getDb();
@@ -1928,17 +1825,11 @@ purchaseRoutes.post('/purchases/:id/receipts', async (c) => {
   }
 
   const admin = c.get('admin');
-  const inputMap = new Map(
-    parsed.data.items.map((item) => [item.purchaseOrderItemId, item])
-  );
+  const inputMap = new Map(parsed.data.items.map((item) => [item.purchaseOrderItemId, item]));
 
   try {
     const result = await db.transaction(async (tx) => {
-      const [locked] = await tx
-        .select()
-        .from(purchaseOrders)
-        .where(eq(purchaseOrders.id, id))
-        .for('update');
+      const [locked] = await tx.select().from(purchaseOrders).where(eq(purchaseOrders.id, id)).for('update');
       if (!locked) throw new PurchaseError('NOT_FOUND', '采购单不存在', 404);
       if (locked.status === 'received') {
         throw new PurchaseError('PURCHASE_ALREADY_RECEIVED', '该采购单已全部入库', 409);
@@ -2030,16 +1921,12 @@ purchaseRoutes.post('/purchases/:id/receipts', async (c) => {
           input.qualifiedQuantity !== undefined
             ? input.qualifiedQuantity
             : input.rejectedQuantity !== undefined
-              ? (Math.round(Number(received) * 100) -
-                  Math.round(Number(input.rejectedQuantity) * 100)) /
-                100
+              ? (Math.round(Number(received) * 100) - Math.round(Number(input.rejectedQuantity) * 100)) / 100
               : received;
         const rejectedRaw =
           input.rejectedQuantity !== undefined
             ? input.rejectedQuantity
-            : (Math.round(Number(received) * 100) -
-                Math.round(Number(qualifiedRaw) * 100)) /
-              100;
+            : (Math.round(Number(received) * 100) - Math.round(Number(qualifiedRaw) * 100)) / 100;
 
         const qualified = normalizeQuantity(qualifiedRaw, item.quantityMode);
         const rejected = normalizeQuantity(rejectedRaw, item.quantityMode);
@@ -2128,8 +2015,7 @@ purchaseRoutes.post('/purchases/:id/receipts', async (c) => {
         receiptLines.map((line) => ({
           receiptId: receipt.id,
           purchaseOrderItemId: line.purchaseOrderItemId,
-          catalogSkuId:
-            itemMap.get(line.purchaseOrderItemId)?.catalogSkuId ?? null,
+          catalogSkuId: itemMap.get(line.purchaseOrderItemId)?.catalogSkuId ?? null,
           itemName: line.itemName,
           unit: line.unit,
           quantityMode: itemMap.get(line.purchaseOrderItemId)!.quantityMode,
@@ -2162,19 +2048,14 @@ purchaseRoutes.post('/purchases/:id/receipts', async (c) => {
           )
           .for('update');
         if (stock && stock.isTest !== locked.isTest) {
-          throw new PurchaseError(
-            'TEST_DATA_MISMATCH',
-            '测试采购单与仓库库存行的测试标记不一致',
-            409
-          );
+          throw new PurchaseError('TEST_DATA_MISMATCH', '测试采购单与仓库库存行的测试标记不一致', 409);
         }
 
         const oldQty = Number(stock?.quantity ?? 0);
         const oldAvg = Number(stock?.avgUnitCost ?? 0);
         const addQty = Number(update.qualified);
         const newQty = oldQty + addQty;
-        const newAvg =
-          newQty > 0 ? (oldQty * oldAvg + addQty * Number(update.unitCost)) / newQty : oldAvg;
+        const newAvg = newQty > 0 ? (oldQty * oldAvg + addQty * Number(update.unitCost)) / newQty : oldAvg;
         const after = newQty.toFixed(2);
         const avgUnitCost = newAvg.toFixed(2);
 
@@ -2220,8 +2101,7 @@ purchaseRoutes.post('/purchases/:id/receipts', async (c) => {
       for (const line of receiptLines) {
         const item = itemMap.get(line.purchaseOrderItemId)!;
         const receivedTotalCents =
-          Math.round(Number(item.receivedQuantity) * 100) +
-          Math.round(Number(line.receivedQuantity) * 100);
+          Math.round(Number(item.receivedQuantity) * 100) + Math.round(Number(line.receivedQuantity) * 100);
         const receivedTotal = (receivedTotalCents / 100).toFixed(2);
         await tx
           .update(purchaseOrderItems)
@@ -2236,8 +2116,7 @@ purchaseRoutes.post('/purchases/:id/receipts', async (c) => {
       const fullyReceived = items.every((item) => {
         const line = receiptLines.find((row) => row.purchaseOrderItemId === item.id)!;
         const totalCents =
-          Math.round(Number(item.receivedQuantity) * 100) +
-          Math.round(Number(line.receivedQuantity) * 100);
+          Math.round(Number(item.receivedQuantity) * 100) + Math.round(Number(line.receivedQuantity) * 100);
         return totalCents >= Math.round(Number(item.quantity) * 100);
       });
       const nextStatus = fullyReceived ? 'received' : 'submitted';
@@ -2305,9 +2184,7 @@ purchaseRoutes.post('/purchases/:id/receipts', async (c) => {
           partial: !fullyReceived,
           receivedAmount,
           receivedAmountTotal,
-          receivedLineCount: receiptLines.filter(
-            (line) => Number(line.receivedQuantity) > 0
-          ).length,
+          receivedLineCount: receiptLines.filter((line) => Number(line.receivedQuantity) > 0).length,
           completedLineCount: items.filter((item) => {
             const line = receiptLines.find((row) => row.purchaseOrderItemId === item.id)!;
             return (

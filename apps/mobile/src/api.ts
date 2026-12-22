@@ -6,14 +6,13 @@ import { Platform } from 'react-native';
  * - Android 模拟器：ADB reverse 将设备 localhost 映射到宿主机；
  * - preview / 真机：通过 EXPO_PUBLIC_API_BASE_URL 注入线上 HTTPS 地址。
  */
-const DEV_API_BASE_URL = Platform.select({
-  android: 'http://localhost:19852',
-  default: 'http://localhost:19852'
-}) ?? 'http://localhost:19852';
+const DEV_API_BASE_URL =
+  Platform.select({
+    android: 'http://localhost:19852',
+    default: 'http://localhost:19852'
+  }) ?? 'http://localhost:19852';
 
-export const API_BASE_URL = (
-  process.env.EXPO_PUBLIC_API_BASE_URL || DEV_API_BASE_URL
-).replace(/\/+$/, '');
+export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || DEV_API_BASE_URL).replace(/\/+$/, '');
 
 export interface ShopInfo {
   id: string;
@@ -186,9 +185,7 @@ export function fetchHome(shopId: string) {
 export function fetchProducts(shopId: string, categoryId?: string, pageSize = 100) {
   const query = [`pageSize=${pageSize}`];
   if (categoryId) query.push(`categoryId=${encodeURIComponent(categoryId)}`);
-  return request<ProductListPayload>(
-    `/api/mobile/shops/${shopId}/products?${query.join('&')}`
-  );
+  return request<ProductListPayload>(`/api/mobile/shops/${shopId}/products?${query.join('&')}`);
 }
 
 /** ⚠️ 开发态临时方案：短信服务未接入，接口会返回固定验证码 devCode */
@@ -436,8 +433,7 @@ export function fetchOrders(token: string) {
 
 /** 单笔订单详情：与列表条目同结构，详情页打开时刷新一次 */
 export function fetchOrder(token: string, orderId: string) {
-  return request<{ order: OrderPayload | null }>(
-    `/api/mobile/orders/${encodeURIComponent(orderId)}`,
-    { token }
-  );
+  return request<{ order: OrderPayload | null }>(`/api/mobile/orders/${encodeURIComponent(orderId)}`, {
+    token
+  });
 }

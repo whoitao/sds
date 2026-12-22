@@ -88,9 +88,7 @@ export default function ProfileSettings({
     if (removeState.avatarUrl === null) setAvatar(null);
     if (!removeState.error && !removeState.message) return;
     setFileError(null);
-    setAvatarNotice(
-      removeState.error ? { error: removeState.error } : { message: removeState.message }
-    );
+    setAvatarNotice(removeState.error ? { error: removeState.error } : { message: removeState.message });
   }, [removeState]);
 
   useEffect(() => {
@@ -130,11 +128,7 @@ export default function ProfileSettings({
     }
     setCodeError(null);
     setCountdown(COUNTDOWN_SECONDS);
-    setCodeHint(
-      result.devMode
-        ? formatMessage(t.codeDevHint, { code: result.devCode })
-        : t.codeSent
-    );
+    setCodeHint(result.devMode ? formatMessage(t.codeDevHint, { code: result.devCode }) : t.codeSent);
   }
 
   const avatarFeedback: ProfileState = fileError ? { error: fileError } : avatarNotice;
@@ -143,13 +137,7 @@ export default function ProfileSettings({
     <>
       <LoadingOverlay
         show={uploading || removing || savingNickname || resetting || sendingCode}
-        text={
-          uploading
-            ? t.loadingAvatar
-            : sendingCode
-              ? t.loadingCode
-              : t.loadingSaving
-        }
+        text={uploading ? t.loadingAvatar : sendingCode ? t.loadingCode : t.loadingSaving}
       />
       <section className={CARD}>
         <h2 className="m-0 text-[17px] font-bold text-ink">{t.avatarTitle}</h2>

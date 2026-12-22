@@ -7,10 +7,7 @@ import { Alert, Button, Descriptions, Empty, Input, Modal, Select, Space, Table,
 import type { TableColumnsType } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { getAdminTableProps } from '../../../lib/table';
-import {
-  AdminFilterField,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterField, AdminListPage } from '../../../components/AdminListPage';
 import { TestDataCleanupButton } from '../../../components/TestDataCleanupButton';
 import { useConfirmDanger } from '../../../components/AdminConfirmProvider';
 
@@ -214,8 +211,7 @@ export default function PurchasesPage() {
   const [shops, setShops] = useState<ShopOption[]>([]);
   const [shopId, setShopId] = useState<string | undefined>();
   // 页签写在 ?tab= 里：warehouse（默认）| shop，刷新/分享/前进后退保持当前页签
-  const subjectType: PurchaseSubjectType =
-    searchParams.get('tab') === 'shop' ? 'shop' : 'warehouse';
+  const subjectType: PurchaseSubjectType = searchParams.get('tab') === 'shop' ? 'shop' : 'warehouse';
   const [warehouses, setWarehouses] = useState<ShopOption[]>([]);
   const [warehouseId, setWarehouseId] = useState<string | undefined>();
   const [error, setError] = useState('');
@@ -237,9 +233,7 @@ export default function PurchasesPage() {
   const [purchaseRemark, setPurchaseRemark] = useState('');
   const [draftItems, setDraftItems] = useState<PurchaseItemDraft[]>([newDraftItem()]);
   const [planId, setPlanId] = useState<string | null>(null);
-  const [planInfo, setPlanInfo] = useState<{ planNo: string; matched: number; total: number } | null>(
-    null
-  );
+  const [planInfo, setPlanInfo] = useState<{ planNo: string; matched: number; total: number } | null>(null);
 
   const [receiveDetail, setReceiveDetail] = useState<PurchaseDetail | null>(null);
   const [receiveDrafts, setReceiveDrafts] = useState<ReceiveDraft[]>([]);
@@ -313,10 +307,9 @@ export default function PurchasesPage() {
     setPurchaseLoading(true);
     setError('');
     try {
-      const response = await fetch(
-        `/api/admin/purchases?${subjectParam}&page=${purchasePage}&pageSize=20`,
-        { cache: 'no-store' }
-      );
+      const response = await fetch(`/api/admin/purchases?${subjectParam}&page=${purchasePage}&pageSize=20`, {
+        cache: 'no-store'
+      });
       const payload = await response.json();
       if (!response.ok) {
         setError(payload?.message ?? '采购单加载失败');
@@ -700,9 +693,7 @@ export default function PurchasesPage() {
   }
 
   function patchReceiptDraft(id: string, patch: Partial<ReceiptDraft>) {
-    setReceiptDrafts((current) =>
-      current.map((draft) => (draft.id === id ? { ...draft, ...patch } : draft))
-    );
+    setReceiptDrafts((current) => current.map((draft) => (draft.id === id ? { ...draft, ...patch } : draft)));
   }
 
   /** 实收变化时默认按全合格带入，再让用户改不合格数量 */
@@ -718,9 +709,7 @@ export default function PurchasesPage() {
     const received = Number(draft.receivedQuantity);
     const qualified = Number(value);
     const rejected =
-      Number.isFinite(received) && Number.isFinite(qualified)
-        ? Math.max(received - qualified, 0)
-        : 0;
+      Number.isFinite(received) && Number.isFinite(qualified) ? Math.max(received - qualified, 0) : 0;
     patchReceiptDraft(draft.id, {
       qualifiedQuantity: value,
       rejectedQuantity: formatQty(rejected, draft.quantityMode)
@@ -731,9 +720,7 @@ export default function PurchasesPage() {
     const received = Number(draft.receivedQuantity);
     const rejected = Number(value);
     const qualified =
-      Number.isFinite(received) && Number.isFinite(rejected)
-        ? Math.max(received - rejected, 0)
-        : 0;
+      Number.isFinite(received) && Number.isFinite(rejected) ? Math.max(received - rejected, 0) : 0;
     patchReceiptDraft(draft.id, {
       rejectedQuantity: value,
       qualifiedQuantity: formatQty(qualified, draft.quantityMode)
@@ -839,8 +826,8 @@ export default function PurchasesPage() {
               .filter((line) => Number(line.receivedQuantity) > 0)
               .map((line, index) => (
                 <div key={index} style={{ fontSize: 13 }}>
-                  {line.itemName}：实收 {line.receivedQuantity} {line.unit}，合格{' '}
-                  {line.qualifiedQuantity}，不合格 {line.rejectedQuantity}
+                  {line.itemName}：实收 {line.receivedQuantity} {line.unit}，合格 {line.qualifiedQuantity}
+                  ，不合格 {line.rejectedQuantity}
                 </div>
               ))}
           </div>
@@ -883,9 +870,7 @@ export default function PurchasesPage() {
               </Tag>
             ) : null}
           </div>
-          {row.supplierPhone ? (
-            <div style={{ fontSize: 12, opacity: 0.65 }}>{row.supplierPhone}</div>
-          ) : null}
+          {row.supplierPhone ? <div style={{ fontSize: 12, opacity: 0.65 }}>{row.supplierPhone}</div> : null}
         </div>
       )
     },
@@ -929,11 +914,7 @@ export default function PurchasesPage() {
       align: 'right',
       render: (_, row) => (
         <Space size={4} wrap>
-          <Button
-            size="small"
-            loading={viewLoadingId === row.id}
-            onClick={() => void openView(row)}
-          >
+          <Button size="small" loading={viewLoadingId === row.id} onClick={() => void openView(row)}>
             查看
           </Button>
           {row.status === 'draft' ? (
@@ -987,9 +968,7 @@ export default function PurchasesPage() {
             onChange={(event) =>
               setReceiveDrafts((current) =>
                 current.map((item) =>
-                  item.id === row.id
-                    ? { ...item, receivedQuantity: event.target.value }
-                    : item
+                  item.id === row.id ? { ...item, receivedQuantity: event.target.value } : item
                 )
               )
             }
@@ -1008,9 +987,7 @@ export default function PurchasesPage() {
             value={draft?.unitCost ?? ''}
             onChange={(event) =>
               setReceiveDrafts((current) =>
-                current.map((item) =>
-                  item.id === row.id ? { ...item, unitCost: event.target.value } : item
-                )
+                current.map((item) => (item.id === row.id ? { ...item, unitCost: event.target.value } : item))
               )
             }
           />
@@ -1029,9 +1006,7 @@ export default function PurchasesPage() {
             onChange={(event) =>
               setReceiveDrafts((current) =>
                 current.map((item) =>
-                  item.id === row.id
-                    ? { ...item, differenceReason: event.target.value }
-                    : item
+                  item.id === row.id ? { ...item, differenceReason: event.target.value } : item
                 )
               )
             }
@@ -1142,7 +1117,7 @@ export default function PurchasesPage() {
       title: '差异原因',
       dataIndex: 'differenceReason',
       width: 100,
-      render: (value: string | null) => (value ? receiptReasonLabels[value] ?? value : '—')
+      render: (value: string | null) => (value ? (receiptReasonLabels[value] ?? value) : '—')
     },
     { title: '实价', dataIndex: 'unitCost', width: 80, render: (value: string) => `¥${value}` },
     {
@@ -1159,9 +1134,7 @@ export default function PurchasesPage() {
       render: (_, row) => (
         <div>
           <div>{row.productName ?? row.itemName}</div>
-          {row.specName ? (
-            <div style={{ fontSize: 12, opacity: 0.65 }}>{row.specName}</div>
-          ) : null}
+          {row.specName ? <div style={{ fontSize: 12, opacity: 0.65 }}>{row.specName}</div> : null}
         </div>
       )
     },
@@ -1187,8 +1160,7 @@ export default function PurchasesPage() {
       title: '实收数量',
       key: 'receivedQuantity',
       width: 120,
-      render: (_, row) =>
-        Number(row.receivedQuantity) > 0 ? `${row.receivedQuantity} ${row.unit}` : '—'
+      render: (_, row) => (Number(row.receivedQuantity) > 0 ? `${row.receivedQuantity} ${row.unit}` : '—')
     },
     {
       title: '差异原因',
@@ -1372,9 +1344,7 @@ export default function PurchasesPage() {
                   showSearch
                   style={{ width: 340 }}
                   placeholder={subjectType === 'warehouse' ? '选择总部规格' : '选择规格'}
-                  value={
-                    subjectType === 'warehouse' ? item.catalogSkuId : item.skuId
-                  }
+                  value={subjectType === 'warehouse' ? item.catalogSkuId : item.skuId}
                   optionFilterProp="label"
                   onChange={(value) =>
                     setDraftItems((current) =>
@@ -1406,9 +1376,7 @@ export default function PurchasesPage() {
                   onChange={(event) =>
                     setDraftItems((current) =>
                       current.map((row) =>
-                        row.key === item.key
-                          ? { ...row, quantity: event.target.value }
-                          : row
+                        row.key === item.key ? { ...row, quantity: event.target.value } : row
                       )
                     )
                   }
@@ -1420,9 +1388,7 @@ export default function PurchasesPage() {
                   onChange={(event) =>
                     setDraftItems((current) =>
                       current.map((row) =>
-                        row.key === item.key
-                          ? { ...row, unitCost: event.target.value }
-                          : row
+                        row.key === item.key ? { ...row, unitCost: event.target.value } : row
                       )
                     )
                   }
@@ -1431,9 +1397,7 @@ export default function PurchasesPage() {
                   danger
                   onClick={() =>
                     setDraftItems((current) =>
-                      current.length === 1
-                        ? current
-                        : current.filter((row) => row.key !== item.key)
+                      current.length === 1 ? current : current.filter((row) => row.key !== item.key)
                     )
                   }
                 >
@@ -1441,10 +1405,7 @@ export default function PurchasesPage() {
                 </Button>
               </Space>
             ))}
-            <Button
-              type="dashed"
-              onClick={() => setDraftItems((current) => [...current, newDraftItem()])}
-            >
+            <Button type="dashed" onClick={() => setDraftItems((current) => [...current, newDraftItem()])}>
               添加明细
             </Button>
           </div>
@@ -1469,9 +1430,7 @@ export default function PurchasesPage() {
                 {
                   key: 'subject',
                   label: '采购主体',
-                  children: viewDetail.warehouseId
-                    ? `总部仓 · ${viewDetail.warehouseName ?? '—'}`
-                    : '门店'
+                  children: viewDetail.warehouseId ? `总部仓 · ${viewDetail.warehouseName ?? '—'}` : '门店'
                 },
                 {
                   key: 'status',
@@ -1542,10 +1501,7 @@ export default function PurchasesPage() {
               <div style={{ display: 'grid', gap: 8 }}>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>入库质检记录</div>
                 {viewDetail.receipts.map((receipt) => (
-                  <div
-                    key={receipt.id}
-                    style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 12 }}
-                  >
+                  <div key={receipt.id} style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 12 }}>
                     <Space wrap style={{ marginBottom: 8 }}>
                       <span style={{ fontWeight: 600 }}>{receipt.receiptNo}</span>
                       <Tag color="success">已过账</Tag>

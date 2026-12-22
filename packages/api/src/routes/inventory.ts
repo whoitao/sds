@@ -1,16 +1,5 @@
 import { Hono } from 'hono';
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  gte,
-  ilike,
-  inArray,
-  lte,
-  or,
-  sql
-} from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, inArray, lte, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { resolveImageUrl } from '../lib/storage.js';
 import {
@@ -26,11 +15,7 @@ import {
 import { requireAdmin, type AdminEnv } from '../middleware/admin-auth.js';
 import { guardPermission } from '../lib/admin-access.js';
 import { canAccessShop } from '../lib/shop-scope.js';
-import {
-  normalizeQuantity,
-  normalizeSignedQuantity,
-  quantityNumber
-} from '../lib/quantity.js';
+import { normalizeQuantity, normalizeSignedQuantity, quantityNumber } from '../lib/quantity.js';
 
 /** 平台运营侧库存：SKU 余额 + 台账 + 手工调整 + 阈值 */
 export const inventoryRoutes = new Hono<AdminEnv>();
@@ -79,7 +64,9 @@ const inventorySelect = {
   catalogStatus: catalogSkus.status,
   price: productSkus.price,
   catalogPrice: catalogSkus.defaultPrice,
-  effectivePrice: sql<string | null>`coalesce(${productSkus.price}, ${catalogSkus.defaultPrice}, ${products.price})`,
+  effectivePrice: sql<
+    string | null
+  >`coalesce(${productSkus.price}, ${catalogSkus.defaultPrice}, ${products.price})`,
   quantity: sql<string>`coalesce(${productSkuStocks.quantity}, 0)`,
   minThreshold: sql<string>`coalesce(${productSkuStocks.minThreshold}, 0)`,
   maxThreshold: productSkuStocks.maxThreshold,
@@ -278,7 +265,10 @@ inventoryRoutes.get('/inventory/skus/:skuId', async (c) => {
   const [item] = await inventoryJoins(db).where(eq(productSkus.id, skuId)).limit(1);
   if (!item) return c.json({ code: 'NOT_FOUND', message: 'SKU 不存在' }, 404);
 
-  const denied = await guardPermission(c, 'inventory.read', { shopId: item.shopId, productId: item.productId });
+  const denied = await guardPermission(c, 'inventory.read', {
+    shopId: item.shopId,
+    productId: item.productId
+  });
   if (denied) return denied;
   if (!(await canAccessShop(c.get('admin').sub, item.shopId))) {
     return c.json({ code: 'FORBIDDEN', message: '无权查看该门店库存' }, 403);
@@ -397,10 +387,7 @@ inventoryRoutes.post('/inventory/adjustments', async (c) => {
   for (const item of items) {
     const sku = skuMap.get(item.skuId)!;
     if (sku.stockType === 'untracked') {
-      return c.json(
-        { code: 'STOCK_NOT_TRACKED', message: `SKU ${item.skuId} 未开启库存追踪` },
-        409
-      );
+      return c.json({ code: 'STOCK_NOT_TRACKED', message: `SKU ${item.skuId} 未开启库存追踪` }, 409);
     }
   }
 
@@ -440,11 +427,7 @@ inventoryRoutes.post('/inventory/adjustments', async (c) => {
           .where(eq(productSkuStocks.productSkuId, item.skuId))
           .for('update');
         if (!stock) {
-          throw new InventoryError(
-            'STOCK_ROW_MISSING',
-            'SKU 缺少库存行，请先同步商品规格',
-            409
-          );
+          throw new InventoryError('STOCK_ROW_MISSING', 'SKU 缺少库存行，请先同步商品规格', 409);
         }
 
         const beforeCents = Math.round(quantityNumber(stock.quantity) * 100);
@@ -454,22 +437,14 @@ inventoryRoutes.post('/inventory/adjustments', async (c) => {
         if (item.mode === 'target') {
           const target = normalizeQuantity(item.quantity, sku.quantityMode);
           if (target === null) {
-            throw new InventoryError(
-              'INVALID_QUANTITY_PRECISION',
-              '目标库存不符合该 SKU 的数量模式',
-              400
-            );
+            throw new InventoryError('INVALID_QUANTITY_PRECISION', '目标库存不符合该 SKU 的数量模式', 400);
           }
           afterCents = Math.round(Number(target) * 100);
           deltaCents = afterCents - beforeCents;
         } else {
           const delta = normalizeSignedQuantity(item.quantity, sku.quantityMode);
           if (delta === null) {
-            throw new InventoryError(
-              'INVALID_QUANTITY_PRECISION',
-              '调整数量不符合该 SKU 的数量模式',
-              400
-            );
+            throw new InventoryError('INVALID_QUANTITY_PRECISION', '调整数量不符合该 SKU 的数量模式', 400);
           }
           deltaCents = Math.round(Number(delta) * 100);
           afterCents = beforeCents + deltaCents;
@@ -492,9 +467,7 @@ inventoryRoutes.post('/inventory/adjustments', async (c) => {
           locationId: shopId,
           productSkuId: item.skuId,
           movementType:
-            item.reason === 'waste' ||
-            item.reason === 'damage' ||
-            item.reason === 'expired'
+            item.reason === 'waste' || item.reason === 'damage' || item.reason === 'expired'
               ? 'waste'
               : 'adjustment',
           quantityChange: delta,
@@ -569,19 +542,13 @@ inventoryRoutes.patch('/inventory/skus/:skuId/threshold', async (c) => {
   }
   const min = normalizeQuantity(parsed.data.minThreshold, sku.quantityMode);
   if (min === null) {
-    return c.json(
-      { code: 'INVALID_QUANTITY_PRECISION', message: '最低库存不符合该 SKU 的数量模式' },
-      400
-    );
+    return c.json({ code: 'INVALID_QUANTITY_PRECISION', message: '最低库存不符合该 SKU 的数量模式' }, 400);
   }
   let max: string | null = null;
   if (parsed.data.maxThreshold !== null && parsed.data.maxThreshold !== undefined) {
     max = normalizeQuantity(parsed.data.maxThreshold, sku.quantityMode);
     if (max === null) {
-      return c.json(
-        { code: 'INVALID_QUANTITY_PRECISION', message: '最高库存不符合该 SKU 的数量模式' },
-        400
-      );
+      return c.json({ code: 'INVALID_QUANTITY_PRECISION', message: '最高库存不符合该 SKU 的数量模式' }, 400);
     }
   }
   if (max !== null && Number(max) < Number(min)) {

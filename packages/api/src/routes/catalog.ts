@@ -56,7 +56,9 @@ function isForeignKeyViolation(error: unknown) {
 /** 分类固定两级：默认返回「该分类 + 直接子分类」，与门店侧筛选口径一致 */
 async function resolveCatalogCategoryScope(categoryId: string, includeDescendants: boolean) {
   if (!includeDescendants) return [categoryId];
-  const children = await (await getDb())
+  const children = await (
+    await getDb()
+  )
     .select({ id: catalogCategories.id })
     .from(catalogCategories)
     .where(eq(catalogCategories.parentId, categoryId));
@@ -108,7 +110,11 @@ catalogRoutes.get('/catalog/categories', async (c) => {
     })
     .from(catalogCategories)
     .where(where)
-    .orderBy(asc(catalogCategories.level), asc(catalogCategories.sortOrder), asc(catalogCategories.createdAt));
+    .orderBy(
+      asc(catalogCategories.level),
+      asc(catalogCategories.sortOrder),
+      asc(catalogCategories.createdAt)
+    );
 
   return c.json({
     items: rows.map((row) => ({ ...row, iconUrl: resolveImageUrl(row.iconUrl) }))
@@ -142,9 +148,7 @@ const moveCatalogCategorySchema = z.object({
 
 /** 同级排序条件：一级分类之间 parent_id 均为 NULL，需用 isNull 而不是 eq */
 function sameSiblingWhere(parentId: string | null) {
-  return parentId
-    ? eq(catalogCategories.parentId, parentId)
-    : isNull(catalogCategories.parentId);
+  return parentId ? eq(catalogCategories.parentId, parentId) : isNull(catalogCategories.parentId);
 }
 
 catalogRoutes.post('/catalog/categories', async (c) => {
@@ -236,8 +240,7 @@ catalogRoutes.patch('/catalog/categories/:id', async (c) => {
   if (!current) return c.json({ code: 'NOT_FOUND', message: '分类不存在' }, 404);
 
   const { name, sortOrder, iconUrl, isActive } = parsed.data;
-  const iconPath =
-    iconUrl === undefined ? undefined : iconUrl ? imagePathFromValue(iconUrl) : null;
+  const iconPath = iconUrl === undefined ? undefined : iconUrl ? imagePathFromValue(iconUrl) : null;
   if (iconUrl && !iconPath) {
     return c.json({ code: 'INVALID_IMAGE_URL', message: '分类图标需上传到本系统存储' }, 400);
   }
@@ -285,11 +288,7 @@ catalogRoutes.patch('/catalog/categories/:id/move', async (c) => {
       .select({ id: catalogCategories.id })
       .from(catalogCategories)
       .where(sameSiblingWhere(current.parentId))
-      .orderBy(
-        asc(catalogCategories.sortOrder),
-        asc(catalogCategories.createdAt),
-        asc(catalogCategories.id)
-      )
+      .orderBy(asc(catalogCategories.sortOrder), asc(catalogCategories.createdAt), asc(catalogCategories.id))
       .for('update');
 
     const index = siblings.findIndex((row) => row.id === id);
@@ -328,20 +327,14 @@ catalogRoutes.delete('/catalog/categories/:id', async (c) => {
     .from(catalogCategories)
     .where(eq(catalogCategories.parentId, id));
   if ((childRow?.total ?? 0) > 0) {
-    return c.json(
-      { code: 'CATEGORY_HAS_CHILDREN', message: '该分类下还有子分类，请先删除子分类' },
-      409
-    );
+    return c.json({ code: 'CATEGORY_HAS_CHILDREN', message: '该分类下还有子分类，请先删除子分类' }, 409);
   }
 
   try {
     await db.delete(catalogCategories).where(eq(catalogCategories.id, id));
   } catch (error) {
     if (isForeignKeyViolation(error)) {
-      return c.json(
-        { code: 'CATEGORY_IN_USE', message: '该分类仍被引用，暂时无法删除' },
-        409
-      );
+      return c.json({ code: 'CATEGORY_IN_USE', message: '该分类仍被引用，暂时无法删除' }, 409);
     }
     throw error;
   }
@@ -416,7 +409,10 @@ catalogRoutes.get('/catalog/products', async (c) => {
       .orderBy(desc(catalogProducts.createdAt))
       .limit(pageSize)
       .offset(offset),
-    db.select({ total: sql<number>`count(*)::int` }).from(catalogProducts).where(where)
+    db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(catalogProducts)
+      .where(where)
   ]);
 
   return c.json({
@@ -631,7 +627,10 @@ catalogRoutes.patch('/catalog/skus/:id', async (c) => {
 
   const data = parsed.data;
   if (data.isDefault === false && current.isDefault) {
-    return c.json({ code: 'DEFAULT_SKU_REQUIRED', message: '默认规格不能直接取消，请先设置其他默认规格' }, 409);
+    return c.json(
+      { code: 'DEFAULT_SKU_REQUIRED', message: '默认规格不能直接取消，请先设置其他默认规格' },
+      409
+    );
   }
   if (data.status === 'disabled' && current.isDefault) {
     return c.json({ code: 'DEFAULT_SKU_REQUIRED', message: '默认规格不能停用，请先切换默认规格' }, 409);
@@ -671,9 +670,7 @@ catalogRoutes.patch('/catalog/skus/:id', async (c) => {
           ...(data.specName === undefined ? {} : { specName: data.specName }),
           ...(data.barcode === undefined ? {} : { barcode: data.barcode }),
           ...(data.unit === undefined ? {} : { unit: data.unit }),
-          ...(data.defaultPrice === undefined
-            ? {}
-            : { defaultPrice: data.defaultPrice.toFixed(2) }),
+          ...(data.defaultPrice === undefined ? {} : { defaultPrice: data.defaultPrice.toFixed(2) }),
           ...(data.stockType === undefined ? {} : { stockType: data.stockType }),
           ...(data.quantityMode === undefined ? {} : { quantityMode: data.quantityMode }),
           ...(data.isDefault === undefined ? {} : { isDefault: data.isDefault }),
@@ -720,10 +717,7 @@ catalogRoutes.delete('/catalog/skus/:id', async (c) => {
     .from(productSkus)
     .where(eq(productSkus.catalogSkuId, id));
   if ((used?.count ?? 0) > 0) {
-    return c.json(
-      { code: 'SKU_IN_USE', message: '该规格已同步到门店，请改为停用' },
-      409
-    );
+    return c.json({ code: 'SKU_IN_USE', message: '该规格已同步到门店，请改为停用' }, 409);
   }
 
   await db.delete(catalogSkus).where(eq(catalogSkus.id, id));
@@ -827,7 +821,9 @@ async function catalogSkuHasFractionalStock(catalogSkuId: string) {
 }
 
 async function catalogCategoryExists(categoryId: string) {
-  const [row] = await (await getDb())
+  const [row] = await (
+    await getDb()
+  )
     .select({ id: catalogCategories.id })
     .from(catalogCategories)
     .where(eq(catalogCategories.id, categoryId))
@@ -914,11 +910,7 @@ catalogRoutes.patch('/catalog/products/:id', async (c) => {
 
   const { categoryId, defaultPrice, status, ...rest } = parsed.data;
   const imagePath =
-    rest.imageUrl === undefined
-      ? undefined
-      : rest.imageUrl
-        ? imagePathFromValue(rest.imageUrl)
-        : null;
+    rest.imageUrl === undefined ? undefined : rest.imageUrl ? imagePathFromValue(rest.imageUrl) : null;
   if (rest.imageUrl && !imagePath) {
     return c.json({ code: 'INVALID_IMAGE_URL', message: '商品图片需上传到本系统存储' }, 400);
   }

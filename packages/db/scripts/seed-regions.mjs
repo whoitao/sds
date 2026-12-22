@@ -41,7 +41,10 @@ function loadRootEnv() {
     const eq = trimmed.indexOf('=');
     if (eq < 1) continue;
     const key = trimmed.slice(0, eq).trim();
-    const value = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+    const value = trimmed
+      .slice(eq + 1)
+      .trim()
+      .replace(/^["']|["']$/g, '');
     if (!process.env[key]) process.env[key] = value;
   }
 }
@@ -108,7 +111,9 @@ try {
   );
 
   await client.query('commit');
-  console.log(`已写入/更新 ${rows.length} 条；停用 ${deactivated.rowCount} 条；回填地址 ${backfilled.rowCount} 条。`);
+  console.log(
+    `已写入/更新 ${rows.length} 条；停用 ${deactivated.rowCount} 条；回填地址 ${backfilled.rowCount} 条。`
+  );
 } catch (error) {
   await client.query('rollback');
   console.error('写入失败，已回滚：', error.message);

@@ -32,7 +32,8 @@ import {
 } from '@/lib/menu';
 
 function Thumb({ name, imageUrl, size }: { name: string; imageUrl: string | null; size: 'sm' | 'lg' }) {
-  const box = size === 'lg' ? 'h-[52px] w-[52px] text-[20px] sm:h-16 sm:w-16 sm:text-[22px]' : 'h-11 w-11 text-[18px]';
+  const box =
+    size === 'lg' ? 'h-[52px] w-[52px] text-[20px] sm:h-16 sm:w-16 sm:text-[22px]' : 'h-11 w-11 text-[18px]';
   return (
     <span
       className={`grid ${box} shrink-0 place-items-center overflow-hidden rounded-[14px] bg-gradient-to-br from-thumb-from to-thumb-to font-extrabold text-brand-700`}
@@ -132,10 +133,7 @@ export default function ShopMenu({
   const payableTotal =
     availableItems.reduce((sum, item) => sum + Math.round(Number(item.subtotal) * 100), 0) / 100;
   const allUnavailable = cartItems.length > 0 && availableItems.length === 0;
-  const itemsBySku = useMemo(
-    () => new Map((group?.items ?? []).map((item) => [item.skuId, item])),
-    [group]
-  );
+  const itemsBySku = useMemo(() => new Map((group?.items ?? []).map((item) => [item.skuId, item])), [group]);
 
   const activeCategoryRow = categories.find((row) => row.id === activeCategory) ?? null;
   const children = activeCategoryRow?.children ?? [];
@@ -179,8 +177,7 @@ export default function ShopMenu({
     .filter((product) => !scope || (product.categoryId && scope.has(product.categoryId)))
     .sort(
       (a, b) =>
-        Number(productAvailability(a) !== 'available') -
-        Number(productAvailability(b) !== 'available')
+        Number(productAvailability(a) !== 'available') - Number(productAvailability(b) !== 'available')
     );
 
   const busy = pendingKey !== null;
@@ -281,11 +278,7 @@ export default function ShopMenu({
         </i>
         <span className="whitespace-nowrap">{category.name}</span>
         {category.productCount > 0 ? (
-          <em
-            className={`text-[13px] font-normal not-italic text-ink-3 ${
-              mobile ? 'ml-1' : 'ml-auto'
-            }`}
-          >
+          <em className={`text-[13px] font-normal not-italic text-ink-3 ${mobile ? 'ml-1' : 'ml-auto'}`}>
             {category.productCount}
           </em>
         ) : null}
@@ -322,24 +315,25 @@ export default function ShopMenu({
 
         {children.length > 0 ? (
           <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line px-4 py-2 [scrollbar-width:none] sm:px-5 [&::-webkit-scrollbar]:hidden">
-            {[{ id: null, name: messages.menu.all, productCount: activeCategoryRow?.productCount ?? 0 }, ...children].map(
-              (child) => {
-                const active = activeChild === child.id;
-                return (
-                  <button
-                    key={child.id ?? 'all'}
-                    type="button"
-                    onClick={() => setActiveChild(child.id)}
-                    className={`flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14px] transition-colors ${
-                      active ? 'bg-brand-50 font-bold text-brand-700' : 'text-ink-2 hover:bg-card-soft'
-                    }`}
-                  >
-                    {child.name}
-                    <em className="text-[12px] font-normal not-italic text-ink-3">{child.productCount}</em>
-                  </button>
-                );
-              }
-            )}
+            {[
+              { id: null, name: messages.menu.all, productCount: activeCategoryRow?.productCount ?? 0 },
+              ...children
+            ].map((child) => {
+              const active = activeChild === child.id;
+              return (
+                <button
+                  key={child.id ?? 'all'}
+                  type="button"
+                  onClick={() => setActiveChild(child.id)}
+                  className={`flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14px] transition-colors ${
+                    active ? 'bg-brand-50 font-bold text-brand-700' : 'text-ink-2 hover:bg-card-soft'
+                  }`}
+                >
+                  {child.name}
+                  <em className="text-[12px] font-normal not-italic text-ink-3">{child.productCount}</em>
+                </button>
+              );
+            })}
           </div>
         ) : null}
 
@@ -359,7 +353,8 @@ export default function ShopMenu({
                 // 列表与购物车状态对齐：购物车里标记下架/售罄的商品，列表侧同样禁用
                 const availability = productAvailability(product);
                 const unavailable = availability !== 'available';
-                const reachedStock = Boolean(item) && sku?.stockType === 'tracked' && item!.quantity + step > stock;
+                const reachedStock =
+                  Boolean(item) && sku?.stockType === 'tracked' && item!.quantity + step > stock;
                 const range = multi ? priceRangeOf(product) : null;
                 const showRange = Boolean(multi && range && range.from !== range.to);
                 const inlinePrice = multi && range ? range.from : priceOf(product);
@@ -401,13 +396,7 @@ export default function ShopMenu({
                         </span>
                         {unavailable ? null : (
                           <span className="shrink-0 font-bold text-ink sm:hidden">
-                            <Price
-                              value={inlinePrice}
-                              color="ink"
-                              size={13}
-                              weight={700}
-                              symbolSize={11}
-                            />
+                            <Price value={inlinePrice} color="ink" size={13} weight={700} symbolSize={11} />
                             {showRange ? messages.menu.priceFrom : null}
                           </span>
                         )}
@@ -627,7 +616,9 @@ export default function ShopMenu({
           </ul>
 
           {error ? (
-            <p className="m-0 shrink-0 rounded-xl bg-danger-soft px-3 py-2 text-[13px] text-danger">{error}</p>
+            <p className="m-0 shrink-0 rounded-xl bg-danger-soft px-3 py-2 text-[13px] text-danger">
+              {error}
+            </p>
           ) : null}
 
           {otherGroups.length > 0 ? (
@@ -773,11 +764,7 @@ export default function ShopMenu({
                         />
                         <span
                           className={`mt-0.5 block text-[12px] ${
-                            soldOut
-                              ? 'text-danger'
-                              : item
-                                ? 'font-bold text-brand-700'
-                                : 'text-ink-3'
+                            soldOut ? 'text-danger' : item ? 'font-bold text-brand-700' : 'text-ink-3'
                           }`}
                         >
                           {soldOut

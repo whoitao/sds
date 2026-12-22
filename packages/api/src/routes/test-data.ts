@@ -300,7 +300,8 @@ testDataRoutes.get('/', async (c) => {
   const tables = [];
   let total = 0;
   for (const [table, label] of TABLE_LABELS) {
-    const query = COUNT_OVERRIDES[table] ?? `select count(*)::int as count from ${table} where is_test = true`;
+    const query =
+      COUNT_OVERRIDES[table] ?? `select count(*)::int as count from ${table} where is_test = true`;
     const result = await db.execute(sql.raw(query));
     const count = Number((result.rows[0] as { count: number } | undefined)?.count ?? 0);
     tables.push({ table, label, count });

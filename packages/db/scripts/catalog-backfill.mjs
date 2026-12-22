@@ -39,10 +39,7 @@ function loadRootEnv() {
     if (eq < 1) continue;
     const key = trimmed.slice(0, eq).trim();
     let value = trimmed.slice(eq + 1).trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
       value = value.slice(1, -1);
     }
     if (process.env[key] === undefined) process.env[key] = value;
@@ -160,10 +157,10 @@ async function run(client) {
       }
     } else {
       const catalogCategoryId = product.category_name
-        ? childKeyToId.get(`${product.parent_name}/${product.category_name}`) ??
+        ? (childKeyToId.get(`${product.parent_name}/${product.category_name}`) ??
           (product.parent_name
-            ? topIdByName.get(product.parent_name) ?? null
-            : topIdByName.get(product.category_name) ?? null)
+            ? (topIdByName.get(product.parent_name) ?? null)
+            : (topIdByName.get(product.category_name) ?? null)))
         : null;
       const { rows } = await client.query(
         `insert into catalog_products
@@ -184,10 +181,10 @@ async function run(client) {
       stats.createdCatalogProducts += 1;
     }
 
-    await client.query(
-      `update products set catalog_product_id = $1, updated_at = now() where id = $2`,
-      [catalog.id, product.id]
-    );
+    await client.query(`update products set catalog_product_id = $1, updated_at = now() where id = $2`, [
+      catalog.id,
+      product.id
+    ]);
     stats.linked += 1;
   }
 

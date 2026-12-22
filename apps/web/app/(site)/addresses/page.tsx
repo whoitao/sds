@@ -21,7 +21,7 @@ export default async function AddressesPage() {
   // 会话在服务端被吊销：同样回登录页
   if (response.status === 401) redirect('/login?next=%2Faddresses');
 
-  const items = response.ok ? response.data?.items ?? [] : [];
+  const items = response.ok ? (response.data?.items ?? []) : [];
   const m = await getMessages();
 
   return (

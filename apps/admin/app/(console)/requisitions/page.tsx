@@ -26,11 +26,7 @@ import {
 } from '@ant-design/icons';
 import { adminColors as colors } from '../../../lib/theme';
 import { getAdminTableProps } from '../../../lib/table';
-import {
-  AdminFilterField,
-  AdminFilterSearch,
-  AdminListPage
-} from '../../../components/AdminListPage';
+import { AdminFilterField, AdminFilterSearch, AdminListPage } from '../../../components/AdminListPage';
 import { useAdminSettings } from '../../../components/AdminSettingsProvider';
 import { TestDataCleanupButton } from '../../../components/TestDataCleanupButton';
 
@@ -246,9 +242,7 @@ export default function RequisitionsPage() {
         return;
       }
       setSkuOptions(
-        (payload.items ?? []).filter(
-          (item: SkuOption) => item.catalogSkuId && item.stockType === 'tracked'
-        )
+        (payload.items ?? []).filter((item: SkuOption) => item.catalogSkuId && item.stockType === 'tracked')
       );
     } catch {
       setSkuOptions([]);
@@ -555,9 +549,7 @@ export default function RequisitionsPage() {
       render: (_v, row) => (
         <span>
           {row.itemName}
-          {row.specName ? (
-            <span style={{ color: colors.textSecondary }}> / {row.specName}</span>
-          ) : null}
+          {row.specName ? <span style={{ color: colors.textSecondary }}> / {row.specName}</span> : null}
         </span>
       )
     },
@@ -662,19 +654,14 @@ export default function RequisitionsPage() {
         notice={
           <>
             {error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>
-                {error}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.danger }}>{error}</div>
             ) : null}
             {notice && !error ? (
-              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>
-                {notice}
-              </div>
+              <div style={{ padding: '0 12px 8px', fontSize: 13, color: colors.textSecondary }}>{notice}</div>
             ) : null}
           </>
         }
       >
-
         <Table<RequisitionRow>
           rowKey="id"
           loading={loading}
@@ -703,9 +690,7 @@ export default function RequisitionsPage() {
           width={820}
           forceRender
         >
-          {error ? (
-            <div style={{ marginBottom: 8, fontSize: 13, color: colors.danger }}>{error}</div>
-          ) : null}
+          {error ? <div style={{ marginBottom: 8, fontSize: 13, color: colors.danger }}>{error}</div> : null}
           <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
               <Form.Item label="门店" required>
@@ -748,19 +733,13 @@ export default function RequisitionsPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: colors.text }}>要货明细</span>
             <Space size={8}>
-              <Button
-                size="small"
-                loading={suggestionLoading}
-                onClick={() => void pullSuggestions()}
-              >
+              <Button size="small" loading={suggestionLoading} onClick={() => void pullSuggestions()}>
                 从库存预警带出
               </Button>
               <Button
                 size="small"
                 icon={<PlusOutlined />}
-                onClick={() =>
-                  setDraftItems((current) => [...current, { key: nextDraftKey(), quantity: 1 }])
-                }
+                onClick={() => setDraftItems((current) => [...current, { key: nextDraftKey(), quantity: 1 }])}
               >
                 添加商品
               </Button>
@@ -848,16 +827,10 @@ export default function RequisitionsPage() {
                 {TIME_WINDOW_LABELS[detail.timeWindow] ?? detail.timeWindow}
               </Descriptions.Item>
               <Descriptions.Item label="状态">
-                <Tag color={STATUS_META[detail.status].color}>
-                  {STATUS_META[detail.status].label}
-                </Tag>
+                <Tag color={STATUS_META[detail.status].color}>{STATUS_META[detail.status].label}</Tag>
               </Descriptions.Item>
-              <Descriptions.Item label="提交时间">
-                {formatTime(detail.submittedAt)}
-              </Descriptions.Item>
-              <Descriptions.Item label="审核时间">
-                {formatTime(detail.reviewedAt)}
-              </Descriptions.Item>
+              <Descriptions.Item label="提交时间">{formatTime(detail.submittedAt)}</Descriptions.Item>
+              <Descriptions.Item label="审核时间">{formatTime(detail.reviewedAt)}</Descriptions.Item>
               <Descriptions.Item label="备注" span={3}>
                 {detail.remark || '—'}
               </Descriptions.Item>
@@ -873,18 +846,13 @@ export default function RequisitionsPage() {
               scroll={{ x: 'max-content' }}
             />
 
-            <div style={{ marginTop: 16, fontSize: 13, fontWeight: 600, color: colors.text }}>
-              状态流水
-            </div>
+            <div style={{ marginTop: 16, fontSize: 13, fontWeight: 600, color: colors.text }}>状态流水</div>
             <div style={{ marginTop: 8 }}>
               {detail.events.length === 0 ? (
                 <span style={{ fontSize: 13, color: colors.textSecondary }}>暂无流水</span>
               ) : (
                 detail.events.map((event) => (
-                  <div
-                    key={event.id}
-                    style={{ fontSize: 13, color: colors.textSecondary, marginBottom: 6 }}
-                  >
+                  <div key={event.id} style={{ fontSize: 13, color: colors.textSecondary, marginBottom: 6 }}>
                     {formatTime(event.createdAt)} · {event.operatorName || '系统'} ·{' '}
                     {STATUS_META[event.toStatus as RequisitionStatus]?.label ?? event.toStatus}
                     {event.reason ? ` · ${event.reason}` : ''}
@@ -913,10 +881,7 @@ export default function RequisitionsPage() {
                 </Button>
               ) : null}
               {detail.status === 'submitted' ? (
-                <Button
-                  icon={<UndoOutlined />}
-                  onClick={() => void runAction(detail, 'withdraw')}
-                >
+                <Button icon={<UndoOutlined />} onClick={() => void runAction(detail, 'withdraw')}>
                   撤回
                 </Button>
               ) : null}
